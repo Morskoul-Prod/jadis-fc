@@ -49,7 +49,7 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 
 ### Formule de note
 
-Score interne de 0 à 100 à partir de la carrière : sélections, matchs dans l'élite, meilleur niveau de club atteint, buts rapportés au poste. Le score est converti en étoiles. Une surcharge manuelle remplace le résultat (surtout pour les légendes). Coefficients et seuils calibrés à l'étape 3, sur les joueurs de Brest.
+Score interne de 0 à 100 à partir de la carrière : sélections (30 points), matchs dans l'élite (25), meilleur niveau de club atteint (35), buts en carrière rapportés au poste (10, ignorés pour un gardien). Le score est converti en étoiles. Une surcharge manuelle remplace le résultat (surtout pour les légendes). Seuils provisoires : 2 étoiles dès 22, 3 dès 40, 4 dès 58, 5 dès 74. Coefficients et seuils posés à l'étape 3 sur des profils types, à calibrer sur les joueurs de Brest après l'import (`_shared/game/rating/`).
 
 ## 5. Tirage hebdomadaire
 
@@ -175,10 +175,11 @@ Classement : vue calculée depuis `matches`.
 
 Un fichier par club, relançable sans doublon. Colonnes :
 
-`name, birth_date, position, secondary_positions, start_year, end_year, appearances, goals, division, international_caps, top_flight_appearances, best_level, trait, stars_override`
+`name, birth_date, position, secondary_positions, start_year, end_year, appearances, goals, division, international_caps, top_flight_appearances, best_level, career_appearances, career_goals, trait, stars_override`
 
 - Une ligne par passage au club (`end_year` vide : joueur toujours au club).
 - `best_level` : meilleur niveau de club atteint, de 1 à 5.
+- `appearances`, `goals` et `division` décrivent le passage au club ; `career_appearances` et `career_goals` toute la carrière en club (la note ne dépend ainsi pas des clubs déjà importés).
 - Les données doivent venir d'une source qui autorise leur réutilisation.
 - Brest d'abord. Il faudra d'autres clubs avant une vraie ligue (un par équipe).
 

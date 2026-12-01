@@ -39,6 +39,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      club_stints: {
+        Row: {
+          appearances: number
+          club_id: string
+          division: string | null
+          end_year: number | null
+          goals: number
+          id: string
+          player_id: string
+          start_year: number
+        }
+        ComputedFields: never
+        Insert: {
+          appearances?: number
+          club_id: string
+          division?: string | null
+          end_year?: number | null
+          goals?: number
+          id?: string
+          player_id: string
+          start_year: number
+        }
+        Update: {
+          appearances?: number
+          club_id?: string
+          division?: string | null
+          end_year?: number | null
+          goals?: number
+          id?: string
+          player_id?: string
+          start_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_stints_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_stints_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clubs: {
         Row: {
           id: string
@@ -61,6 +110,77 @@ export type Database = {
           primary_color?: string
           secondary_color?: string
           slug?: string
+        }
+        Relationships: []
+      }
+      coach_stints: {
+        Row: {
+          club_id: string
+          coach_id: string
+          end_year: number | null
+          id: string
+          start_year: number
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          coach_id: string
+          end_year?: number | null
+          id?: string
+          start_year: number
+        }
+        Update: {
+          club_id?: string
+          coach_id?: string
+          end_year?: number | null
+          id?: string
+          start_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_stints_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_stints_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "coaches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaches: {
+        Row: {
+          birth_date: string
+          id: string
+          name: string
+          photo_author: string | null
+          photo_license: string | null
+          photo_url: string | null
+          preferred_style: Database["public"]["Enums"]["play_style"]
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date: string
+          id?: string
+          name: string
+          photo_author?: string | null
+          photo_license?: string | null
+          photo_url?: string | null
+          preferred_style: Database["public"]["Enums"]["play_style"]
+        }
+        Update: {
+          birth_date?: string
+          id?: string
+          name?: string
+          photo_author?: string | null
+          photo_license?: string | null
+          photo_url?: string | null
+          preferred_style?: Database["public"]["Enums"]["play_style"]
         }
         Relationships: []
       }
@@ -99,6 +219,70 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      players: {
+        Row: {
+          best_level: number
+          birth_date: string
+          career_appearances: number
+          career_goals: number
+          computed_stars: number
+          created_at: string
+          id: string
+          international_caps: number
+          name: string
+          photo_author: string | null
+          photo_license: string | null
+          photo_url: string | null
+          position: Database["public"]["Enums"]["player_position"]
+          secondary_positions: Database["public"]["Enums"]["player_position"][]
+          stars: number
+          stars_override: number | null
+          top_flight_appearances: number
+          trait: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          best_level: number
+          birth_date: string
+          career_appearances?: number
+          career_goals?: number
+          computed_stars: number
+          created_at?: string
+          id?: string
+          international_caps?: number
+          name: string
+          photo_author?: string | null
+          photo_license?: string | null
+          photo_url?: string | null
+          position: Database["public"]["Enums"]["player_position"]
+          secondary_positions?: Database["public"]["Enums"]["player_position"][]
+          stars?: never
+          stars_override?: number | null
+          top_flight_appearances?: number
+          trait?: string | null
+        }
+        Update: {
+          best_level?: number
+          birth_date?: string
+          career_appearances?: number
+          career_goals?: number
+          computed_stars?: number
+          created_at?: string
+          id?: string
+          international_caps?: number
+          name?: string
+          photo_author?: string | null
+          photo_license?: string | null
+          photo_url?: string | null
+          position?: Database["public"]["Enums"]["player_position"]
+          secondary_positions?: Database["public"]["Enums"]["player_position"][]
+          stars?: never
+          stars_override?: number | null
+          top_flight_appearances?: number
+          trait?: string | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -200,6 +384,8 @@ export type Database = {
     }
     Enums: {
       league_status: "lobby" | "season" | "finished"
+      play_style: "pressing" | "possession" | "low_block" | "counter"
+      player_position: "GB" | "DD" | "DC" | "DG" | "MIL" | "AIL" | "BU"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -331,6 +517,8 @@ export const Constants = {
   public: {
     Enums: {
       league_status: ["lobby", "season", "finished"],
+      play_style: ["pressing", "possession", "low_block", "counter"],
+      player_position: ["GB", "DD", "DC", "DG", "MIL", "AIL", "BU"],
     },
   },
 } as const

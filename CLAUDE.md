@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 (socle + authentification) et 2 (clubs et ligues) validées sur le projet Supabase. Étape 3 (modèle historique et formule de note) à faire.**
+**État : étapes 1 à 3 faites, migrations poussées. Seuils de note à calibrer sur les joueurs de Brest. Étape 4 (import CSV) à faire.**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.

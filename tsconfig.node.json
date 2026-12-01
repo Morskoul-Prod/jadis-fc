@@ -14,5 +14,5 @@
     "types": ["node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["vite.config.ts", "tests/**/*.ts", "scripts/**/*.ts"]
+  "include": ["vite.config.ts", "tests/**/*.ts", "scripts/**/*.ts", "supabase/functions/_shared/**/*.ts"]
 }
