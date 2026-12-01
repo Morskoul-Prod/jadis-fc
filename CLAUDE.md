@@ -34,5 +34,5 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 - Changements de base uniquement par migrations.
 - Identifiants de code en anglais, interface en français.
 - Aucune clé ni secret dans le code : `.env` (ignoré par git) et `.env.example`. Jamais de clé service dans une variable `VITE_*`.
-- Ni logos ni photos officielles de clubs ou de joueurs : silhouettes et couleurs génériques.
-- Interface : mobile d'abord. Charte graphique en cours de validation.
+- Photos réelles des joueurs sur les cartes (silhouette à défaut), de préférence depuis Wikimedia Commons avec auteur et licence. Pas de logos de clubs.
+- Interface : mobile d'abord ; charte graphique dans `docs/conception.md`.

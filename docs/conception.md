@@ -6,7 +6,7 @@
 
 Jeu web mobile (PWA) de foot entre amis. Chaque manager choisit un club réel et ne peut aligner que des joueurs passés par ce club au cours des 60 dernières années. Chaque semaine, un tirage donne un nouveau groupe : à lui de s'adapter.
 
-Pas de mercato, de budget ni d'évolution des notes. Aucun logo ni photo officielle : silhouettes et couleurs génériques.
+Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la photo réelle du joueur (silhouette à défaut). Pas de logos de clubs : couleurs génériques.
 
 ## 2. Ligue et saison
 
@@ -60,6 +60,13 @@ Score interne de 0 à 100 à partir de la carrière : sélections, matchs dans l
 - Le tirage est reproductible (graine enregistrée) et fait par le serveur.
 
 Chaque club doit avoir assez de joueurs par poste et par note pour remplir un groupe. L'import signale les manques. Si un club ne peut pas atteindre le total, il n'est pas proposé.
+
+### Coachs
+
+- Chaque tirage propose 2 coachs passés par le club ; le manager en choisit un.
+- Chaque coach a un style préféré : +3 % si l'équipe le joue, sans malus sinon.
+- Ils ne comptent ni dans les 16 joueurs ni dans le total d'étoiles. Sans choix, tirage au sort.
+- Données : tables `coaches` et `coach_stints`, import CSV séparé.
 
 ## 6. Protégés
 
@@ -128,6 +135,10 @@ Un axe par semaine (défense, milieu, attaque, condition physique). Chaque choix
 - Moyenne de 2,4 à 3,0 buts par match.
 - Une composition au hasard est nettement désavantagée.
 
+## Charte graphique
+
+Album de vignettes, soir de match. Fond bleu nuit `#10233f`, action turquoise `#35d0ba`, récompenses jaune `#ffc93c`, terrain vert, texte `#fff8ec`. Titres Big Shoulders Display, texte Inter. Légendes en vignettes dorées. Pas de rouge.
+
 ## 13. Architecture
 
 Reprise de Coach de canapé : Vue 3, Vite, TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, Auth, RLS, Edge Functions, cron), Vitest, Vercel.
@@ -171,7 +182,7 @@ Un fichier par club, relançable sans doublon. Colonnes :
 
 ## 16. Droits
 
-Même sans logos ni photos, l'usage de noms réels de joueurs et de clubs peut poser une question de droits si le jeu est diffusé au-delà d'un cercle privé. À vérifier avant toute ouverture publique.
+Noms et photos réels : la question des droits est mise de côté tant que le jeu reste privé, à reprendre avant toute ouverture publique. Photos prises de préférence sur Wikimedia Commons, avec auteur et licence enregistrés.
 
 ## 17. Étapes (un commit chacune)
 
