@@ -2,23 +2,30 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authErrorMessage } from '@/lib/authErrors'
+import { LEAGUE_STATUS_LABELS } from '@/lib/leagueRules'
 import { useAuthStore } from '@/stores/auth'
+import { useLeagueStore } from '@/stores/league'
 
 const auth = useAuthStore()
+const leagues = useLeagueStore()
 const router = useRouter()
 const error = ref('')
+const loading = ref(true)
 
 onMounted(async () => {
   try {
-    await auth.loadProfile()
+    await Promise.all([auth.loadProfile(), leagues.loadMine()])
   } catch {
-    error.value = 'Impossible de charger ton profil.'
+    error.value = 'Impossible de charger tes données.'
+  } finally {
+    loading.value = false
   }
 })
 
 async function logout() {
   try {
     await auth.signOut()
+    leagues.reset()
     await router.push({ name: 'login' })
   } catch (e) {
     error.value = authErrorMessage(e)
@@ -32,7 +39,32 @@ async function logout() {
       Salut <span class="text-reward">{{ auth.profile?.username ?? '…' }}</span>
     </h1>
 
-    <p class="rounded-xl bg-surface p-4 text-muted">Le vestiaire est encore vide. Les ligues arrivent bientôt.</p>
+    <section class="space-y-2">
+      <h2 class="text-lg">Mes ligues</h2>
+      <p v-if="loading" class="text-muted">Chargement…</p>
+      <ul v-else-if="leagues.mine.length" class="space-y-2">
+        <li v-for="league in leagues.mine" :key="league.id">
+          <RouterLink
+            :to="{ name: 'league', params: { id: league.id } }"
+            class="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
+          >
+            <span class="min-w-0">
+              <span class="block truncate font-medium">{{ league.name }}</span>
+              <span class="block text-sm text-muted">{{ LEAGUE_STATUS_LABELS[league.status] }}</span>
+            </span>
+            <span class="text-sm text-muted">{{ league.teams.length }} équipe{{ league.teams.length > 1 ? 's' : '' }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+      <p v-else-if="!error" class="rounded-xl bg-surface p-4 text-muted">
+        Le vestiaire est vide. Crée une ligue ou rejoins celle d'un pote.
+      </p>
+    </section>
+
+    <div class="space-y-3">
+      <RouterLink :to="{ name: 'league-create' }" class="btn-primary block text-center">Créer une ligue</RouterLink>
+      <RouterLink :to="{ name: 'league-join' }" class="btn-secondary block text-center">Rejoindre avec un code</RouterLink>
+    </div>
 
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
 

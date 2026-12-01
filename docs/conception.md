@@ -13,6 +13,8 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 - **Une ligue = une saison.** Ligue privée rejointe par code d'invitation.
 - 5 managers humains au minimum, 12 équipes au maximum, complétées par un bot jusqu'à un nombre pair (donc 6, 8, 10 ou 12 équipes).
 - Un club ne peut être pris que par une équipe dans la ligue.
+- On choisit son club dans le salon, après avoir créé ou rejoint la ligue ; on peut en changer jusqu'au lancement. Il faut que chaque manager en ait un pour lancer.
+- Le bot reçoit un club libre au hasard au lancement.
 - Matchs aller-retour : 10, 14, 18 ou 22 semaines.
 - Le créateur lance la saison ; plus personne ne rejoint ensuite.
 - On peut changer de club d'une ligue à l'autre, jamais pendant.

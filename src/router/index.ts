@@ -18,6 +18,22 @@ export const router = createRouter({
       component: () => import('@/features/auth/RegisterView.vue'),
       meta: { guestOnly: true },
     },
+    {
+      path: '/ligues/nouvelle',
+      name: 'league-create',
+      component: () => import('@/features/league/LeagueCreateView.vue'),
+    },
+    {
+      path: '/rejoindre',
+      name: 'league-join',
+      component: () => import('@/features/league/LeagueJoinView.vue'),
+    },
+    {
+      path: '/ligues/:id',
+      name: 'league',
+      component: () => import('@/features/league/LeagueView.vue'),
+      props: true,
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
@@ -28,6 +44,6 @@ router.beforeEach(async (to) => {
   await auth.init()
   if (to.meta.guestOnly) return auth.isAuthenticated ? safeRedirect(to.query.redirect) : true
   if (auth.isAuthenticated) return true
-  // On retient la destination (futur lien d'invitation) pour y revenir après connexion.
+  // On retient la destination (lien d'invitation) pour y revenir après connexion.
   return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
 })
