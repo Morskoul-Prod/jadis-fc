@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étape 0 (conception) validée. Aucun code.**
+**État : étape 1 (socle + authentification) codée et testée en local, pas encore contre un vrai projet Supabase. Étape 2 (clubs et ligues) à faire.**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
@@ -36,3 +36,10 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 - Aucune clé ni secret dans le code : `.env` (ignoré par git) et `.env.example`. Jamais de clé service dans une variable `VITE_*`.
 - Photos réelles des joueurs sur les cartes (silhouette à défaut), de préférence depuis Wikimedia Commons avec auteur et licence. Pas de logos de clubs.
 - Interface : mobile d'abord ; charte graphique dans `docs/conception.md`.
+
+## Commandes
+Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
+- `npm run dev` · `npm run build` · `npm run typecheck`
+- Le Node système est en 20 ; le paquet `node@22` du projet sert aux scripts npm. Pour (ré)installer les dépendances : `PATH="$PWD/node_modules/node/bin:$PATH" npm install` (sinon les binaires natifs de Vite sont ignorés).
+- `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)
+- `npm run db:push` (migrations) · `npm run db:types` (types TypeScript)

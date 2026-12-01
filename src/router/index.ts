@@ -1,0 +1,33 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { safeRedirect } from '@/lib/redirect'
+import { useAuthStore } from '@/stores/auth'
+
+export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', name: 'home', component: () => import('@/features/home/HomeView.vue') },
+    {
+      path: '/connexion',
+      name: 'login',
+      component: () => import('@/features/auth/LoginView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/inscription',
+      name: 'register',
+      component: () => import('@/features/auth/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
+})
+
+// Confort d'interface seulement : la sécurité réelle vient des règles RLS.
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  await auth.init()
+  if (to.meta.guestOnly) return auth.isAuthenticated ? safeRedirect(to.query.redirect) : true
+  if (auth.isAuthenticated) return true
+  // On retient la destination (futur lien d'invitation) pour y revenir après connexion.
+  return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+})

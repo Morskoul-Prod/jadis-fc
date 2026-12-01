@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* Charte : album de vignettes, soir de match (voir docs/conception.md). */
+@theme {
+  --color-night: #10233f;
+  --color-night-deep: #0a1830;
+  --color-surface: #1c3761;
+  --color-line: #34558a;
+  --color-ink: #fff8ec;
+  --color-muted: #a9c1e8;
+  --color-action: #35d0ba;
+  --color-action-ink: #062b26;
+  --color-reward: #ffc93c;
+  --color-pitch: #1f7a4d;
+  --color-danger: #ffb4a2;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Display', Impact, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-night font-sans text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-black uppercase;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-base outline-none focus:border-action;
+  }
+  .btn-primary {
+    @apply w-full rounded-2xl bg-action px-4 py-3 font-bold text-action-ink disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply w-full rounded-2xl border border-line px-4 py-3 font-semibold disabled:opacity-50;
+  }
+}
