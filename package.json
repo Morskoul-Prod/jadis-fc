@@ -14,8 +14,8 @@
     "test": "vitest run --project unit --project db",
     "test:watch": "vitest --project unit --project db",
     "test:rls": "vitest run --project rls",
-    "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote > src/types/database.tmp && mv src/types/database.tmp src/types/database.ts"
+    "db:push": "node scripts/db.ts push",
+    "db:types": "node scripts/db.ts types"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 (socle + authentification) et 2 (clubs et ligues) codées et testées en local. Migrations pas encore poussées sur le projet Supabase (la CLI n'y a pas accès) : `db:push`, `db:types` et `test:rls` restent à lancer. Étape 3 (modèle historique et formule de note) à faire.**
+**État : étapes 1 (socle + authentification) et 2 (clubs et ligues) validées sur le projet Supabase. Étape 3 (modèle historique et formule de note) à faire.**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
@@ -43,3 +43,4 @@ Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - Le Node système est en 20 ; le paquet `node@22` du projet sert aux scripts npm. Pour (ré)installer les dépendances : `PATH="$PWD/node_modules/node/bin:$PATH" npm install` (sinon les binaires natifs de Vite sont ignorés).
 - `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)
 - `npm run db:push` (migrations) · `npm run db:types` (types TypeScript)
+- Ces deux scripts visent le projet de `.env`. Ne jamais lancer `supabase db push`, `db pull` ou `migration repair` en choisissant un projet à la main : le compte CLI contient ceux d'autres applications (`dnf-*`).
