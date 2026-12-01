@@ -1,0 +1,194 @@
+# Jadis FC (titre provisoire) — conception V1
+
+**Statut : validée.** Les coefficients restent à calibrer par les tests.
+
+## 1. Intention
+
+Jeu web mobile (PWA) de foot entre amis. Chaque manager choisit un club réel et ne peut aligner que des joueurs passés par ce club au cours des 60 dernières années. Chaque semaine, un tirage donne un nouveau groupe : à lui de s'adapter.
+
+Pas de mercato, de budget ni d'évolution des notes. Aucun logo ni photo officielle : silhouettes et couleurs génériques.
+
+## 2. Ligue et saison
+
+- **Une ligue = une saison.** Ligue privée rejointe par code d'invitation.
+- 5 managers humains au minimum, 12 équipes au maximum, complétées par un bot jusqu'à un nombre pair (donc 6, 8, 10 ou 12 équipes).
+- Un club ne peut être pris que par une équipe dans la ligue.
+- Matchs aller-retour : 10, 14, 18 ou 22 semaines.
+- Le créateur lance la saison ; plus personne ne rejoint ensuite.
+- On peut changer de club d'une ligue à l'autre, jamais pendant.
+- Classement : victoire 3, nul 1, défaite 0. Départage : différence de buts, buts marqués, nom d'équipe.
+
+| Appartient à l'utilisateur (conservé) | Appartient à la ligue (repart de zéro) |
+|---|---|
+| Palmarès | Classement, club choisi |
+| Album | Protégés, forme, objectifs |
+| Légendes acquises | Entraînements, quiz de la semaine |
+
+## 3. La semaine (temps réel, Europe/Paris)
+
+| Moment | Événement |
+|---|---|
+| Lundi (8 h) | Nouveau tirage |
+| Jusqu'à samedi 21 h | Protégés, formation, onze, style, entraînement |
+| Chaque jour | Une question sur son club |
+| Samedi 21 h | Match |
+
+**Composition absente au coup d'envoi :** onze et placement tirés au hasard dans le groupe. Un gardien peut se retrouver devant. Formation et style tirés au hasard aussi.
+
+## 4. Joueurs et notes
+
+- Un joueur a **une seule note, de 1 à 5 étoiles, basée sur toute sa carrière**. Ribéry tiré à Brest a son niveau du Bayern.
+- Le passage au club ne donne que le droit de l'aligner : période, matchs, buts, division. Il sert aussi au quiz, aux traits et aux objectifs.
+- Éligibilité : passage terminé il y a 60 ans au plus.
+- Une même personne passée par plusieurs clubs est une seule fiche (nom + date de naissance).
+- **Légende : 4 ou 5 étoiles.**
+- Postes : GB, DD, DC, DG, MIL, AIL, BU, avec postes secondaires. Lignes : gardien (GB), défense (DD, DC, DG), milieu (MIL), attaque (AIL, BU).
+- Trait optionnel (buteur, mur, capitaine…) avec un petit effet dans le moteur.
+
+### Formule de note
+
+Score interne de 0 à 100 à partir de la carrière : sélections, matchs dans l'élite, meilleur niveau de club atteint, buts rapportés au poste. Le score est converti en étoiles. Une surcharge manuelle remplace le résultat (surtout pour les légendes). Coefficients et seuils calibrés à l'étape 3, sur les joueurs de Brest.
+
+## 5. Tirage hebdomadaire
+
+- **Groupe de 16 joueurs** : 2 gardiens et 14 joueurs de champ.
+- **Répartition variable** d'une semaine et d'un manager à l'autre (semaine « béton », « feu », « milieu »). La qualité varie aussi par ligne.
+- Minimums garantis : 4 défenseurs dont 1 DD, 1 DG et 2 DC, 3 milieux, 2 attaquants dont 1 BU.
+- **Total d'étoiles variable d'une semaine à l'autre, identique pour toute la ligue** (entre 34 et 46 sur 16 joueurs). Le total est atteint exactement.
+- 2 légendes au maximum par groupe, protégés compris.
+- Les légendes peuvent sortir dès la première semaine. La probabilité d'en tirer une est la même pour tous les clubs : on tire d'abord « une légende ? », puis laquelle.
+- Le tirage est reproductible (graine enregistrée) et fait par le serveur.
+
+Chaque club doit avoir assez de joueurs par poste et par note pour remplir un groupe. L'import signale les manques. Si un club ne peut pas atteindre le total, il n'est pas proposé.
+
+## 6. Protégés
+
+- Jusqu'à 4, **un par ligne**, gardés d'un tirage au suivant.
+- Ils comptent dans le groupe de 16 et dans le total d'étoiles.
+- Choisis avant le tirage du lundi, parmi le groupe de la semaine en cours. Sans choix, aucun protégé.
+
+## 7. Forme
+
+La forme dépend du nombre de semaines de suite comme titulaire.
+
+| Semaine consécutive | Effet |
+|---|---|
+| 1re | 0 |
+| 2e | +2 % |
+| 3e | +3 % |
+| 4e | −2 % |
+| 5e et au-delà | −4 % |
+
+Une semaine sur le banc fait reculer d'un cran. Un joueur sorti du groupe repart à zéro.
+
+## 8. Légendes acquises
+
+- Une légende protégée jusqu'à totaliser 4 semaines de suite dans le groupe est acquise.
+- Elle peut être rappelée comme protégé de sa ligne : jamais deux légendes acquises sur la même ligne, et elle compte dans le total.
+- Elle reste utilisable dans les ligues suivantes, avec le même club.
+
+## 9. Objectifs et album
+
+- Un objectif rempli augmente la chance de tirer une légende à un poste donné.
+- Certains objectifs doivent être accessibles aux mal classés, pour éviter l'effet boule de neige.
+- Premiers objectifs : 2 clean sheets (gardien) ; 8 buts marqués (attaque) ; 3 défaites de suite (défense) ; 10 bonnes réponses au quiz (milieu).
+- Album : chaque joueur tiré y entre, avec le club et la date de première apparition.
+
+## 10. Composition et match
+
+- Formations : 4-3-3, 4-4-2, 3-5-2, 5-3-2, 4-5-1. Chacune renforce une ligne au détriment d'une autre.
+- Styles : pressing haut > possession > bloc bas > contre-attaque > pressing haut (« > » : avantage sur).
+- Hors poste : malus. Joueur de champ dans les buts, ou gardien dans le champ : malus très lourd.
+- Moteur : force par ligne (étoiles, poste, forme), style, entraînement, quiz, avantage du terrain, hasard contrôlé. Événements minute par minute, score, statistiques. Même graine, même résultat.
+- La composition adverse n'est visible qu'après le coup d'envoi.
+- **Résumés de match au ton humoristique** : textes en français tirés d'un catalogue de modèles selon les événements (hors poste, gardien devant, légende fatiguée…), choisis par la graine du match. On se moque des situations de jeu, jamais de la personne des joueurs, qui sont réels.
+
+### Entraînement
+
+Un axe par semaine (défense, milieu, attaque, condition physique). Chaque choix ajoute des niveaux collectifs (sur 100) qui pèsent dans la simulation ; la condition physique atténue la fatigue.
+
+## 11. Quiz quotidien
+
+| Réponse | Effet sur le prochain match |
+|---|---|
+| Bonne | +0,5 % |
+| Mauvaise | −0,25 % |
+| Aucune | rien |
+
+- Les effets s'additionnent sur la semaine, puis repartent à zéro.
+- La question du samedi après 21 h et celle du dimanche comptent pour le match suivant.
+- Un seul essai, 20 secondes, correction par le serveur. La bonne réponse n'est jamais envoyée avant.
+- 4 choix par question. Les bots répondent au hasard avec un taux de réussite fixé.
+- Contenu par club : une partie générée depuis les données, le reste écrit à la main (jusqu'à 154 questions pour une saison de 22 semaines).
+
+## 12. Équilibre : cibles testées par simulation
+
+- À force égale, aucune formation, aucun style et aucune répartition des étoiles ne domine.
+- De meilleurs choix ajoutent environ 10 à 15 points de probabilité de victoire, sans la garantir.
+- Moyenne de 2,4 à 3,0 buts par match.
+- Une composition au hasard est nettement désavantagée.
+
+## 13. Architecture
+
+Reprise de Coach de canapé : Vue 3, Vite, TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, Auth, RLS, Edge Functions, cron), Vitest, Vercel.
+
+- Serveur autoritaire : le client lit (RLS) et n'écrit que par RPC ou Edge Functions.
+- Logique métier en TypeScript pur dans `supabase/functions/_shared/game/` (`rating/`, `draw/`, `form/`, `engine/`, `schedule/`, `quiz/`).
+- `pg_cron` déclenche le tirage et les matchs ; chaque traitement est idempotent.
+
+## 14. Modèle de données
+
+| Table | Contenu principal | Contraintes et accès |
+|---|---|---|
+| `profiles` | pseudo | repris tel quel |
+| `clubs` | nom, couleurs | lecture pour tout connecté |
+| `players` | personne : nom, date de naissance, postes, données de carrière, note calculée, note forcée, trait | unique (nom, date de naissance) |
+| `club_stints` | joueur, club, début, fin, matchs, buts, division | plusieurs passages possibles |
+| `leagues` | nom, code, statut (`lobby`, `season`, `finished`), réglages | |
+| `teams` | ligue, manager, club, bot | unique (ligue, club) |
+| `weeks` | ligue, numéro, total d'étoiles, graine, échéance | |
+| `squad_cards` | semaine, équipe, joueur, protégé, semaines consécutives | visible par son manager avant le match |
+| `protections` | choix pour le tirage suivant | privé |
+| `lineups` | semaine, équipe, formation, style, titulaires | privé avant le match |
+| `trainings`, `training_levels` | choix hebdomadaire et niveaux | |
+| `matches`, `match_events` | calendrier, score, statistiques, graine, entrées figées | membres de la ligue |
+| `quiz_questions`, `quiz_answers` | questions par club, réponses | bonne réponse illisible par le client |
+| `objective_progress` | avancement par équipe | |
+| `album_entries`, `acquired_legends`, `honours` | liés à l'utilisateur et au club | conservés entre les ligues |
+
+Classement : vue calculée depuis `matches`.
+
+## 15. Import CSV (club par club)
+
+Un fichier par club, relançable sans doublon. Colonnes :
+
+`name, birth_date, position, secondary_positions, start_year, end_year, appearances, goals, division, international_caps, top_flight_appearances, best_level, trait, stars_override`
+
+- Une ligne par passage au club (`end_year` vide : joueur toujours au club).
+- `best_level` : meilleur niveau de club atteint, de 1 à 5.
+- Les données doivent venir d'une source qui autorise leur réutilisation.
+- Brest d'abord. Il faudra d'autres clubs avant une vraie ligue (un par équipe).
+
+## 16. Droits
+
+Même sans logos ni photos, l'usage de noms réels de joueurs et de clubs peut poser une question de droits si le jeu est diffusé au-delà d'un cercle privé. À vérifier avant toute ouverture publique.
+
+## 17. Étapes (un commit chacune)
+
+| # | Étape | Terminé quand |
+|---|---|---|
+| 0 | Conception et `CLAUDE.md` | règles validées |
+| 1 | Socle repris de Coach de canapé, authentification | tests verts, connexion sur un vrai Supabase |
+| 2 | Clubs et ligues | un club ne peut pas être pris deux fois |
+| 3 | Modèle historique et formule de note | notes testées, surcharge possible |
+| 4 | Import CSV | Brest importé, manques signalés |
+| 5 | Tirage, protégés, cartes joueur | groupes valides, total exact, rareté testée |
+| 6 | Composition et forme | onze enregistré, malus visibles |
+| 7 | Moteur de match | cibles du §12 vérifiées |
+| 8 | Bots, calendrier, classement | une semaine complète automatique |
+| 9 | Objectifs, album, légendes acquises | une légende débloquée puis acquise |
+| 10 | Entraînements | l'axe choisi pèse dans la simulation |
+| 11 | Quiz quotidien | bonus et malus appliqués au match |
+| 12 | Déploiement | PWA installable |
+
+Le moteur, les cartes, les bots, l'entraînement et le quiz sont à créer : Coach de canapé ne contient que l'authentification, les ligues et les invitations.

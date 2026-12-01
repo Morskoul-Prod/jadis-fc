@@ -1,0 +1,38 @@
+# Jadis FC (titre provisoire)
+
+Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
+
+Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
+**État : étape 0 (conception) validée. Aucun code.**
+
+## Utilisateur
+Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
+
+## Origine
+Dérivé de « Coach de canapé » (`../coach de canape`), qui ne doit **jamais être modifié**. On en reprend l'authentification, les ligues et l'outillage. Mercato, budget et évolution des joueurs sont abandonnés.
+
+## Stack
+Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, Auth, RLS, Edge Functions, cron), PWA sur Vercel, Vitest. Node 22. Projet Supabase propre à Jadis FC.
+
+## Règles essentielles
+- Une ligue = une saison ; 5 humains minimum, 6 à 12 équipes (nombre pair, bot en complément) ; aller-retour ; un club par équipe.
+- Note fixe de 1 à 5 étoiles sur toute la carrière ; légende = 4 ou 5.
+- Lundi : tirage d'un groupe de 16 (2 gardiens), répartition variable ; total d'étoiles variable mais identique pour la ligue.
+- Un protégé par ligne au maximum, compté dans le total.
+- Samedi 21 h : match. Sans composition, onze et placement aléatoires.
+- Résumés de match humoristiques (on rit du jeu, pas de la personne des joueurs).
+- Quiz quotidien sur le club : +0,5 % / −0,25 % / rien.
+
+## Façon de travailler
+- Ne pas utiliser les skills `superpowers:*` (trop coûteux en tokens).
+- Étapes courtes, dans l'ordre de la conception. À chaque étape : annoncer, faire, donner les commandes de test. Un commit par étape terminée.
+
+## Conventions
+- Logique métier dans `supabase/functions/_shared/game/` : TypeScript pur, sans dépendance à l'UI, à Supabase ni à Deno ; imports relatifs avec extension `.ts` ; hasard par graine injectée.
+- Moteur et tirage testés avec Vitest.
+- Serveur autoritaire : le client ne modifie pas l'état du jeu directement (RPC ou Edge Functions). RLS sur toute table.
+- Changements de base uniquement par migrations.
+- Identifiants de code en anglais, interface en français.
+- Aucune clé ni secret dans le code : `.env` (ignoré par git) et `.env.example`. Jamais de clé service dans une variable `VITE_*`.
+- Ni logos ni photos officielles de clubs ou de joueurs : silhouettes et couleurs génériques.
+- Interface : mobile d'abord. Charte graphique en cours de validation.
