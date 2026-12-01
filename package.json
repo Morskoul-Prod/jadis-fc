@@ -14,6 +14,8 @@
     "test": "vitest run --project unit --project db",
     "test:watch": "vitest --project unit --project db",
     "test:rls": "vitest run --project rls",
+    "import": "node scripts/import.ts",
+    "wikidata": "node scripts/wikidata.ts",
     "db:push": "node scripts/db.ts push",
     "db:types": "node scripts/db.ts types"
   },

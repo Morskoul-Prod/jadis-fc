@@ -14,8 +14,8 @@ describe('RLS modèle historique', () => {
     const anon = createClient<Database>(env('VITE_SUPABASE_URL'), env('VITE_SUPABASE_PUBLISHABLE_KEY'), {
       auth: { persistSession: false, autoRefreshToken: false },
     })
-    for (const table of ['players', 'club_stints', 'coaches', 'coach_stints'] as const) {
-      const { data, error } = await anon.from(table).select('id')
+    for (const table of ['players', 'club_ratings', 'club_stints', 'coaches', 'coach_stints'] as const) {
+      const { data, error } = await anon.from(table).select('*')
       expect(data).toBeNull()
       // 42501 : droit refusé (et non table absente).
       expect(error?.code).toBe('42501')

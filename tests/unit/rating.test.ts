@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { isEligibleStint } from '../../supabase/functions/_shared/game/eligibility.ts'
 import { LINE_BY_POSITION, POSITIONS } from '../../supabase/functions/_shared/game/positions.ts'
 import {
+  attachmentScore,
   careerScore,
+  clubScore,
   computeStars,
   effectiveStars,
   isLegend,
   RATING,
   starsFromScore,
   type Career,
+  type ClubSpell,
 } from '../../supabase/functions/_shared/game/rating/rating.ts'
 
 const career = (over: Partial<Career> = {}): Career => ({
@@ -21,22 +24,53 @@ const career = (over: Partial<Career> = {}): Career => ({
   ...over,
 })
 
+const spell = (startYear: number, endYear: number | null, appearances: number): ClubSpell => ({ startYear, endYear, appearances })
 // Profils types, pas des joueurs réels.
-const profiles: [string, Career, number][] = [
-  ['amateur passé en réserve', career({ careerAppearances: 40, careerGoals: 2 }), 1],
-  ['pilier de deuxième division', career({ bestLevel: 2, topFlightAppearances: 15, careerAppearances: 250, careerGoals: 15 }), 1],
-  ['remplaçant d’élite', career({ bestLevel: 3, topFlightAppearances: 80, careerAppearances: 180, careerGoals: 12 }), 2],
-  ['titulaire d’élite', career({ bestLevel: 3, topFlightAppearances: 300, careerAppearances: 380, careerGoals: 40 }), 3],
-  ['international d’un grand club', career({ bestLevel: 4, internationalCaps: 20, topFlightAppearances: 300, careerAppearances: 400, careerGoals: 40 }), 4],
-  ['star mondiale', career({ position: 'BU', bestLevel: 5, internationalCaps: 90, topFlightAppearances: 450, careerAppearances: 600, careerGoals: 320 }), 5],
-  ['grand gardien', career({ position: 'GB', bestLevel: 5, internationalCaps: 80, topFlightAppearances: 500, careerAppearances: 600 }), 5],
-]
+const star = career({ position: 'BU', bestLevel: 5, internationalCaps: 90, topFlightAppearances: 450, careerAppearances: 600, careerGoals: 320 })
+const modest = career({ bestLevel: 2, careerAppearances: 250, careerGoals: 10 })
 
-describe('note de carrière', () => {
-  it.each(profiles)('%s', (_, input, stars) => {
-    expect(computeStars(input)).toBe(stars)
+describe('attachement au club', () => {
+  it('est maximal pour un long passage et nul sans passage', () => {
+    expect(attachmentScore([spell(1980, 1990, 300)], 2026)).toBeCloseTo(100)
+    expect(attachmentScore([], 2026)).toBe(0)
   })
 
+  it('additionne les passages', () => {
+    expect(attachmentScore([spell(1980, 1983, 75), spell(1990, 1993, 75)], 2026)).toBeCloseTo(100)
+  })
+
+  it('compte une saison au minimum et le temps écoulé pour un joueur encore au club', () => {
+    expect(attachmentScore([spell(2000, 2000, 0)], 2026)).toBeCloseTo(attachmentScore([spell(2000, 2001, 0)], 2026))
+    expect(attachmentScore([spell(2020, null, 150)], 2026)).toBeCloseTo(100)
+  })
+
+  it('ne retient que l’ancienneté quand les matchs sont inconnus', () => {
+    expect(attachmentScore([spell(1980, 1986, 0)], 2026)).toBeCloseTo(70)
+  })
+
+  it('refuse un passage incohérent', () => {
+    expect(() => attachmentScore([spell(1990, 1989, 1)], 2026)).toThrow(RangeError)
+    expect(() => attachmentScore([spell(1990, 1991, -1)], 2026)).toThrow(RangeError)
+  })
+})
+
+describe('note pour un club', () => {
+  it('place un fidèle modeste devant une star de passage', () => {
+    expect(computeStars(modest, [spell(1980, 1988, 230)], 2026)).toBeGreaterThan(computeStars(star, [spell(2022, 2023, 16)], 2026))
+  })
+
+  it('va de l’inconnu de passage à la star restée longtemps', () => {
+    expect(computeStars(star, [spell(2000, 2006, 160)], 2026)).toBe(5)
+    expect(computeStars(career(), [spell(2000, 2001, 3)], 2026)).toBe(1)
+  })
+
+  it('tient compte du niveau à passage égal', () => {
+    const same = [spell(2000, 2002, 60)]
+    expect(clubScore(star, same, 2026)).toBeGreaterThan(clubScore(modest, same, 2026))
+  })
+})
+
+describe('niveau de carrière', () => {
   it('reste entre 0 et 100, même au-delà des plafonds', () => {
     for (const position of POSITIONS) {
       expect(careerScore(career({ position }))).toBe(0)

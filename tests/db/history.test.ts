@@ -8,7 +8,7 @@ let club: string
 let player: string
 
 const insertPlayer = async (columns: Record<string, unknown> = {}) => {
-  const row = { name: 'Joueur Test', birth_date: '1970-01-01', position: 'MIL', best_level: 3, computed_stars: 2, ...columns }
+  const row = { name: 'Joueur Test', birth_date: '1970-01-01', position: 'MIL', best_level: 3, ...columns }
   const keys = Object.keys(row)
   const { rows } = await t.db.query<{ id: string }>(
     `insert into players (${keys.join(', ')}) values (${keys.map((_, i) => `$${i + 1}`).join(', ')}) returning id`,
@@ -29,6 +29,7 @@ beforeAll(async () => {
   club = (await t.db.query<{ id: string }>(`select id from clubs where slug = 'brest'`)).rows[0]!.id
   player = await insertPlayer()
   await insertStint()
+  await t.db.query('insert into club_ratings (player_id, club_id, computed_stars) values ($1, $2, 2)', [player, club])
 })
 
 describe('modèle historique', () => {
@@ -40,12 +41,21 @@ describe('modèle historique', () => {
   })
 
   it('fait passer la note forcée avant la note calculée', async () => {
-    const stars = async () => (await t.db.query('select stars from players where id = $1', [player])).rows
+    const stars = async () => (await t.db.query('select stars from club_ratings where player_id = $1', [player])).rows
     expect(await stars()).toEqual([{ stars: 2 }])
-    await t.db.query('update players set stars_override = 5 where id = $1', [player])
+    await t.db.query('update club_ratings set stars_override = 5 where player_id = $1', [player])
     expect(await stars()).toEqual([{ stars: 5 }])
-    await t.db.query('update players set stars_override = null where id = $1', [player])
+    await t.db.query('update club_ratings set stars_override = null where player_id = $1', [player])
     expect(await stars()).toEqual([{ stars: 2 }])
+  })
+
+  it('n’admet qu’une note valide par joueur et par club', async () => {
+    const nantes = (await t.db.query<{ id: string }>(`select id from clubs where slug = 'nantes'`)).rows[0]!.id
+    const insert = (stars: number, other: string) =>
+      t.db.query('insert into club_ratings (player_id, club_id, computed_stars) values ($1, $2, $3)', [player, other, stars])
+    await expect(insert(3, club)).rejects.toThrow(/club_ratings_pkey/)
+    await expect(insert(6, nantes)).rejects.toThrow(/club_ratings_computed_stars/)
+    await expect(insert(5, nantes)).resolves.toBeDefined()
   })
 
   it('n’admet qu’une fiche par nom et date de naissance', async () => {
@@ -56,8 +66,6 @@ describe('modèle historique', () => {
   it('refuse les fiches incohérentes', async () => {
     const bad: [Record<string, unknown>, RegExp][] = [
       [{ best_level: 6 }, /players_best_level/],
-      [{ computed_stars: 0 }, /players_computed_stars/],
-      [{ stars_override: 6 }, /players_stars_override/],
       [{ career_goals: -1 }, /players_career_counts/],
       [{ secondary_positions: '{MIL}' }, /players_secondary_positions/],
       [{ photo_url: 'https://example.com/a.jpg' }, /players_photo_credit/],
@@ -75,11 +83,11 @@ describe('modèle historique', () => {
   })
 
   it('est en lecture seule pour un connecté et fermé aux anonymes', async () => {
-    for (const table of ['players', 'club_stints', 'coaches', 'coach_stints']) {
+    for (const table of ['players', 'club_ratings', 'club_stints', 'coaches', 'coach_stints']) {
       await expect(t.as(user, (tx) => tx.query(`select * from ${table}`))).resolves.toBeDefined()
       await expect(t.as(user, (tx) => tx.query(`delete from ${table}`))).rejects.toThrow(/permission denied/)
       await expect(t.as(null, (tx) => tx.query(`select * from ${table}`))).rejects.toThrow(/permission denied/)
     }
-    await expect(t.as(user, (tx) => tx.query('update players set stars_override = 5'))).rejects.toThrow(/permission denied/)
+    await expect(t.as(user, (tx) => tx.query('update club_ratings set stars_override = 5'))).rejects.toThrow(/permission denied/)
   })
 })

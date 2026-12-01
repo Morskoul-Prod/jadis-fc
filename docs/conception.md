@@ -12,9 +12,9 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 
 - **Une ligue = une saison.** Ligue privée rejointe par code d'invitation.
 - 5 managers humains au minimum, 12 équipes au maximum, complétées par un bot jusqu'à un nombre pair (donc 6, 8, 10 ou 12 équipes).
-- Un club ne peut être pris que par une équipe dans la ligue.
+- Plusieurs équipes d'une ligue peuvent choisir le même club ; elles puisent dans les mêmes joueurs (exclusivités au §6).
 - On choisit son club dans le salon, après avoir créé ou rejoint la ligue ; on peut en changer jusqu'au lancement. Il faut que chaque manager en ait un pour lancer.
-- Le bot reçoit un club libre au hasard au lancement.
+- Le bot reçoit au lancement un club au hasard, de préférence un que personne n'a pris.
 - Matchs aller-retour : 10, 14, 18 ou 22 semaines.
 - Le créateur lance la saison ; plus personne ne rejoint ensuite.
 - On peut changer de club d'une ligue à l'autre, jamais pendant.
@@ -39,8 +39,8 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 
 ## 4. Joueurs et notes
 
-- Un joueur a **une seule note, de 1 à 5 étoiles, basée sur toute sa carrière**. Ribéry tiré à Brest a son niveau du Bayern.
-- Le passage au club ne donne que le droit de l'aligner : période, matchs, buts, division. Il sert aussi au quiz, aux traits et aux objectifs.
+- Un joueur a **une note de 1 à 5 étoiles par club**, mêlant ce qu'il a donné au club et son niveau. Un fidèle modeste peut dépasser une star de passage. La même note sert dans les matchs.
+- Le passage au club donne le droit de l'aligner et pèse dans la note : période, matchs, buts, division. Il sert aussi au quiz, aux traits et aux objectifs.
 - Éligibilité : passage terminé il y a 60 ans au plus.
 - Une même personne passée par plusieurs clubs est une seule fiche (nom + date de naissance).
 - **Légende : 4 ou 5 étoiles.**
@@ -49,7 +49,13 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 
 ### Formule de note
 
-Score interne de 0 à 100 à partir de la carrière : sélections (30 points), matchs dans l'élite (25), meilleur niveau de club atteint (35), buts en carrière rapportés au poste (10, ignorés pour un gardien). Le score est converti en étoiles. Une surcharge manuelle remplace le résultat (surtout pour les légendes). Seuils provisoires : 2 étoiles dès 22, 3 dès 40, 4 dès 58, 5 dès 74. Coefficients et seuils posés à l'étape 3 sur des profils types, à calibrer sur les joueurs de Brest après l'import (`_shared/game/rating/`).
+Score de 0 à 100 = **65 % d'attachement au club + 35 % de niveau**, converti en étoiles : 2 dès 20 points, 3 dès 35, 4 dès 52, 5 dès 68.
+
+- **Attachement** : matchs au club (70 %, maximum à 150) et saisons (30 %, maximum à 6). Matchs inconnus : seules les saisons comptent, et l'attachement plafonne à 70.
+- **Niveau** (toute la carrière) : sélections (30 points), matchs dans l'élite (25), meilleur niveau de club atteint (35), buts rapportés au poste (10, ignorés pour un gardien).
+- Une note forcée, propre à un club, remplace le résultat.
+
+Coefficients et seuils provisoires, réglés sur les données de Brest non encore relues (`_shared/game/rating/`).
 
 ## 5. Tirage hebdomadaire
 
@@ -76,6 +82,13 @@ Chaque club doit avoir assez de joueurs par poste et par note pour remplir un gr
 - Ils comptent dans le groupe de 16 et dans le total d'étoiles.
 - Choisis avant le tirage du lundi, parmi le groupe de la semaine en cours. Sans choix, aucun protégé.
 
+### Entre équipes du même club
+
+- Un joueur non protégé peut sortir chez plusieurs managers la même semaine.
+- **Un protégé est exclusif** : les autres équipes du même club ne peuvent pas le tirer.
+- Si plusieurs managers veulent protéger le même joueur, **le moins bien classé** l'emporte (tirage au sort la première semaine) ; les autres n'ont pas de protégé sur cette ligne.
+- Les choix restent privés jusqu'au tirage.
+
 ## 7. Forme
 
 La forme dépend du nombre de semaines de suite comme titulaire.
@@ -95,6 +108,7 @@ Une semaine sur le banc fait reculer d'un cran. Un joueur sorti du groupe repart
 - Une légende protégée jusqu'à totaliser 4 semaines de suite dans le groupe est acquise.
 - Elle peut être rappelée comme protégé de sa ligne : jamais deux légendes acquises sur la même ligne, et elle compte dans le total.
 - Elle reste utilisable dans les ligues suivantes, avec le même club.
+- Une légende acquise rappelée est exclusive comme tout protégé. Si plusieurs managers d'une ligue l'ont acquise, personne ne l'a d'office : elle se dispute selon la règle du §6.
 
 ## 9. Objectifs et album
 
@@ -155,10 +169,11 @@ Reprise de Coach de canapé : Vue 3, Vite, TypeScript, Pinia, Vue Router, Tailwi
 |---|---|---|
 | `profiles` | pseudo | repris tel quel |
 | `clubs` | nom, couleurs | lecture pour tout connecté |
-| `players` | personne : nom, date de naissance, postes, données de carrière, note calculée, note forcée, trait | unique (nom, date de naissance) |
+| `players` | personne : nom, date de naissance, postes, données de carrière, trait | unique (nom, date de naissance) |
+| `club_ratings` | joueur, club, note calculée, note forcée | une note par joueur et par club |
 | `club_stints` | joueur, club, début, fin, matchs, buts, division | plusieurs passages possibles |
 | `leagues` | nom, code, statut (`lobby`, `season`, `finished`), réglages | |
-| `teams` | ligue, manager, club, bot | unique (ligue, club) |
+| `teams` | ligue, manager, club, bot | un manager par ligue |
 | `weeks` | ligue, numéro, total d'étoiles, graine, échéance | |
 | `squad_cards` | semaine, équipe, joueur, protégé, semaines consécutives | visible par son manager avant le match |
 | `protections` | choix pour le tirage suivant | privé |
@@ -181,6 +196,11 @@ Un fichier par club, relançable sans doublon. Colonnes :
 - `best_level` : meilleur niveau de club atteint, de 1 à 5.
 - `appearances`, `goals` et `division` décrivent le passage au club ; `career_appearances` et `career_goals` toute la carrière en club (la note ne dépend ainsi pas des clubs déjà importés).
 - Les données doivent venir d'une source qui autorise leur réutilisation.
+- Colonnes facultatives : `photo_url, photo_author, photo_license`. Séparateur `,` ou `;` ; postes secondaires séparés par `|`.
+- Une seule erreur annule tout l'import. Les lignes d'un même joueur doivent avoir la même fiche.
+- Une case `trait`, `stars_override` ou photo vide conserve la valeur en base. Les passages absents du fichier sont signalés, pas supprimés.
+- Manques calculés sur le poste principal des joueurs éligibles. Le blocage des clubs incomplets viendra avec le tirage (étape 5).
+- Source retenue : Wikidata (CC0) et Wikimedia Commons pour les photos, via un script qui prépare le CSV. Les valeurs estimées (`to_check` : poste, matchs dans l'élite, meilleur niveau, etc.) sont à relire à la main. Les matchs recensés portent souvent sur le seul championnat.
 - Brest d'abord. Il faudra d'autres clubs avant une vraie ligue (un par équipe).
 
 ## 16. Droits
@@ -193,7 +213,7 @@ Noms et photos réels : la question des droits est mise de côté tant que le je
 |---|---|---|
 | 0 | Conception et `CLAUDE.md` | règles validées |
 | 1 | Socle repris de Coach de canapé, authentification | tests verts, connexion sur un vrai Supabase |
-| 2 | Clubs et ligues | un club ne peut pas être pris deux fois |
+| 2 | Clubs et ligues | ligue créée, rejointe et lancée avec un club par équipe |
 | 3 | Modèle historique et formule de note | notes testées, surcharge possible |
 | 4 | Import CSV | Brest importé, manques signalés |
 | 5 | Tirage, protégés, cartes joueur | groupes valides, total exact, rareté testée |

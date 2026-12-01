@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 à 3 faites, migrations poussées. Seuils de note à calibrer sur les joueurs de Brest. Étape 4 (import CSV) à faire.**
+**État : étapes 1 à 3 faites ; note par club et clubs partagés ajoutés. Étape 4 : import et générateur Wikidata codés et committés, `data/brest.csv` en attente de relecture (aucun DG) puis d'import. Seuils de note provisoires. Exclusivité des protégés à coder à l'étape 5.**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
@@ -15,10 +15,10 @@ Dérivé de « Coach de canapé » (`../coach de canape`), qui ne doit **jamais 
 Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, Auth, RLS, Edge Functions, cron), PWA sur Vercel, Vitest. Node 22. Projet Supabase propre à Jadis FC.
 
 ## Règles essentielles
-- Une ligue = une saison ; 5 humains minimum, 6 à 12 équipes (nombre pair, bot en complément) ; aller-retour ; un club par équipe.
-- Note fixe de 1 à 5 étoiles sur toute la carrière ; légende = 4 ou 5.
+- Une ligue = une saison ; 5 humains minimum, 6 à 12 équipes (nombre pair, bot en complément) ; aller-retour ; un club par équipe, plusieurs équipes pouvant avoir le même.
+- Note de 1 à 5 étoiles par joueur et par club (65 % attachement au club, 35 % niveau) ; légende = 4 ou 5.
 - Lundi : tirage d'un groupe de 16 (2 gardiens), répartition variable ; total d'étoiles variable mais identique pour la ligue.
-- Un protégé par ligne au maximum, compté dans le total.
+- Un protégé par ligne au maximum, compté dans le total ; exclusif entre équipes du même club (priorité au moins bien classé).
 - Samedi 21 h : match. Sans composition, onze et placement aléatoires.
 - Résumés de match humoristiques (on rit du jeu, pas de la personne des joueurs).
 - Quiz quotidien sur le club : +0,5 % / −0,25 % / rien.
@@ -39,6 +39,8 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 
 ## Commandes
 Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
+- `npm run import -- <club> <fichier.csv> [--dry-run]` (exemple fictif dans `docs/exemples/`, à ne pas importer dans la base ; fichiers réels dans `data/`, ignoré par git)
+- `npm run wikidata -- <club>` prépare `data/<club>.csv` (n'écrase pas un fichier existant sans `--force`)
 - `npm run dev` · `npm run build` · `npm run typecheck`
 - Le Node système est en 20 ; le paquet `node@22` du projet sert aux scripts npm. Pour (ré)installer les dépendances : `PATH="$PWD/node_modules/node/bin:$PATH" npm install` (sinon les binaires natifs de Vite sont ignorés).
 - `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)

@@ -3,8 +3,8 @@ import ClubBadge from './ClubBadge.vue'
 
 defineProps<{
   clubs: { id: string; name: string; primary_color: string; secondary_color: string }[]
-  /** Club pris → nom de l'équipe qui le détient. */
-  takenBy: Map<string, string>
+  /** Club → noms des équipes qui l'ont choisi. */
+  teamsByClub: Map<string, string[]>
   selected: string | null
   disabled: boolean
 }>()
@@ -17,16 +17,16 @@ defineEmits<{ choose: [clubId: string] }>()
       <button
         type="button"
         class="flex h-full w-full items-center gap-3 rounded-xl border bg-surface p-3 text-left"
-        :class="club.id === selected ? 'border-action' : 'border-line disabled:opacity-50'"
+        :class="club.id === selected ? 'border-action' : 'border-line'"
         :aria-pressed="club.id === selected"
-        :disabled="disabled || (takenBy.has(club.id) && club.id !== selected)"
+        :disabled="disabled"
         @click="$emit('choose', club.id)"
       >
         <ClubBadge :club="club" />
         <span class="min-w-0">
           <span class="block font-medium">{{ club.name }}</span>
-          <span v-if="takenBy.has(club.id)" class="block truncate text-xs text-muted">
-            {{ takenBy.get(club.id) }}
+          <span v-if="teamsByClub.has(club.id)" class="block truncate text-xs text-muted">
+            {{ teamsByClub.get(club.id)!.join(', ') }}
           </span>
         </span>
       </button>

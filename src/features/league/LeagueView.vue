@@ -14,14 +14,13 @@ const league = computed(() => (leagues.current?.id === props.id ? leagues.curren
 const userId = computed(() => auth.session?.user.id)
 const myTeam = computed(() => league.value?.teams.find((team) => team.manager_id === userId.value))
 const clubById = computed(() => new Map(leagues.clubs.map((club) => [club.id, club])))
-const takenBy = computed(
-  () =>
-    new Map(
-      (league.value?.teams ?? []).flatMap((team): [string, string][] =>
-        team.club_id ? [[team.club_id, team.name]] : [],
-      ),
-    ),
-)
+const teamsByClub = computed(() => {
+  const byClub = new Map<string, string[]>()
+  for (const team of league.value?.teams ?? []) {
+    if (team.club_id) byClub.set(team.club_id, [...(byClub.get(team.club_id) ?? []), team.name])
+  }
+  return byClub
+})
 const blocker = computed(() => startBlocker(league.value?.teams ?? []))
 const loading = ref(true)
 const pending = ref(false)
@@ -137,7 +136,7 @@ async function invite() {
           <h2 class="text-lg">Ton club</h2>
           <ClubPicker
             :clubs="leagues.clubs"
-            :taken-by="takenBy"
+            :teams-by-club="teamsByClub"
             :selected="myTeam.club_id"
             :disabled="pending"
             @choose="choose"

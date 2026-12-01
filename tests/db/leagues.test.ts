@@ -94,29 +94,19 @@ describe('création et arrivée', () => {
 })
 
 describe('choix du club', () => {
-  it('ne permet pas de prendre un club deux fois', async () => {
+  it('permet à plusieurs équipes de prendre le même club', async () => {
     const { id } = await league(2, false)
     await choose(users[0]!, id, clubs[0]!)
-    await expect(choose(users[1]!, id, clubs[0]!)).rejects.toThrow('club_taken')
-    await expect(
-      t.db.query('update teams set club_id = $1 where league_id = $2', [clubs[0], id]),
-    ).rejects.toThrow(/teams_club_unique/)
-  })
-
-  it('permet d’en changer dans le salon, ce qui libère l’ancien', async () => {
-    const { id } = await league(2, false)
-    await choose(users[0]!, id, clubs[0]!)
-    await choose(users[0]!, id, clubs[0]!)
-    await choose(users[0]!, id, clubs[1]!)
     await choose(users[1]!, id, clubs[0]!)
-    expect((await teamsOf(id)).map((team) => team.club_id).sort()).toEqual([clubs[0], clubs[1]].sort())
+    expect((await teamsOf(id)).map((team) => team.club_id)).toEqual([clubs[0], clubs[0]])
   })
 
-  it('autorise le même club dans deux ligues différentes', async () => {
-    const a = await league(1, false)
-    const b = await league(1, false)
-    await choose(users[0]!, a.id, clubs[0]!)
-    await expect(choose(users[0]!, b.id, clubs[0]!)).resolves.toBeDefined()
+  it('permet d’en changer dans le salon, sans toucher aux autres', async () => {
+    const { id } = await league(2, false)
+    await choose(users[0]!, id, clubs[0]!)
+    await choose(users[1]!, id, clubs[0]!)
+    await choose(users[0]!, id, clubs[1]!)
+    expect((await teamsOf(id)).map((team) => team.club_id).sort()).toEqual([clubs[0], clubs[1]].sort())
   })
 
   it('refuse un non-membre et un club inconnu', async () => {
@@ -135,7 +125,7 @@ describe('lancement de la saison', () => {
     await expect(start(users[0]!, noClub.id)).rejects.toThrow('club_missing')
   })
 
-  it('ajoute un bot avec un club libre si le nombre est impair, puis ferme la ligue', async () => {
+  it('ajoute un bot, avec un club libre, si le nombre est impair, puis ferme la ligue', async () => {
     const { id, code } = await league(5)
     await start(users[0]!, id)
     const teams = await teamsOf(id)
@@ -145,6 +135,14 @@ describe('lancement de la saison', () => {
     await expect(join(outsider, code, 'FC Retard')).rejects.toThrow('league_closed')
     await expect(choose(users[0]!, id, clubs[10]!)).rejects.toThrow('league_closed')
     await expect(start(users[0]!, id)).rejects.toThrow('league_closed')
+  })
+
+  it('lance une ligue où tout le monde a le même club', async () => {
+    const { id } = await league(5, false)
+    for (let i = 0; i < 5; i++) await choose(users[i]!, id, clubs[0]!)
+    await start(users[0]!, id)
+    const bot = (await teamsOf(id)).find((team) => team.is_bot)!
+    expect(bot.club_id).not.toBe(clubs[0])
   })
 
   it('n’ajoute pas de bot si le nombre est pair', async () => {

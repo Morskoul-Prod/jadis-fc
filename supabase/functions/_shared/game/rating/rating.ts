@@ -14,9 +14,18 @@ export type Career = {
   careerGoals: number
 }
 
-// Coefficients provisoires, à calibrer sur les joueurs de Brest.
+/** Passage au club noté. appearances à 0 : matchs inconnus. endYear null : toujours au club. */
+export type ClubSpell = { startYear: number; endYear: number | null; appearances: number }
+
+// Coefficients provisoires, à affiner après relecture des données de Brest.
 export const RATING = {
-  /** Points maximum de chaque critère (total : 100). */
+  /** Part de chaque volet dans la note d'un joueur pour un club. */
+  mix: { club: 0.65, level: 0.35 },
+  /** Attachement : valeurs au maximum et part des matchs face à l'ancienneté. */
+  fullClubAppearances: 150,
+  fullClubSeasons: 6,
+  appearancesShare: 0.7,
+  /** Niveau : points maximum de chaque critère (total : 100). */
   weights: { caps: 30, topFlight: 25, level: 35, goals: 10 },
   /** Valeurs à partir desquelles un critère est au maximum. */
   fullCaps: 60,
@@ -26,7 +35,7 @@ export const RATING = {
   /** Buts par match considérés comme excellents ; 0 : critère ignoré. */
   excellentGoalRatio: { GB: 0, DD: 0.08, DC: 0.1, DG: 0.08, MIL: 0.2, AIL: 0.3, BU: 0.5 },
   /** Score minimal pour 2, 3, 4 et 5 étoiles. */
-  thresholds: [22, 40, 58, 74],
+  thresholds: [20, 35, 52, 68],
 } as const
 
 export const LEGEND_STARS = 4
@@ -48,7 +57,7 @@ function assertCareer(career: Career) {
 
 const capped = (value: number) => Math.min(value, 1)
 
-/** Score de carrière de 0 à 100. */
+/** Niveau du joueur sur toute sa carrière, de 0 à 100. */
 export function careerScore(career: Career): number {
   assertCareer(career)
   const { weights } = RATING
@@ -69,12 +78,37 @@ export function careerScore(career: Career): number {
   return base + weights.goals * capped(ratio / excellent) * reliability
 }
 
+/** Ce que le joueur a donné au club, de 0 à 100. */
+export function attachmentScore(spells: ClubSpell[], currentYear: number): number {
+  let appearances = 0
+  let seasons = 0
+  for (const spell of spells) {
+    const end = spell.endYear ?? currentYear
+    if (!Number.isInteger(spell.appearances) || spell.appearances < 0 || !(end >= spell.startYear)) {
+      throw new RangeError('Passage au club incohérent.')
+    }
+    appearances += spell.appearances
+    // Un passage dans la même année civile compte pour une saison.
+    seasons += Math.max(end - spell.startYear, 1)
+  }
+  const matches = capped(appearances / RATING.fullClubAppearances)
+  const loyalty = capped(seasons / RATING.fullClubSeasons)
+  const share = RATING.appearancesShare
+  // Matchs inconnus : seule l'ancienneté compte, sans dépasser la part des matchs.
+  return 100 * (appearances ? share * matches + (1 - share) * loyalty : share * loyalty)
+}
+
+/** Note d'un joueur pour un club : attachement et niveau mêlés, de 0 à 100. */
+export function clubScore(career: Career, spells: ClubSpell[], currentYear: number): number {
+  return RATING.mix.club * attachmentScore(spells, currentYear) + RATING.mix.level * careerScore(career)
+}
+
 export function starsFromScore(score: number): Stars {
   return (1 + RATING.thresholds.filter((threshold) => score >= threshold).length) as Stars
 }
 
-export function computeStars(career: Career): Stars {
-  return starsFromScore(careerScore(career))
+export function computeStars(career: Career, spells: ClubSpell[], currentYear: number): Stars {
+  return starsFromScore(clubScore(career, spells, currentYear))
 }
 
 /** La note forcée à la main remplace le calcul. */

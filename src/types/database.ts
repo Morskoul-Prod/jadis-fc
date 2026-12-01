@@ -39,6 +39,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      club_ratings: {
+        Row: {
+          club_id: string
+          computed_stars: number
+          player_id: string
+          stars: number
+          stars_override: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          computed_stars: number
+          player_id: string
+          stars?: never
+          stars_override?: number | null
+        }
+        Update: {
+          club_id?: string
+          computed_stars?: number
+          player_id?: string
+          stars?: never
+          stars_override?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_ratings_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_ratings_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_stints: {
         Row: {
           appearances: number
@@ -226,7 +266,6 @@ export type Database = {
           birth_date: string
           career_appearances: number
           career_goals: number
-          computed_stars: number
           created_at: string
           id: string
           international_caps: number
@@ -236,8 +275,6 @@ export type Database = {
           photo_url: string | null
           position: Database["public"]["Enums"]["player_position"]
           secondary_positions: Database["public"]["Enums"]["player_position"][]
-          stars: number
-          stars_override: number | null
           top_flight_appearances: number
           trait: string | null
         }
@@ -247,7 +284,6 @@ export type Database = {
           birth_date: string
           career_appearances?: number
           career_goals?: number
-          computed_stars: number
           created_at?: string
           id?: string
           international_caps?: number
@@ -257,8 +293,6 @@ export type Database = {
           photo_url?: string | null
           position: Database["public"]["Enums"]["player_position"]
           secondary_positions?: Database["public"]["Enums"]["player_position"][]
-          stars?: never
-          stars_override?: number | null
           top_flight_appearances?: number
           trait?: string | null
         }
@@ -267,7 +301,6 @@ export type Database = {
           birth_date?: string
           career_appearances?: number
           career_goals?: number
-          computed_stars?: number
           created_at?: string
           id?: string
           international_caps?: number
@@ -277,8 +310,6 @@ export type Database = {
           photo_url?: string | null
           position?: Database["public"]["Enums"]["player_position"]
           secondary_positions?: Database["public"]["Enums"]["player_position"][]
-          stars?: never
-          stars_override?: number | null
           top_flight_appearances?: number
           trait?: string | null
         }
@@ -373,6 +404,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      import_club: { Args: { club_slug: string; players: Json }; Returns: Json }
       is_league_member: { Args: { target_league: string }; Returns: boolean }
       join_league: {
         Args: { code: string; team_name: string }

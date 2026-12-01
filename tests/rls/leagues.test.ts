@@ -50,7 +50,7 @@ afterAll(async () => {
 })
 
 describe('RLS ligues', () => {
-  it('cache la ligue aux non-membres et n’attribue un club qu’une fois', async () => {
+  it('cache la ligue aux non-membres et laisse deux équipes prendre le même club', async () => {
     const created = await alice.rpc('create_league', { league_name: `Test ${run}`, team_name: 'FC Alice' })
     expect(created.error).toBeNull()
     leagueId = created.data!
@@ -65,7 +65,7 @@ describe('RLS ligues', () => {
     const first = await alice.rpc('choose_club', { target_league: leagueId, target_club: club!.id })
     expect(first.error).toBeNull()
     const second = await bob.rpc('choose_club', { target_league: leagueId, target_club: club!.id })
-    expect(second.error?.message).toBe('club_taken')
+    expect(second.error).toBeNull()
   })
 
   it('charge la ligue avec les pseudos des membres', async () => {

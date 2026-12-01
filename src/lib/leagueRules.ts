@@ -20,11 +20,9 @@ const MESSAGES: Record<string, string> = {
   team_name_taken: 'Ce nom d’équipe est déjà pris dans la ligue.',
   not_member: 'Tu ne fais pas partie de cette ligue.',
   club_not_found: 'Ce club n’existe pas.',
-  club_taken: 'Ce club vient d’être pris. Choisis-en un autre.',
   not_owner: 'Seul le créateur peut lancer la saison.',
   not_enough_managers: `Il faut au moins ${LEAGUE_SIZE.minManagers} managers.`,
   club_missing: 'Chaque manager doit avoir choisi un club.',
-  no_free_club: 'Aucun club libre pour le bot.',
 }
 
 export function nameError(label: string, value: string, bounds: { min: number; max: number }) {
