@@ -1,12 +1,13 @@
 // Matchs d'une semaine : compositions manquantes, simulation, résumés, forme (conception §3, §7, §10).
 import { commentate } from '../game/engine/commentary.ts'
-import { simulateMatch, type EnginePlayer, type EngineTeam, type TrainingLevels } from '../game/engine/match.ts'
+import { simulateMatch, type EnginePlayer, type EngineTeam } from '../game/engine/match.ts'
 import { formModifier, nextStreak } from '../game/form/form.ts'
 import type { FormationId, Style } from '../game/lineup/formations.ts'
 import { MATCH_OBJECTIVE_KEYS, OBJECTIVES, updateAfterMatch, type Progress } from '../game/objectives/objectives.ts'
 import { autoLineup, lineupErrors, randomLineup, type Lineup } from '../game/lineup/lineup.ts'
 import type { Position } from '../game/positions.ts'
-import { hashSeed } from '../game/random.ts'
+import { hashSeed, createRng, pickOne } from '../game/random.ts'
+import { applyTraining, TRAINING_AXES, type TrainingAxis, type TrainingLevels } from '../game/training/training.ts'
 import { call, type Rpc } from './rpc.ts'
 
 type SquadEntry = {
@@ -30,6 +31,7 @@ type MatchInputs = {
     lineup: { formation: FormationId; style: Style; starters: string[] } | null
     squad: SquadEntry[]
     training: TrainingLevels
+    training_choice: TrainingAxis | null
     quiz_bonus: number
     objectives: { key: string; progress: number; completed: boolean }[]
   }[]
@@ -42,7 +44,13 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
 
   const prepared = new Map<
     string,
-    { engine: EngineTeam; lineup: Lineup & { is_random: boolean }; persist: boolean; streaks: { player_id: string; streak: number }[] }
+    {
+      engine: EngineTeam
+      lineup: Lineup & { is_random: boolean }
+      persist: boolean
+      streaks: { player_id: string; streak: number }[]
+      training: TrainingLevels | null
+    }
   >()
 
   for (const team of input.teams) {
@@ -83,18 +91,23 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
       streak: nextStreak(c.streak, playing.has(c.player_id) ? 'starter' : 'bench'),
     }))
 
+    // Le choix d'entraînement de la semaine pèse dans ce match ; les robots choisissent un axe au hasard.
+    const choice = team.is_bot ? pickOne(createRng(hashSeed(`${input.week.id}:${team.id}:training`)), TRAINING_AXES)! : team.training_choice
+    const training = choice ? applyTraining(team.training, choice) : null
+
     prepared.set(team.id, {
       engine: {
         name: team.name,
         formation: lineup.formation,
         style: lineup.style,
         starters,
-        training: team.training,
+        training: training ?? team.training,
         quizBonus: team.quiz_bonus,
       },
       lineup,
       persist,
       streaks,
+      training,
     })
   }
 
@@ -138,6 +151,7 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
     team_id: teamId,
     lineup: p.persist ? p.lineup : null,
     streaks: p.streaks,
+    training: p.training,
   }))
 
   return call<boolean>(client, 'apply_results', { target_week: weekId, payload: { teams, matches, objectives } })

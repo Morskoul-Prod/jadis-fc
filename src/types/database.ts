@@ -850,6 +850,70 @@ export type Database = {
           },
         ]
       }
+      training_levels: {
+        Row: {
+          axis: Database["public"]["Enums"]["training_axis"]
+          level: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          axis: Database["public"]["Enums"]["training_axis"]
+          level?: number
+          team_id: string
+        }
+        Update: {
+          axis?: Database["public"]["Enums"]["training_axis"]
+          level?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_levels_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trainings: {
+        Row: {
+          axis: Database["public"]["Enums"]["training_axis"]
+          chosen_at: string
+          team_id: string
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          axis: Database["public"]["Enums"]["training_axis"]
+          chosen_at?: string
+          team_id: string
+          week_id: string
+        }
+        Update: {
+          axis?: Database["public"]["Enums"]["training_axis"]
+          chosen_at?: string
+          team_id?: string
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainings_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainings_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weeks: {
         Row: {
           draw_at: string
@@ -1048,6 +1112,13 @@ export type Database = {
         Args: { enabled: boolean; target_league: string }
         Returns: undefined
       }
+      set_training: {
+        Args: {
+          target_axis: Database["public"]["Enums"]["training_axis"]
+          target_league: string
+        }
+        Returns: undefined
+      }
       shares_league: { Args: { other_user: string }; Returns: boolean }
       start_season: { Args: { target_league: string }; Returns: undefined }
       username_available: { Args: { candidate: string }; Returns: boolean }
@@ -1057,6 +1128,7 @@ export type Database = {
       line_type: "goal" | "defence" | "midfield" | "attack"
       play_style: "pressing" | "possession" | "low_block" | "counter"
       player_position: "GB" | "DD" | "DC" | "DG" | "MIL" | "AIL" | "BU"
+      training_axis: "defence" | "midfield" | "attack" | "fitness"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1191,6 +1263,7 @@ export const Constants = {
       line_type: ["goal", "defence", "midfield", "attack"],
       play_style: ["pressing", "possession", "low_block", "counter"],
       player_position: ["GB", "DD", "DC", "DG", "MIL", "AIL", "BU"],
+      training_axis: ["defence", "midfield", "attack", "fitness"],
     },
   },
 } as const
