@@ -18,3 +18,13 @@ export async function clearProtection(leagueId: string, line: Line) {
   const { error } = await supabase.rpc('clear_protection', { target_league: leagueId, target_line: line })
   if (error) throw error
 }
+
+export async function saveLineup(leagueId: string, formation: string, style: string, starters: string[]) {
+  const { error } = await supabase.rpc('save_lineup', {
+    target_league: leagueId,
+    target_formation: formation,
+    target_style: style as 'pressing',
+    target_starters: starters,
+  })
+  if (error) throw error
+}

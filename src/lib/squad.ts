@@ -14,6 +14,8 @@ export type SquadCard = {
   is_protected: boolean
   consecutive_weeks: number
   years: string | null
+  /** Semaines de suite comme titulaire avant ce match. */
+  form_streak: number
 }
 
 export type MySquad = {
@@ -22,6 +24,7 @@ export type MySquad = {
   week: { id: string; number: number; star_total: number; match_at: string; draw_at: string; played: boolean }
   cards: SquadCard[]
   protections: { line: Line; player_id: string }[]
+  lineup: { formation: string; style: string; starters: string[] } | null
 }
 
 export const POSITION_LABELS: Record<Position, string> = {

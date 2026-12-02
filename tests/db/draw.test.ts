@@ -190,3 +190,40 @@ describe('semaine 2 : protégés gardés, exclusivité entre équipes du même c
     expect(current.cards.find((c: any) => c.player_id === keeper)).toMatchObject({ is_protected: true, consecutive_weeks: 2 })
   })
 })
+
+describe('composition', () => {
+  const squad = (user: string) =>
+    t.as(user, async (tx) => (await tx.query<{ s: any }>('select my_squad($1) as s', [leagueId])).rows[0]!.s)
+  const save = (user: string, starters: string[], formation = '4-4-2', style = 'pressing') =>
+    t.as(user, (tx) => tx.query('select save_lineup($1, $2, $3, $4)', [leagueId, formation, style, starters]))
+
+  it('enregistre onze titulaires du groupe et les rend dans my_squad', async () => {
+    const s = await squad(users[2]!)
+    const starters = s.cards.slice(0, 11).map((c: any) => c.player_id)
+    await save(users[2]!, starters)
+    const after = await squad(users[2]!)
+    expect(after.lineup).toEqual({ formation: '4-4-2', style: 'pressing', starters })
+    expect(after.cards[0].form_streak).toBe(0)
+  })
+
+  it('refuse une composition invalide', async () => {
+    const s = await squad(users[2]!)
+    const ids = s.cards.map((c: any) => c.player_id)
+    await expect(save(users[2]!, ids.slice(0, 10))).rejects.toThrow(/bad_starters/)
+    await expect(save(users[2]!, [ids[0], ...ids.slice(0, 10)])).rejects.toThrow(/bad_starters/)
+    const stranger = (await t.db.query<{ id: string }>(`select id from players where id <> all($1) limit 1`, [ids])).rows[0]!.id
+    await expect(save(users[2]!, [...ids.slice(0, 10), stranger])).rejects.toThrow(/starter_not_in_squad/)
+    await expect(save(users[2]!, ids.slice(0, 11), '9-9-9')).rejects.toThrow(/bad_formation/)
+  })
+
+  it('reste privée jusqu’au match', async () => {
+    expect(await t.as(users[2]!, async (tx) => (await tx.query('select * from lineups')).rows)).toHaveLength(1)
+    expect(await t.as(users[3]!, async (tx) => (await tx.query('select * from lineups')).rows)).toHaveLength(0)
+  })
+
+  it('est refusée une fois l’heure du match passée', async () => {
+    await t.db.query(`update weeks set match_at = now() - interval '1 minute' where league_id = $1 and number = 2`, [leagueId])
+    const s = await squad(users[2]!)
+    await expect(save(users[2]!, s.cards.slice(0, 11).map((c: any) => c.player_id))).rejects.toThrow(/lineup_closed/)
+  })
+})

@@ -263,6 +263,86 @@ export type Database = {
           },
         ]
       }
+      lineups: {
+        Row: {
+          formation: string
+          is_random: boolean
+          starters: string[]
+          style: Database["public"]["Enums"]["play_style"]
+          team_id: string
+          updated_at: string
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          formation: string
+          is_random?: boolean
+          starters: string[]
+          style: Database["public"]["Enums"]["play_style"]
+          team_id: string
+          updated_at?: string
+          week_id: string
+        }
+        Update: {
+          formation?: string
+          is_random?: boolean
+          starters?: string[]
+          style?: Database["public"]["Enums"]["play_style"]
+          team_id?: string
+          updated_at?: string
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lineups_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lineups_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_form: {
+        Row: {
+          player_id: string
+          streak: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          player_id: string
+          streak: number
+          team_id: string
+        }
+        Update: {
+          player_id?: string
+          streak?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_form_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_form_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       players: {
         Row: {
           best_level: number
@@ -658,6 +738,15 @@ export type Database = {
       my_squad: {
         Args: { target_league: string; target_number?: number }
         Returns: Json
+      }
+      save_lineup: {
+        Args: {
+          target_formation: string
+          target_league: string
+          target_starters: string[]
+          target_style: Database["public"]["Enums"]["play_style"]
+        }
+        Returns: undefined
       }
       set_club_playable: {
         Args: { club_slug: string; value: boolean }

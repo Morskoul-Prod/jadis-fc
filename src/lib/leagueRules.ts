@@ -28,6 +28,10 @@ const MESSAGES: Record<string, string> = {
   protection_closed: 'Le prochain tirage a déjà eu lieu ou la saison est finie.',
   player_not_in_squad: 'Ce joueur n’est pas dans ton groupe.',
   player_not_found: 'Ce joueur n’existe pas.',
+  lineup_closed: 'Le match est lancé : la composition ne peut plus changer.',
+  bad_formation: 'Formation inconnue.',
+  bad_starters: 'Il faut 11 joueurs différents.',
+  starter_not_in_squad: 'Un titulaire ne fait pas partie de ton groupe.',
   too_many_legends: 'Deux légendes au maximum parmi tes protégés.',
 }
 

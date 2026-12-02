@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 à 5 faites (tirage, protégés exclusifs, écran du groupe). Brest importé et jouable (données approximatives acceptées pour les tests de jeu). Seuils de note provisoires. Coachs reportés (pas de données).**
+**État : étapes 1 à 6 faites (tirage, protégés exclusifs, groupe, composition, forme). Brest importé et jouable (données approximatives acceptées pour les tests de jeu). Seuils de note provisoires. Coachs reportés (pas de données).**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.

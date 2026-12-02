@@ -131,6 +131,7 @@ async function invite() {
 
       <nav v-if="league.status === 'season' && myTeam" class="grid gap-2">
         <RouterLink :to="{ name: 'squad', params: { id } }" class="btn-primary text-center">Mon groupe</RouterLink>
+        <RouterLink :to="{ name: 'lineup', params: { id } }" class="btn-secondary text-center">Composition</RouterLink>
       </nav>
 
       <p v-if="actionError" class="text-sm text-danger" role="alert">{{ actionError }}</p>
