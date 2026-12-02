@@ -35,7 +35,7 @@ export const RATING = {
   /** Buts par match considérés comme excellents ; 0 : critère ignoré. */
   excellentGoalRatio: { GB: 0, DD: 0.08, DC: 0.1, DG: 0.08, MIL: 0.2, AIL: 0.3, BU: 0.5 },
   /** Score minimal pour 2, 3, 4 et 5 étoiles. */
-  thresholds: [20, 35, 52, 68],
+  thresholds: [22, 38, 63, 75],
 } as const
 
 export const LEGEND_STARS = 4

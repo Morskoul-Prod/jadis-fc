@@ -36,7 +36,7 @@ describe('fichier d’un club', () => {
     expect(errors).toEqual([])
     expect(players).toMatchObject([
       {
-        name: 'Jean Fictif', computed_stars: 4, stars_override: null, secondary_positions: [],
+        name: 'Jean Fictif', computed_stars: 3, stars_override: null, secondary_positions: [],
         stints: [{ start_year: 1990, end_year: 1994, appearances: 80, goals: 6, division: null }],
       },
     ])

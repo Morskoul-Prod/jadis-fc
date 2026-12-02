@@ -2,7 +2,7 @@
 // signalées dans la colonne `to_check` : elles doivent être relues à la main.
 import { OPTIONAL_COLUMNS, REQUIRED_COLUMNS } from '../../supabase/functions/_shared/game/import/club.ts'
 import type { Position } from '../../supabase/functions/_shared/game/positions.ts'
-import { computeStars } from '../../supabase/functions/_shared/game/rating/rating.ts'
+import { careerScore, clubScore, starsFromScore } from '../../supabase/functions/_shared/game/rating/rating.ts'
 
 export type Spell = {
   team: string
@@ -10,6 +10,8 @@ export type Spell = {
   end: number | null
   matches: number | null
   goals: number | null
+  /** Joueur annoncé comme toujours au club. */
+  ongoing?: boolean
 }
 export type Team = { name: string; classes: string[]; leagues: string[]; sitelinks: number }
 export type Photo = { url: string; author: string; license: string }
@@ -22,9 +24,18 @@ export type RawPlayer = {
   positions: string[]
   spells: Spell[]
   photo: Photo | null
+  // Compléments venus de Wikipédia.
+  /** Sélections, quand Wikidata n'en compte aucune. */
+  caps?: number
+  /** Matchs dans l'élite avec le club cible. */
+  clubTopFlight?: number
+  /** Valeurs reprises de Wikipédia, à signaler. */
+  wikipedia?: string[]
 }
 export type Target = {
   team: string
+  /** Page Wikipédia en français listant les joueurs du club. */
+  wikipediaList?: string
   /** Saisons dans l'élite : [année de début, année de fin]. null : jusqu'à aujourd'hui. */
   topFlight: [number, number | null][]
 }
@@ -47,7 +58,10 @@ const ELITE_SITELINKS = 100
 const BIG_SITELINKS = 70
 
 const SPECIFIC: Record<string, Position> = {
-  'gardien de but': 'GB',
+  'gardien de but': 'GB', gardien: 'GB',
+  'défenseur droit': 'DD', 'défenseur gauche': 'DG', 'arrière central': 'DC',
+  'milieu relayeur': 'MIL', 'milieu récupérateur': 'MIL', 'milieu polyvalent': 'MIL', 'milieu axial': 'MIL', 'milieu central': 'MIL',
+  'milieu gauche': 'AIL', 'milieu droit': 'AIL', 'milieu latéral': 'AIL', buteur: 'BU',
   'latéral droit': 'DD', 'arrière droit': 'DD',
   'latéral gauche': 'DG', 'arrière gauche': 'DG',
   'défenseur central': 'DC', libéro: 'DC', stoppeur: 'DC',
@@ -58,7 +72,7 @@ const SPECIFIC: Record<string, Position> = {
 }
 // Libellés vagues : le poste précis reste à vérifier.
 const VAGUE: Record<string, Position> = {
-  défenseur: 'DC', 'arrière latéral': 'DD', 'milieu de terrain': 'MIL', attaquant: 'BU',
+  défenseur: 'DC', 'arrière latéral': 'DD', latéral: 'DD', 'milieu de terrain': 'MIL', milieu: 'MIL', attaquant: 'BU',
 }
 
 export function mapPositions(labels: string[]) {
@@ -66,7 +80,7 @@ export function mapPositions(labels: string[]) {
   const specific = [...new Set(lower.flatMap((l) => SPECIFIC[l] ?? []))]
   // « arrière latéral » précise « défenseur » : il passe avant.
   const vague = Object.keys(VAGUE)
-    .sort((a, b) => Number(b === 'arrière latéral') - Number(a === 'arrière latéral'))
+    .sort((a, b) => Number(b.endsWith('latéral')) - Number(a.endsWith('latéral')))
     .filter((l) => lower.includes(l))
     .map((l) => VAGUE[l]!)
   if (specific.includes('GB') || (!specific.length && vague.length === 0)) {
@@ -74,7 +88,7 @@ export function mapPositions(labels: string[]) {
   }
   if (specific.length) return { position: specific[0]!, secondary: specific.slice(1), sure: specific.length === 1 }
   // Un milieu de terrain est sans ambiguïté sur la ligne ; les autres libellés vagues non.
-  return { position: vague[0]!, secondary: [], sure: vague.length === 1 && vague[0] === 'MIL' }
+  return { position: vague[0]!, secondary: [], sure: vague.every((p) => p === 'MIL') }
 }
 
 type Kind = 'senior' | 'youth' | 'club'
@@ -103,10 +117,55 @@ function clubLevel(team: Team | undefined) {
 }
 
 export type Row = Record<(typeof REQUIRED_COLUMNS | typeof OPTIONAL_COLUMNS)[number] | 'to_check' | 'computed_stars', string>
-export type Converted = { rows: Row[]; documented: number } | { reason: string }
+export type Sheet = {
+  rows: Row[]
+  documented: number
+  position: Position
+  stars: number
+  score: number
+  clubMatches: number
+  /** Niveau de carrière, de 0 à 100. */
+  level: number
+}
+export type Converted = Sheet | { reason: string }
+
+/** Matchs en sélection A recensés par Wikidata. */
+export function nationalCaps(player: RawPlayer, teams: Map<string, Team>) {
+  return player.spells.filter((s) => kind(teams.get(s.team)) === 'senior').reduce((total, s) => total + (s.matches ?? 0), 0)
+}
+
+/**
+ * Fusionne les passages au club cible qui se chevauchent : ce sont le plus souvent
+ * des doublons, on garde donc les chiffres les plus élevés sans les additionner.
+ */
+function mergeOverlaps(spells: Spell[], currentYear: number): Spell[] {
+  const merged: Spell[] = []
+  const dated = spells.filter((s) => s.start !== null).sort((a, b) => a.start! - b.start!)
+  const highest = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : Math.max(a, b))
+  for (const spell of dated) {
+    const last = merged.at(-1)
+    if (!last || (spell.start !== last.start && spell.start! >= (last.end ?? last.start!))) {
+      merged.push({ ...spell })
+      continue
+    }
+    const open = (s: Spell) => s.end === null && (s.ongoing || currentYear - s.start! <= 3)
+    last.ongoing ||= spell.ongoing
+    last.end = open(last) || open(spell) ? null : highest(last.end, spell.end)
+    last.matches = highest(last.matches, spell.matches)
+    last.goals = highest(last.goals, spell.goals)
+  }
+  return [...merged, ...spells.filter((s) => s.start === null)]
+}
 
 /** Lignes d'un joueur (une par passage au club cible), ou la raison pour laquelle il manque l'essentiel. */
-export function convert(player: RawPlayer, teams: Map<string, Team>, target: Target, currentYear: number): Converted {
+export function convert(raw: RawPlayer, teams: Map<string, Team>, target: Target, currentYear: number): Converted {
+  const player = {
+    ...raw,
+    spells: [
+      ...raw.spells.filter((s) => s.team !== target.team),
+      ...mergeOverlaps(raw.spells.filter((s) => s.team === target.team), currentYear),
+    ],
+  }
   if (!player.birthDate) return { reason: 'date de naissance inconnue' }
   const positions = mapPositions(player.positions)
   if (!positions) return { reason: `poste inconnu (${player.positions.join(', ') || 'aucun'})` }
@@ -125,6 +184,7 @@ export function convert(player: RawPlayer, teams: Map<string, Team>, target: Tar
   // Fin absente : départ vers le club suivant, sinon joueur encore là si l'arrivée est récente.
   const endOf = (spell: Spell & { start: number }) => {
     if (spell.end !== null) return { year: spell.end, known: true }
+    if (spell.ongoing) return { year: null, known: true }
     const next = clubSpells
       .filter((s) => s.team !== spell.team && s.start !== null && s.start > spell.start)
       .map((s) => s.start!)
@@ -132,22 +192,20 @@ export function convert(player: RawPlayer, teams: Map<string, Team>, target: Tar
     return { year: currentYear - spell.start <= 3 ? null : spell.start, known: false }
   }
 
-  // Deux passages débutant la même année n'en font qu'un.
   const stints = new Map<number, { end: number | null; matches: number; goals: number }>()
   for (const spell of dated as (Spell & { start: number })[]) {
     const { year, known } = endOf(spell)
     if (!known) flags.add('end_year')
     if (spell.matches === null) flags.add('appearances')
-    const previous = stints.get(spell.start)
-    const end = previous && (previous.end === null || year === null) ? null : Math.max(previous?.end ?? 0, year ?? 0) || year
     stints.set(spell.start, {
-      end: end === null ? null : Math.max(end, spell.start),
-      matches: (previous?.matches ?? 0) + (spell.matches ?? 0),
-      goals: (previous?.goals ?? 0) + (spell.goals ?? 0),
+      end: year === null ? null : Math.max(year, spell.start),
+      matches: spell.matches ?? 0,
+      goals: spell.goals ?? 0,
     })
   }
 
   let topFlight = 0
+  let targetTopFlight = 0
   let level = 1
   for (const spell of clubSpells) {
     const team = teams.get(spell.team)
@@ -155,7 +213,7 @@ export function convert(player: RawPlayer, teams: Map<string, Team>, target: Tar
       if (spell.start === null) continue
       const end = endOf(spell as Spell & { start: number }).year ?? currentYear
       const share = topFlightShare({ start: spell.start, end }, target.topFlight, currentYear)
-      topFlight += (spell.matches ?? 0) * share
+      targetTopFlight += (spell.matches ?? 0) * share
       level = Math.max(level, share > 0 ? 3 : 2)
     } else {
       const top = team?.leagues.some((l) => MAJOR_LEAGUES.includes(l) || OTHER_TOP_LEAGUES.includes(l))
@@ -163,29 +221,35 @@ export function convert(player: RawPlayer, teams: Map<string, Team>, target: Tar
       level = Math.max(level, clubLevel(team))
     }
   }
-  const caps = sum(national, 'matches')
-  if (national.length) level = Math.max(level, 3)
+  // Le chiffre relevé au club vaut mieux que l'estimation d'après les dates.
+  topFlight += Math.max(targetTopFlight, player.clubTopFlight ?? 0)
+  if (player.clubTopFlight) level = Math.max(level, 3)
+  const caps = Math.max(sum(national, 'matches'), player.caps ?? 0)
+  if (national.length || player.caps) level = Math.max(level, 3)
 
   if (clubSpells.some((s) => s.matches === null)) flags.add('career_appearances')
   if (national.some((s) => s.matches === null)) flags.add('international_caps')
   // Toujours des estimations.
   flags.add('top_flight_appearances')
   flags.add('best_level')
+  if (player.wikipedia?.length) flags.add(`wikipedia:${player.wikipedia.join('+')}`)
 
   const careerAppearances = sum(clubSpells, 'matches')
   const careerGoals = sum(clubSpells, 'goals')
-  const stars = computeStars(
-    {
+  const career = {
       position: positions.position,
       internationalCaps: caps,
       topFlightAppearances: Math.round(topFlight),
       bestLevel: level,
       careerAppearances,
       careerGoals,
-    },
+  }
+  const score = clubScore(
+    career,
     [...stints].map(([startYear, s]) => ({ startYear, endYear: s.end, appearances: s.matches })),
     currentYear,
   )
+  const stars = starsFromScore(score)
 
   const rows = [...stints].sort(([a], [b]) => a - b).map(([start, stint]): Row => ({
     name: player.name,
@@ -213,7 +277,15 @@ export function convert(player: RawPlayer, teams: Map<string, Team>, target: Tar
   for (const row of rows) row.to_check = [...flags].join('|')
 
   const known = clubSpells.filter((s) => s.matches !== null).length
-  return { rows, documented: clubSpells.length ? known / clubSpells.length : 0 }
+  return {
+    rows,
+    documented: clubSpells.length ? known / clubSpells.length : 0,
+    position: positions.position,
+    stars,
+    score,
+    clubMatches: [...stints.values()].reduce((total, s) => total + s.matches, 0),
+    level: careerScore(career),
+  }
 }
 
 export function toCsv(columns: readonly string[], rows: Record<string, string>[]) {

@@ -49,7 +49,7 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 
 ### Formule de note
 
-Score de 0 à 100 = **65 % d'attachement au club + 35 % de niveau**, converti en étoiles : 2 dès 20 points, 3 dès 35, 4 dès 52, 5 dès 68.
+Score de 0 à 100 = **65 % d'attachement au club + 35 % de niveau**, converti en étoiles : 2 dès 22 points, 3 dès 38, 4 dès 63, 5 dès 75.
 
 - **Attachement** : matchs au club (70 %, maximum à 150) et saisons (30 %, maximum à 6). Matchs inconnus : seules les saisons comptent, et l'attachement plafonne à 70.
 - **Niveau** (toute la carrière) : sélections (30 points), matchs dans l'élite (25), meilleur niveau de club atteint (35), buts rapportés au poste (10, ignorés pour un gardien).
@@ -200,7 +200,9 @@ Un fichier par club, relançable sans doublon. Colonnes :
 - Une seule erreur annule tout l'import. Les lignes d'un même joueur doivent avoir la même fiche.
 - Une case `trait`, `stars_override` ou photo vide conserve la valeur en base. Les passages absents du fichier sont signalés, pas supprimés.
 - Manques calculés sur le poste principal des joueurs éligibles. Le blocage des clubs incomplets viendra avec le tirage (étape 5).
-- Source retenue : Wikidata (CC0) et Wikimedia Commons pour les photos, via un script qui prépare le CSV. Les valeurs estimées (`to_check` : poste, matchs dans l'élite, meilleur niveau, etc.) sont à relire à la main. Les matchs recensés portent souvent sur le seul championnat.
+- Sources retenues, via un script qui prépare le CSV : Wikidata (CC0), Wikipédia en français (CC BY-SA : source à citer dans l'application) pour les matchs au club, les sélections et les postes, Wikimedia Commons pour les photos.
+- **180 joueurs au plus par club** : toutes les légendes et les joueurs de haut niveau de passage, puis les autres en gardant des postes et des notes variés. Les écartés sont listés à part.
+- Wikipédia remplit les trous. En cas de désaccord, la valeur Wikidata est gardée, sauf si Wikipédia compte au moins 50 % et 20 matchs de plus au club (compte Wikidata incomplet). Chaque écart est signalé. Les valeurs estimées (`to_check` : poste, matchs dans l'élite, meilleur niveau, etc.) sont à relire à la main. Les matchs recensés portent souvent sur le seul championnat.
 - Brest d'abord. Il faudra d'autres clubs avant une vraie ligue (un par équipe).
 
 ## 16. Droits

@@ -61,9 +61,9 @@ describe('conversion d’un joueur', () => {
     expect(rows({ spells: [spell({ end: null })] })[0]!.end_year).toBe('1982')
   })
 
-  it('écrit une ligne par passage et fusionne ceux d’une même année', () => {
-    const result = rows({ spells: [spell(), spell({ matches: 5, goals: 0 }), spell({ start: 1992, end: 1993, matches: null, goals: null })] })
-    expect(result.map((r) => [r.start_year, r.appearances])).toEqual([['1982', '105'], ['1992', '0']])
+  it('écrit une ligne par passage et fusionne ceux qui se chevauchent', () => {
+    const result = rows({ spells: [spell(), spell({ start: 1984, end: 1985, matches: 5, goals: 0 }), spell({ start: 1992, end: 1993, matches: null, goals: null })] })
+    expect(result.map((r) => [r.start_year, r.appearances])).toEqual([['1982', '100'], ['1992', '0']])
     expect(result[0]!.to_check).toBe(result[1]!.to_check)
     expect(result[0]!.to_check).toContain('appearances')
   })
