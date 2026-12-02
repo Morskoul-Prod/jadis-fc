@@ -53,8 +53,9 @@ const switchTo = (event: Event) =>
       class="fixed inset-y-0 left-0 z-10 hidden w-16 flex-col gap-1.5 border-r border-line bg-night-deep px-2 py-4 md:flex lg:w-58 lg:px-3 lg:py-5"
       aria-label="Navigation principale"
     >
-      <RouterLink :to="{ name: 'home' }" class="hidden px-2 pb-2 font-display text-3xl leading-none font-black uppercase lg:block">
-        Jadis <span class="text-action">FC</span>
+      <RouterLink :to="{ name: 'home' }" class="hidden items-center gap-2 px-2 pb-2 font-display text-3xl leading-none font-black uppercase lg:flex">
+        <img src="/logo.png" alt="" class="size-10" />
+        <span>Jadis <span class="text-action">FC</span></span>
       </RouterLink>
       <label v-if="leagues.mine.length" class="relative mb-2 hidden lg:block">
         <span class="sr-only">Ligue active</span>
@@ -120,7 +121,9 @@ const switchTo = (event: Event) =>
             </select>
             <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted" aria-hidden="true">▾</span>
           </label>
-          <span v-else class="flex-1 font-display text-2xl font-black uppercase">Jadis FC</span>
+          <span v-else class="flex flex-1 items-center gap-2 font-display text-2xl font-black uppercase">
+            <img src="/logo.png" alt="" class="size-8" />Jadis FC
+          </span>
           <RouterLink
             :to="{ name: 'my-leagues' }"
             class="grid size-9 shrink-0 place-items-center rounded-full bg-reward font-bold text-night md:hidden"

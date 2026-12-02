@@ -30,6 +30,7 @@ async function submit() {
 <template>
   <div class="my-auto space-y-8">
     <header>
+      <img src="/logo.png" alt="" class="mb-4 h-32 w-auto" />
       <h1 class="text-4xl">Jadis <span class="text-reward">FC</span></h1>
       <p class="mt-2 text-muted">Les anciens t’attendent. Connecte-toi.</p>
     </header>
