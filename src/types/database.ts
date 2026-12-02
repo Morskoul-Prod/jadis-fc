@@ -713,6 +713,107 @@ export type Database = {
           },
         ]
       }
+      quiz_daily: {
+        Row: {
+          answered_at: string | null
+          choice: number | null
+          correct: boolean | null
+          day: string
+          delta: number
+          id: string
+          question_id: string
+          shown_at: string | null
+          team_id: string
+          week_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          choice?: number | null
+          correct?: boolean | null
+          day: string
+          delta?: number
+          id?: string
+          question_id: string
+          shown_at?: string | null
+          team_id: string
+          week_id?: string | null
+        }
+        Update: {
+          answered_at?: string | null
+          choice?: number | null
+          correct?: boolean | null
+          day?: string
+          delta?: number
+          id?: string
+          question_id?: string
+          shown_at?: string | null
+          team_id?: string
+          week_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_daily_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_daily_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_daily_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_questions: {
+        Row: {
+          choices: NonNullable<Json>
+          club_id: string
+          correct_index: number
+          id: string
+          key: string
+          question: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          choices: NonNullable<Json>
+          club_id: string
+          correct_index: number
+          id?: string
+          key: string
+          question: string
+          source?: string
+        }
+        Update: {
+          choices?: NonNullable<Json>
+          club_id?: string
+          correct_index?: number
+          id?: string
+          key?: string
+          question?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       squad_cards: {
         Row: {
           consecutive_weeks: number
@@ -1052,6 +1153,10 @@ export type Database = {
         }[]
       }
       import_club: { Args: { club_slug: string; players: Json }; Returns: Json }
+      import_quiz: {
+        Args: { club_slug: string; questions: Json }
+        Returns: number
+      }
       is_league_member: { Args: { target_league: string }; Returns: boolean }
       is_recallable_legend: {
         Args: {
@@ -1091,6 +1196,23 @@ export type Database = {
         Args: { target_league: string; target_number?: number }
         Returns: Json
       }
+      next_match_week: { Args: { target_league: string }; Returns: string }
+      quiz_answer: {
+        Args: { target_choice: number; target_league: string }
+        Returns: Json
+      }
+      quiz_payload: {
+        Args: {
+          daily: Omit<
+            Database["public"]["Tables"]["quiz_daily"]["Row"],
+            Database["public"]["Tables"]["quiz_daily"]["ComputedFields"]
+          >
+          target_league: string
+        }
+        Returns: Json
+      }
+      quiz_start: { Args: { target_league: string }; Returns: Json }
+      quiz_today: { Args: { target_league: string }; Returns: Json }
       save_lineup: {
         Args: {
           target_formation: string

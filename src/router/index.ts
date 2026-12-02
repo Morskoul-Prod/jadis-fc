@@ -70,6 +70,12 @@ export const router = createRouter({
       component: () => import('@/features/squad/TrainingView.vue'),
       props: true,
     },
+    {
+      path: '/ligues/:id/quiz',
+      name: 'quiz',
+      component: () => import('@/features/quiz/QuizView.vue'),
+      props: true,
+    },
     { path: '/album', name: 'album', component: () => import('@/features/album/AlbumView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

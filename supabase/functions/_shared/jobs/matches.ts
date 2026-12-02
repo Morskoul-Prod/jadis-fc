@@ -7,6 +7,7 @@ import { MATCH_OBJECTIVE_KEYS, OBJECTIVES, updateAfterMatch, type Progress } fro
 import { autoLineup, lineupErrors, randomLineup, type Lineup } from '../game/lineup/lineup.ts'
 import type { Position } from '../game/positions.ts'
 import { hashSeed, createRng, pickOne } from '../game/random.ts'
+import { botQuizBonus } from '../game/quiz/quiz.ts'
 import { applyTraining, TRAINING_AXES, type TrainingAxis, type TrainingLevels } from '../game/training/training.ts'
 import { call, type Rpc } from './rpc.ts'
 
@@ -102,7 +103,8 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
         style: lineup.style,
         starters,
         training: training ?? team.training,
-        quizBonus: team.quiz_bonus,
+        // Les robots répondent au hasard avec un taux de réussite fixé.
+        quizBonus: team.is_bot ? botQuizBonus(hashSeed(`${input.week.id}:${team.id}:quiz`)) : Number(team.quiz_bonus),
       },
       lineup,
       persist,

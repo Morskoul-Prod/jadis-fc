@@ -1,5 +1,5 @@
 // Types et libellés du groupe de la semaine (réponse de la fonction my_squad).
-import { LINE_BY_POSITION, type Line, type Position } from '@game/positions.ts'
+import { LINE_BY_POSITION, POSITION_NAMES, type Line, type Position } from '@game/positions.ts'
 
 export type SquadCard = {
   player_id: string
@@ -27,15 +27,7 @@ export type MySquad = {
   lineup: { formation: string; style: string; starters: string[] } | null
 }
 
-export const POSITION_LABELS: Record<Position, string> = {
-  GB: 'Gardien',
-  DD: 'Arrière droit',
-  DC: 'Défenseur central',
-  DG: 'Arrière gauche',
-  MIL: 'Milieu',
-  AIL: 'Ailier',
-  BU: 'Avant-centre',
-}
+export const POSITION_LABELS = POSITION_NAMES
 
 export const LINE_LABELS: Record<Line, string> = {
   goal: 'Gardiens',

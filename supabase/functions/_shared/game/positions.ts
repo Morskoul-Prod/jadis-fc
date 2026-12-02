@@ -13,3 +13,13 @@ export const LINE_BY_POSITION: Record<Position, Line> = {
   AIL: 'attack',
   BU: 'attack',
 }
+
+export const POSITION_NAMES: Record<Position, string> = {
+  GB: 'Gardien',
+  DD: 'Arrière droit',
+  DC: 'Défenseur central',
+  DG: 'Arrière gauche',
+  MIL: 'Milieu',
+  AIL: 'Ailier',
+  BU: 'Avant-centre',
+}
