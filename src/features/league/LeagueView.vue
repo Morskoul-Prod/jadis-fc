@@ -121,7 +121,7 @@ async function invite() {
         <p v-if="feedback" class="text-sm break-all text-muted" role="status">{{ feedback }}</p>
       </section>
 
-      <section class="space-y-2">
+      <section v-if="league.status === 'lobby'" class="space-y-2">
         <h2 class="text-lg">Équipes {{ league.teams.length }}/{{ LEAGUE_SIZE.maxTeams }}</h2>
         <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
           <li v-for="team in league.teams" :key="team.id" class="flex items-center gap-3 p-4">
@@ -139,11 +139,6 @@ async function invite() {
           </li>
         </ul>
       </section>
-
-      <nav v-if="league.status === 'season' && myTeam" class="grid gap-2">
-        <RouterLink :to="{ name: 'squad', params: { id } }" class="btn-primary text-center">Mon groupe</RouterLink>
-        <RouterLink :to="{ name: 'schedule', params: { id } }" class="btn-secondary text-center">Calendrier et résultats</RouterLink>
-      </nav>
 
       <section v-if="league.status !== 'lobby'" class="space-y-2">
         <h2 class="text-lg">Classement</h2>
