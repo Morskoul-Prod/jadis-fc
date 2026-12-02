@@ -75,6 +75,22 @@ describe('saison complète sur le projet', () => {
     expect((await clients[1]!.from('squad_cards').select('id')).data).toHaveLength(16)
   })
 
+  it('mode test : « Avancer » joue le match de la semaine par l’Edge Function (créateur seulement)', async () => {
+    // Un simple membre ne peut ni activer le mode test ni avancer.
+    expect((await clients[1]!.rpc('set_test_mode', { target_league: leagueId, enabled: true })).error).not.toBeNull()
+    expect((await clients[0]!.rpc('set_test_mode', { target_league: leagueId, enabled: true })).error).toBeNull()
+    const refused = await clients[1]!.functions.invoke('advance', { body: { league: leagueId } })
+    expect(refused.error).not.toBeNull()
+
+    const advanced = await clients[0]!.functions.invoke('advance', { body: { league: leagueId } })
+    expect(advanced.error).toBeNull()
+    expect((advanced.data as { matches: number; errors: string[] }).errors).toEqual([])
+    expect((advanced.data as { matches: number }).matches).toBe(1)
+
+    const table = await clients[0]!.rpc('get_standings', { target_league: leagueId })
+    expect(table.data!.every((row) => row.played === 1)).toBe(true)
+  })
+
   it('protège les fonctions réservées au serveur et la bonne réponse du quiz', async () => {
     const week = (await admin.from('weeks').select('id').eq('league_id', leagueId).eq('number', 2).single()).data!
     expect((await clients[0]!.rpc('apply_draw', { target_week: week.id, payload: {} })).error).not.toBeNull()
