@@ -78,8 +78,8 @@ async function toggle(card: SquadCard) {
         Protège un joueur par ligne (4 au plus) : il restera dans ton prochain groupe et comptera dans le total.
       </p>
 
-      <section v-for="group in byLine" :key="group.line" class="space-y-2">
-        <h2 class="text-lg">{{ LINE_LABELS[group.line] }}</h2>
+      <section v-for="group in byLine" :key="group.line" class="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
+        <h2 class="text-lg lg:col-span-full">{{ LINE_LABELS[group.line] }}</h2>
         <PlayerCard v-for="card in group.cards" :key="card.player_id" :card="card">
           <button
             type="button"
@@ -94,9 +94,9 @@ async function toggle(card: SquadCard) {
         </PlayerCard>
       </section>
 
-      <section v-if="legends.length" class="space-y-2">
-        <h2 class="text-lg">Légendes acquises</h2>
-        <p class="text-sm text-muted">Acquises pour de bon : rappelle-en une comme protégé de sa ligne. Elle compte dans le total.</p>
+      <section v-if="legends.length" class="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
+        <h2 class="text-lg lg:col-span-full">Légendes acquises</h2>
+        <p class="text-sm text-muted lg:col-span-full">Acquises pour de bon : rappelle-en une comme protégé de sa ligne. Elle compte dans le total.</p>
         <PlayerCard v-for="card in legends" :key="card.player_id" :card="card">
           <button
             type="button"

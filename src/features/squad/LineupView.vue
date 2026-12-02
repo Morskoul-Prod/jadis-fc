@@ -122,19 +122,19 @@ const formLabel = (card: SquadCard) => {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-5">
-    <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-    <p v-if="loading" class="text-muted">Chargement…</p>
-    <p v-else-if="!squad" class="rounded-xl bg-surface p-4 text-muted">Pas encore de groupe : le tirage n'a pas eu lieu.</p>
+  <div class="flex flex-1 flex-col gap-5 lg:grid lg:grid-cols-[13rem_1fr_20rem] lg:content-start lg:items-start lg:gap-x-5">
+    <p v-if="error" class="text-sm text-danger lg:col-span-3" role="alert">{{ error }}</p>
+    <p v-if="loading" class="text-muted lg:col-span-3">Chargement…</p>
+    <p v-else-if="!squad" class="rounded-xl bg-surface p-4 text-muted lg:col-span-3">Pas encore de groupe : le tirage n'a pas eu lieu.</p>
 
     <template v-if="squad">
-      <header>
+      <header class="lg:col-span-3">
         <h1 class="text-3xl">Composition</h1>
         <p class="text-muted">Semaine {{ squad.week.number }} · match {{ formatMatchDate(squad.week.match_at) }}</p>
         <p class="text-sm text-muted">Sans composition au coup d'envoi, onze joueurs et placement sont tirés au hasard.</p>
       </header>
 
-      <section class="space-y-2">
+      <section class="space-y-2 lg:col-start-1 lg:row-start-2">
         <h2 class="text-lg">Formation</h2>
         <div class="flex flex-wrap gap-2">
           <button
@@ -150,9 +150,9 @@ const formLabel = (card: SquadCard) => {
         </div>
       </section>
 
-      <section class="space-y-2">
+      <section class="space-y-2 lg:col-start-1 lg:row-start-3">
         <h2 class="text-lg">Style</h2>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
           <button
             v-for="s in STYLES"
             :key="s"
@@ -167,13 +167,13 @@ const formLabel = (card: SquadCard) => {
         </div>
       </section>
 
-      <section class="space-y-3 rounded-xl bg-pitch p-3">
+      <section class="space-y-3 rounded-xl bg-pitch p-3 lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:flex lg:min-h-[36rem] lg:flex-col lg:justify-around lg:space-y-0 lg:self-stretch lg:p-5">
         <div v-for="row in rows" :key="row.line" class="flex justify-around gap-2">
           <button
             v-for="slot in row.slots"
             :key="slot.index"
             type="button"
-            class="flex min-h-14 w-[4.5rem] flex-col items-center justify-center rounded-lg border-2 px-1 text-center text-xs"
+            class="flex min-h-14 w-[4.5rem] flex-col lg:min-h-16 lg:w-24 lg:text-sm items-center justify-center rounded-lg border-2 px-1 text-center text-xs"
             :class="[
               selected === slot.index ? 'border-reward' : 'border-transparent',
               starters[slot.index] ? 'bg-night/80' : 'bg-night/30',
@@ -192,10 +192,10 @@ const formLabel = (card: SquadCard) => {
             <span v-else class="text-muted">{{ slot.position }}</span>
           </button>
         </div>
-        <p class="text-center text-xs text-ink/70">Touche une place, puis un joueur. Double-touche pour la vider.</p>
+        <p class="text-center text-xs text-ink/70">Clique une place, puis un joueur. Double-clic (ou double-touche) pour la vider.</p>
       </section>
 
-      <section class="space-y-2">
+      <section class="space-y-2 lg:sticky lg:top-8 lg:col-start-3 lg:row-span-3 lg:row-start-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:pr-1">
         <h2 class="text-lg">
           Joueurs
           <span v-if="selected !== null" class="text-sm font-normal text-muted normal-case">
@@ -224,7 +224,7 @@ const formLabel = (card: SquadCard) => {
         </ul>
       </section>
 
-      <div class="sticky bottom-3 grid gap-2">
+      <div class="sticky bottom-3 grid gap-2 lg:static lg:col-start-1 lg:row-start-4">
         <button type="button" class="btn-secondary bg-night" :disabled="pending" @click="fillAuto">Composition automatique</button>
         <button type="button" class="btn-primary" :disabled="pending || !complete" @click="save">
           {{ saved ? 'Enregistrée ✓' : complete ? 'Enregistrer' : `Encore ${11 - placedIds.size} joueur(s)` }}
