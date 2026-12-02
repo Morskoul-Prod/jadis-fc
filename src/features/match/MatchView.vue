@@ -65,14 +65,16 @@ const bars: { label: string; key: keyof MatchStats }[] = [
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-5">
-    <RouterLink :to="{ name: 'schedule', params: { id } }" class="text-sm text-muted">← Calendrier</RouterLink>
-    <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-    <p v-if="loading" class="text-muted">Chargement…</p>
-    <p v-else-if="!match" class="text-muted">Match introuvable.</p>
+  <div class="flex flex-1 flex-col gap-5 lg:grid lg:grid-cols-[1fr_22rem] lg:content-start lg:items-start lg:gap-x-6">
+    <div class="space-y-5 lg:col-span-2 lg:row-start-1">
+      <RouterLink :to="{ name: 'schedule', params: { id } }" class="block text-sm text-muted">← Calendrier</RouterLink>
+      <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+      <p v-if="loading" class="text-muted">Chargement…</p>
+      <p v-else-if="!match" class="text-muted">Match introuvable.</p>
+    </div>
 
     <template v-if="match">
-      <header class="text-center">
+      <header class="text-center lg:col-span-2 lg:row-start-2">
         <p class="text-sm text-muted">Semaine {{ match.weeks?.number }}</p>
         <div class="mt-2 flex items-center justify-center gap-3">
           <span class="flex min-w-0 flex-1 items-center justify-end gap-2 font-medium">
@@ -92,9 +94,9 @@ const bars: { label: string; key: keyof MatchStats }[] = [
       </header>
 
       <template v-if="match.played_at">
-        <PitchReplay v-if="replay" :input="replay" :home-name="teamName(match.home_team_id)" :away-name="teamName(match.away_team_id)" />
+        <PitchReplay v-if="replay" class="lg:col-start-1 lg:row-start-3" :input="replay" :home-name="teamName(match.home_team_id)" :away-name="teamName(match.away_team_id)" />
 
-        <section v-if="goals.length" class="space-y-1">
+        <section v-if="goals.length" class="space-y-1 lg:col-start-1 lg:row-start-4">
           <h2 class="text-lg">Buts</h2>
           <ul class="rounded-xl border border-line bg-surface p-3 text-sm">
             <li v-for="(goal, i) in goals" :key="i" class="flex gap-2 py-0.5" :class="goal.side === 'away' ? 'flex-row-reverse text-right' : ''">
@@ -104,7 +106,7 @@ const bars: { label: string; key: keyof MatchStats }[] = [
           </ul>
         </section>
 
-        <section v-if="stats" class="space-y-2">
+        <section v-if="stats" class="space-y-2 lg:col-start-1 lg:row-start-5">
           <h2 class="text-lg">Statistiques</h2>
           <div v-for="bar in bars" :key="bar.key" class="text-sm">
             <div class="flex justify-between">
@@ -119,7 +121,7 @@ const bars: { label: string; key: keyof MatchStats }[] = [
           </div>
         </section>
 
-        <section v-if="commentary" class="space-y-2">
+        <section v-if="commentary" class="space-y-2 lg:sticky lg:top-8 lg:col-start-2 lg:row-span-4 lg:row-start-3 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:pr-1">
           <h2 class="text-lg">Le match raconté</h2>
           <ul class="space-y-2 text-sm">
             <li v-for="(line, i) in commentary.lines" :key="i" class="rounded-lg bg-surface p-3">
@@ -128,8 +130,8 @@ const bars: { label: string; key: keyof MatchStats }[] = [
           </ul>
         </section>
 
-        <section v-if="lineups" class="space-y-3">
-          <h2 class="text-lg">Compositions</h2>
+        <section v-if="lineups" class="space-y-3 lg:col-start-1 lg:row-start-6 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+          <h2 class="text-lg lg:col-span-2">Compositions</h2>
           <div v-for="side in [match.home_team_id, match.away_team_id]" :key="side" class="rounded-xl border border-line bg-surface p-3">
             <template v-for="lineup in lineups.lineups.filter((l) => l.team_id === side)" :key="lineup.team_id">
               <p class="font-medium">

@@ -25,10 +25,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-5">
-    <h1 class="text-3xl">Calendrier</h1>
-    <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-    <p v-if="loading" class="text-muted">Chargement…</p>
+  <div class="flex flex-1 flex-col gap-5 lg:grid lg:grid-cols-2 lg:content-start lg:items-start lg:gap-x-6">
+    <h1 class="text-3xl lg:col-span-2">Calendrier</h1>
+    <p v-if="error" class="text-sm text-danger lg:col-span-2" role="alert">{{ error }}</p>
+    <p v-if="loading" class="text-muted lg:col-span-2">Chargement…</p>
 
     <section v-for="week in weeks" :key="week.id" class="space-y-2">
       <h2 class="text-lg">
