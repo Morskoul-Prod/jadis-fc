@@ -10,6 +10,7 @@ const weeks = ref<Awaited<ReturnType<typeof fetchWeeks>>>([])
 const error = ref('')
 const loading = ref(true)
 const names = computed(() => new Map((leagues.current?.teams ?? []).map((t) => [t.id, t.name])))
+const logos = computed(() => new Map((leagues.current?.teams ?? []).map((t) => [t.id, leagues.logoOf(t)?.path ?? null])))
 
 onMounted(async () => {
   try {
@@ -41,11 +42,17 @@ onMounted(async () => {
             v-bind="match.played_at ? { to: { name: 'match', params: { id, matchId: match.id } } } : {}"
             class="flex items-center gap-2 p-3 text-sm"
           >
-            <span class="min-w-0 flex-1 truncate text-right">{{ names.get(match.home_team_id) }}</span>
+            <span class="flex min-w-0 flex-1 items-center justify-end gap-2">
+              <span class="truncate">{{ names.get(match.home_team_id) }}</span>
+              <img v-if="logos.get(match.home_team_id)" :src="logos.get(match.home_team_id)!" alt="" loading="lazy" class="size-7 shrink-0 object-contain" />
+            </span>
             <span class="w-14 shrink-0 text-center font-display text-lg font-bold" :class="match.played_at ? 'text-reward' : 'text-muted'">
               {{ match.played_at ? `${match.home_goals} - ${match.away_goals}` : 'vs' }}
             </span>
-            <span class="min-w-0 flex-1 truncate">{{ names.get(match.away_team_id) }}</span>
+            <span class="flex min-w-0 flex-1 items-center gap-2">
+              <img v-if="logos.get(match.away_team_id)" :src="logos.get(match.away_team_id)!" alt="" loading="lazy" class="size-7 shrink-0 object-contain" />
+              <span class="truncate">{{ names.get(match.away_team_id) }}</span>
+            </span>
           </component>
         </li>
       </ul>
