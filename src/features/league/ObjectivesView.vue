@@ -36,7 +36,7 @@ onMounted(async () => {
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="loading" class="text-muted">Chargement…</p>
 
-    <ul v-else class="space-y-3">
+    <ul v-else class="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
       <li v-for="o in OBJECTIVES" :key="o.key" class="rounded-xl border bg-surface p-4" :class="progress.get(o.key)?.done ? 'border-reward' : 'border-line'">
         <div class="flex items-baseline justify-between gap-2">
           <p class="font-semibold">{{ o.label }}</p>

@@ -36,6 +36,7 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 - Aucune clé ni secret dans le code : `.env` (ignoré par git) et `.env.example`. Jamais de clé service dans une variable `VITE_*`.
 - Photos réelles des joueurs sur les cartes (silhouette à défaut), de préférence depuis Wikimedia Commons avec auteur et licence. Logos de clubs : le logo actuel vient de Wikipédia (souvent non libre, voulu par l'utilisateur), les anciens de Wikimedia Commons (libres, avec auteur et licence) ; le manager choisit parmi ceux de son club.
 - Interface : mobile d'abord ; charte graphique dans `docs/conception.md`.
+- Version ordinateur : mêmes pages, mise en page adaptée par les variantes Tailwind `md:` (rail d'icônes, ≥ 768 px) et `lg:` (menu latéral, contenu ≤ 1200 px, ≥ 1024 px) ; le mobile (< 768 px) ne change pas. Maquettes : `docs/maquettes/desktop.html`.
 
 ## Commandes
 Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).

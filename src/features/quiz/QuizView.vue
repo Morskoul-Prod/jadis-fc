@@ -54,7 +54,7 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-5">
+  <div class="flex flex-1 flex-col gap-5 lg:max-w-2xl">
     <header>
       <h1 class="text-3xl">Question du jour</h1>
       <p class="text-sm text-muted">

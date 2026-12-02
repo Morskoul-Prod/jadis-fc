@@ -94,7 +94,7 @@ onMounted(async () => {
           {{ part.label }}
           <span class="text-sm font-bold">{{ part.entries.length }}</span>
         </h3>
-        <ul class="grid grid-cols-2 gap-2 p-2">
+        <ul class="grid grid-cols-2 gap-2 p-2 lg:grid-cols-4 xl:grid-cols-6">
           <li
             v-for="entry in part.entries"
             :key="entry.player_id"

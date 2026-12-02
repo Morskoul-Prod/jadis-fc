@@ -64,7 +64,7 @@ async function pick(axis: TrainingAxis) {
     <p v-if="loading" class="text-muted">Chargement…</p>
     <p v-else-if="!squad" class="rounded-xl bg-surface p-4 text-muted">Pas encore de semaine en cours.</p>
 
-    <ul v-if="squad" class="space-y-3">
+    <ul v-if="squad" class="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
       <li v-for="axis in TRAINING_AXES" :key="axis">
         <button
           type="button"

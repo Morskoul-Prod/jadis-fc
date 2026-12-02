@@ -23,7 +23,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-6">
+  <div class="flex flex-1 flex-col gap-6 lg:max-w-2xl">
     <h1 class="text-3xl">
       Mon compte <span class="text-reward">{{ auth.profile?.username }}</span>
     </h1>

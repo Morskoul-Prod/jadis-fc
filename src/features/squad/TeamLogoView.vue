@@ -45,7 +45,7 @@ async function choose(logoId: string) {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-4">
+  <div class="flex flex-1 flex-col gap-4 lg:max-w-2xl">
     <h1 class="text-3xl">Mon logo</h1>
     <p class="text-sm text-muted">Le logo n'a aucun effet sur le jeu : change-le quand tu veux, même en pleine saison.</p>
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>

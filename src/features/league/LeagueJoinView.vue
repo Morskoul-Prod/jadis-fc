@@ -27,7 +27,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 lg:mx-auto lg:w-full lg:max-w-md">
     <RouterLink :to="{ name: 'my-leagues' }" class="text-sm text-muted">← Mes ligues</RouterLink>
     <h1 class="text-3xl">Rejoindre une ligue</h1>
 
