@@ -2,6 +2,7 @@
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { activeSection, buildSections, isSubActive } from '@/lib/navigation'
+import NavIcon from './NavIcon.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useLeagueStore } from '@/stores/league'
 
@@ -91,11 +92,16 @@ const switchTo = (event: Event) =>
         <li v-for="item in sections" :key="item.key" class="flex-1">
           <RouterLink
             :to="to(item.route)"
-            class="flex flex-col items-center gap-0.5 py-2 text-[11px]"
+            class="relative flex flex-col items-center gap-1 pt-2.5 pb-1.5 text-[11px] font-medium transition-colors"
             :class="current?.key === item.key ? 'text-action' : 'text-muted'"
             :aria-current="current?.key === item.key ? 'page' : undefined"
           >
-            <span class="text-xl leading-none" aria-hidden="true">{{ item.icon }}</span>
+            <span
+              v-if="current?.key === item.key"
+              class="absolute top-0 h-0.5 w-8 rounded-full bg-action"
+              aria-hidden="true"
+            />
+            <NavIcon :name="item.icon" :active="current?.key === item.key" />
             {{ item.label }}
           </RouterLink>
         </li>

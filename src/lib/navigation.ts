@@ -12,7 +12,7 @@ export interface SubTab {
 export interface Section {
   key: 'home' | 'league' | 'team' | 'challenges' | 'me'
   label: string
-  icon: string
+  icon: 'home' | 'trophy' | 'shirt' | 'target' | 'user'
   subs: SubTab[]
   /** Toutes les routes qui relèvent de la section, sous-menus compris. */
   routes: string[]
@@ -25,7 +25,7 @@ export interface Section {
 const section = (
   key: Section['key'],
   label: string,
-  icon: string,
+  icon: Section['icon'],
   subs: SubTab[],
   needsLeague: boolean,
   extra: string[] = [],
@@ -44,22 +44,22 @@ const section = (
  * inscription, le choix du club passe par « Ma ligue » : Mon équipe et Défis attendent la saison.
  */
 export function buildSections(leagueId: string | null, status: LeagueStatus | null): Section[] {
-  const sections = [section('home', 'Accueil', '🏠', [], false, ['home'])]
+  const sections = [section('home', 'Accueil', 'home', [], false, ['home'])]
   if (leagueId) {
     sections.push(
-      section('league', 'Ma ligue', '🏆', [
+      section('league', 'Ma ligue', 'trophy', [
         { label: 'Classement', route: 'league' },
         { label: 'Calendrier', route: 'schedule', also: ['match'] },
       ], true),
     )
     if (status && status !== 'lobby') {
       sections.push(
-        section('team', 'Mon équipe', '👕', [
+        section('team', 'Mon équipe', 'shirt', [
           { label: 'Groupe', route: 'squad' },
           { label: 'Composition', route: 'lineup' },
           { label: 'Entraînement', route: 'training' },
         ], true),
-        section('challenges', 'Défis', '🎯', [
+        section('challenges', 'Défis', 'target', [
           { label: 'Quiz du jour', route: 'quiz' },
           { label: 'Objectifs', route: 'objectives' },
         ], true),
@@ -67,7 +67,7 @@ export function buildSections(leagueId: string | null, status: LeagueStatus | nu
     }
   }
   sections.push(
-    section('me', 'Moi', '👤', [
+    section('me', 'Moi', 'user', [
       { label: 'Album', route: 'album' },
       { label: 'Mes ligues', route: 'my-leagues', also: ['league-create', 'league-join'] },
     ], false),
