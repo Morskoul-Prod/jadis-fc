@@ -59,9 +59,10 @@ describe('logos de club', () => {
     await expect(choose(outsider, 'select choose_logo($1, $2)', [leagueId, lyonCurrent])).rejects.toThrow('not_member')
   })
 
-  it('refuse une fois la saison lancée', async () => {
+  it('reste possible une fois la saison lancée, mais pas le club', async () => {
     await t.db.query(`update leagues set status = 'season' where id = $1`, [leagueId])
-    await expect(choose(owner, 'select choose_logo($1, $2)', [leagueId, lyonCurrent])).rejects.toThrow('league_closed')
+    await choose(owner, 'select choose_logo($1, $2)', [leagueId, lyonCurrent])
+    await expect(choose(owner, 'select choose_club($1, $2)', [leagueId, brest])).rejects.toThrow('league_closed')
     await t.db.query(`update leagues set status = 'lobby' where id = $1`, [leagueId])
   })
 

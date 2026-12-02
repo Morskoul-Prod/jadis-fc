@@ -27,6 +27,7 @@ describe('navigation', () => {
     expect(activeSection(sections, 'home')?.key).toBe('home')
     expect(activeSection(sections, 'match')?.key).toBe('league')
     expect(activeSection(sections, 'lineup')?.key).toBe('team')
+    expect(activeSection(sections, 'team-logo')?.key).toBe('team')
     expect(activeSection(sections, 'objectives')?.key).toBe('challenges')
     expect(activeSection(sections, 'album')?.key).toBe('album')
     expect(activeSection(sections, 'my-leagues')).toBeUndefined()

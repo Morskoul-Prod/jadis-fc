@@ -11,13 +11,13 @@ const legend = computed(() => isLegendCard(props.card))
     class="relative flex gap-3 rounded-xl border p-3"
     :class="legend ? 'border-reward bg-gradient-to-br from-reward/25 to-surface' : 'border-line bg-surface'"
   >
-    <div class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-night-deep">
+    <div class="relative h-24 w-20 shrink-0 self-start overflow-hidden rounded-lg bg-night-deep">
       <img
         v-if="card.photo_url"
         :src="card.photo_url"
         :alt="card.name"
         :title="card.photo_author ? `${card.photo_author} · ${card.photo_license}` : undefined"
-        class="size-full object-cover"
+        class="size-full object-contain object-top"
         loading="lazy"
       />
       <svg v-else viewBox="0 0 64 64" class="size-full text-line" aria-hidden="true">
@@ -27,7 +27,12 @@ const legend = computed(() => isLegendCard(props.card))
     </div>
 
     <div class="min-w-0 flex-1">
-      <p class="truncate font-display text-lg leading-tight font-bold">{{ card.name }}</p>
+      <p
+        class="font-display text-lg leading-tight font-bold break-words"
+        :class="(card.is_protected || legend) && 'pr-16'"
+      >
+        {{ card.name }}
+      </p>
       <p class="text-sm text-muted">
         {{ POSITION_LABELS[card.position] }}
         <span v-if="card.years"> · {{ card.years }}</span>

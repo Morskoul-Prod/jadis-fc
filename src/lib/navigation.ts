@@ -58,6 +58,7 @@ export function buildSections(leagueId: string | null, status: LeagueStatus | nu
           { label: 'Groupe', route: 'squad' },
           { label: 'Composition', route: 'lineup' },
           { label: 'Entraînement', route: 'training' },
+          { label: 'Mon logo', route: 'team-logo' },
         ], true),
         section('challenges', 'Défis', 'target', [
           { label: 'Quiz du jour', route: 'quiz' },

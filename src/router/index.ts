@@ -45,6 +45,12 @@ export const router = createRouter({
           props: true,
         },
         {
+          path: '/ligues/:id/logo',
+          name: 'team-logo',
+          component: () => import('@/features/squad/TeamLogoView.vue'),
+          props: true,
+        },
+        {
           path: '/ligues/:id/composition',
           name: 'lineup',
           component: () => import('@/features/squad/LineupView.vue'),
