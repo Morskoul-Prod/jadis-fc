@@ -175,21 +175,23 @@ watch(leagueId, refresh, { immediate: true })
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-4">
-    <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
+  <div class="flex flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1.2fr_1fr] lg:content-start lg:items-start">
+    <p class="flex flex-wrap items-center gap-2 text-sm text-muted lg:col-span-2">
       <span>Salut <b class="text-reward">{{ auth.profile?.username ?? '…' }}</b></span>
       <span v-if="streak >= 2" class="rounded-full border border-reward px-2 py-0.5 text-xs text-reward">🔥 {{ streak }} victoires de suite</span>
     </p>
 
     <!-- Sans ligue -->
-    <section v-if="!leagues.active" class="space-y-4">
+    <section v-if="!leagues.active" class="space-y-4 lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-2xl lg:py-6">
       <div class="space-y-2 pt-4 text-center">
         <div class="text-6xl" aria-hidden="true">⚽️</div>
-        <h1 class="text-3xl">Le vestiaire est vide</h1>
+        <h1 class="text-3xl lg:text-5xl">Le vestiaire est vide</h1>
         <p class="text-muted">Monte ta ligue entre potes : chacun choisit un club et ne joue qu'avec ses anciens joueurs.</p>
       </div>
-      <RouterLink :to="{ name: 'league-create' }" class="btn-primary block text-center">Créer une ligue</RouterLink>
-      <RouterLink :to="{ name: 'league-join' }" class="btn-secondary block text-center">Rejoindre avec un code</RouterLink>
+      <div class="space-y-4 lg:flex lg:justify-center lg:gap-3 lg:space-y-0 lg:[&>a]:w-60">
+        <RouterLink :to="{ name: 'league-create' }" class="btn-primary block text-center">Créer une ligue</RouterLink>
+        <RouterLink :to="{ name: 'league-join' }" class="btn-secondary block text-center">Rejoindre avec un code</RouterLink>
+      </div>
       <div class="rounded-xl border border-line bg-surface p-3 text-sm text-muted">
         ① Choisis ton club · ② Reçois 16 joueurs le lundi · ③ Compose, match le samedi à 21 h
       </div>
@@ -199,7 +201,7 @@ watch(leagueId, refresh, { immediate: true })
     <RouterLink
       v-else-if="!inSeason && !fixtures.length"
       :to="{ name: 'league', params: { id: leagues.active.id } }"
-      class="block space-y-1 rounded-xl border border-action bg-surface p-4"
+      class="block space-y-1 rounded-xl border border-action bg-surface p-4 lg:col-span-2"
     >
       <span class="block text-sm text-muted">Ligue active</span>
       <span class="block truncate font-display text-2xl font-black uppercase">{{ leagues.active.name }}</span>
@@ -208,30 +210,31 @@ watch(leagueId, refresh, { immediate: true })
 
     <!-- Saison : le match -->
     <template v-else-if="heroFixture">
-      <section class="hero relative overflow-hidden rounded-2xl border border-line p-4">
-        <div class="relative space-y-3">
-          <div class="flex justify-between text-xs font-semibold uppercase tracking-wider text-muted">
+      <section class="hero relative overflow-hidden rounded-2xl border border-line p-4 lg:col-span-2 lg:px-8 lg:py-5">
+        <div class="relative space-y-3 lg:grid lg:grid-cols-[1fr_1.3fr_1fr] lg:items-center lg:gap-x-6 lg:gap-y-2 lg:space-y-0">
+          <div class="flex justify-between text-xs lg:col-span-3 font-semibold uppercase tracking-wider text-muted">
             <span>{{ showResult ? 'Match joué' : 'Prochain match' }}</span>
             <span>Journée {{ heroFixture.number }} / {{ weeks.length }}</span>
           </div>
 
-          <div class="flex items-center justify-around">
-            <div class="w-24 text-center">
+          <div class="flex items-center justify-around lg:contents">
+            <div class="w-24 text-center lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:w-auto">
               <ClubBadge v-if="me.club" :club="me.club" :logo="me.logo" size="lg" class="mx-auto" />
               <div class="mt-1 truncate text-sm font-bold">{{ me.name }}</div>
               <div v-if="me.rank" class="text-xs text-muted">{{ me.rank }}ᵉ</div>
             </div>
-            <div v-if="showResult" class="flex items-center gap-2 font-display text-5xl font-black text-reward">
+            <div v-if="showResult" class="flex items-center gap-2 font-display text-5xl font-black text-reward lg:col-start-2 lg:row-start-2 lg:justify-center lg:text-7xl">
               {{ myScore }}<span class="text-3xl">–</span>{{ rivalScore }}
             </div>
-            <div v-else class="font-display text-4xl font-black text-reward">VS</div>
-            <div class="w-24 text-center">
+            <div v-else class="font-display text-4xl font-black text-reward lg:col-start-2 lg:row-start-2 lg:text-center lg:text-5xl">VS</div>
+            <div class="w-24 text-center lg:col-start-3 lg:row-span-2 lg:row-start-2 lg:w-auto">
               <ClubBadge v-if="rival.club" :club="rival.club" :logo="rival.logo" size="lg" class="mx-auto" />
               <div class="mt-1 truncate text-sm font-bold">{{ rival.name }}</div>
               <div v-if="rival.rank" class="text-xs text-muted">{{ rival.rank }}ᵉ</div>
             </div>
           </div>
 
+          <div class="space-y-3 lg:col-start-2 lg:row-start-3 lg:mx-auto lg:w-full">
           <template v-if="showResult">
             <p v-if="lastMatch?.commentary?.headline" class="text-center text-sm italic text-muted">« {{ lastMatch.commentary.headline }} »</p>
           </template>
@@ -245,35 +248,36 @@ watch(leagueId, refresh, { immediate: true })
             <p class="text-center text-xs capitalize text-muted">{{ formatMatchDate(heroFixture.at) }} · {{ heroFixture.mine ? 'à domicile' : 'à l\'extérieur' }}</p>
           </template>
 
-          <RouterLink :to="heroAction.to" class="btn-primary block text-center" :class="{ 'cta-pulse': lineupMissing && !showResult }">{{ heroAction.label }}</RouterLink>
+          <RouterLink :to="heroAction.to" class="btn-primary block text-center lg:mx-auto lg:max-w-xs" :class="{ 'cta-pulse': lineupMissing && !showResult }">{{ heroAction.label }}</RouterLink>
           <p v-if="lineupMissing && !showResult" class="text-center text-xs text-reward">Sans composition, ton onze sera tiré au hasard</p>
+          </div>
         </div>
       </section>
 
       <!-- Après un match, le suivant reste visible -->
-      <RouterLink v-if="showResult && upcoming" :to="{ name: 'schedule', params: { id: leagueId! } }" class="block rounded-xl border border-line bg-surface p-3 text-sm">
+      <RouterLink v-if="showResult && upcoming" :to="{ name: 'schedule', params: { id: leagueId! } }" class="block rounded-xl border border-line bg-surface p-3 text-sm lg:col-span-2">
         <span class="text-muted">Ensuite · journée {{ upcoming.number }} :</span>
         <span class="font-medium"> {{ sideOf(upcoming.opponentId).name }}</span>
         <span class="block capitalize text-muted">{{ formatMatchDate(upcoming.at) }}</span>
       </RouterLink>
 
       <!-- Étapes de la semaine -->
-      <section v-if="inSeason" class="grid grid-cols-3 gap-2">
+      <section v-if="inSeason" class="grid grid-cols-3 gap-2 lg:col-span-2 lg:gap-3">
         <RouterLink
           v-for="step in steps"
           :key="step.label"
           :to="step.to"
-          class="rounded-xl border bg-surface px-1 py-2 text-center text-xs"
+          class="rounded-xl border bg-surface px-1 py-2 text-center text-xs lg:grid lg:grid-cols-[auto_1fr] lg:items-center lg:gap-x-3 lg:px-4 lg:py-3 lg:text-left lg:text-sm"
           :class="step.state === 'done' ? 'border-action' : step.state === 'todo' ? 'border-reward bg-reward/10' : 'border-line'"
         >
-          <span class="block text-xl" aria-hidden="true">{{ step.icon }}</span>
-          <b class="block text-sm">{{ step.label }}</b>
+          <span class="block text-xl lg:row-span-2 lg:text-3xl" aria-hidden="true">{{ step.icon }}</span>
+          <b class="block text-sm lg:text-base">{{ step.label }}</b>
           <span class="font-semibold" :class="step.state === 'done' ? 'text-action' : step.state === 'todo' ? 'text-reward' : 'text-muted'">{{ step.text }}</span>
         </RouterLink>
       </section>
 
       <!-- Mini-classement et forme -->
-      <section v-if="miniTable.length" class="space-y-1 rounded-xl border border-line bg-surface p-3">
+      <section v-if="miniTable.length" class="space-y-1 rounded-xl border border-line bg-surface p-3 lg:p-4" :class="honours.length ? '' : 'lg:col-span-2'">
         <div class="flex items-baseline justify-between">
           <h2 class="text-lg">Classement</h2>
           <RouterLink :to="{ name: 'league', params: { id: leagueId! } }" class="text-xs text-action">Tout voir ›</RouterLink>
@@ -304,7 +308,7 @@ watch(leagueId, refresh, { immediate: true })
     <RouterLink
       v-else
       :to="{ name: 'league', params: { id: leagues.active.id } }"
-      class="block space-y-1 rounded-xl border border-action bg-surface p-4"
+      class="block space-y-1 rounded-xl border border-action bg-surface p-4 lg:col-span-2"
     >
       <span class="block text-sm text-muted">Ligue active</span>
       <span class="block truncate font-display text-2xl font-black uppercase">{{ leagues.active.name }}</span>
@@ -312,7 +316,7 @@ watch(leagueId, refresh, { immediate: true })
     </RouterLink>
 
     <!-- Palmarès -->
-    <section v-if="honours.length || !leagues.active" class="space-y-2">
+    <section v-if="honours.length || !leagues.active" class="space-y-2" :class="leagues.active ? '' : 'lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-md'">
       <h2 class="text-lg">Palmarès</h2>
       <ul class="grid grid-cols-3 gap-2">
         <li v-for="honour in honours" :key="honour.id" class="rounded-xl bg-reward px-1 py-2 text-center text-xs font-bold text-night">
