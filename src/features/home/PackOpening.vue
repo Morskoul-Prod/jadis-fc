@@ -4,6 +4,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { autoDelays, podium, revealOrder, tierOf } from '@/lib/pack'
 import { POSITION_LABELS, type SquadCard } from '@/lib/squad'
+import WeekMoodCard from '@/features/squad/WeekMoodCard.vue'
 
 const props = defineProps<{
   cards: SquadCard[]
@@ -283,6 +284,7 @@ const mainAction = computed(() => {
 
         <!-- Récap -->
         <div v-else class="recap absolute inset-0 overflow-y-auto py-1">
+          <WeekMoodCard class="mood-late mb-3" :cards="cards" />
           <h3 class="font-display text-xl font-black uppercase">Les mieux notés</h3>
           <div class="my-2 mb-4 grid grid-cols-[1fr_1.2fr_1fr] items-end gap-2">
             <div
@@ -389,6 +391,7 @@ const mainAction = computed(() => {
 }
 .t-good .face::after { opacity: 0.45; }
 .recap { animation: fade 0.5s; }
+.recap :deep(.mood-late) { animation-delay: 0.6s; }
 .confetti { position: absolute; left: 50%; top: 45%; width: 9px; height: 14px; border-radius: 2px; animation: conf 1.4s ease-out forwards; }
 
 @keyframes float { 50% { transform: translateY(-10px) rotate(1deg); } }

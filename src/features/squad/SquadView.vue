@@ -13,6 +13,7 @@ import {
 import { fetchAcquiredLegends, type RecallableLegend } from '@/services/progress'
 import { clearProtection, fetchMySquad, setProtection } from '@/services/squad'
 import PlayerCard from './PlayerCard.vue'
+import WeekMoodCard from './WeekMoodCard.vue'
 
 const props = defineProps<{ id: string }>()
 const squad = ref<MySquad | null>(null)
@@ -73,6 +74,8 @@ async function toggle(card: SquadCard) {
         </p>
         <p class="text-sm text-muted">Match {{ formatMatchDate(squad.week.match_at) }}</p>
       </header>
+
+      <WeekMoodCard :cards="squad.cards" />
 
       <p class="rounded-xl bg-surface p-3 text-sm text-muted">
         Protège un joueur par ligne (4 au plus) : il restera dans ton prochain groupe et comptera dans le total.

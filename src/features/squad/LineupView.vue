@@ -9,6 +9,7 @@ import { formModifier } from '@game/form/form.ts'
 import { leagueErrorMessage } from '@/lib/leagueRules'
 import { formatMatchDate, POSITION_LABELS, type MySquad, type SquadCard } from '@/lib/squad'
 import { fetchMySquad, saveLineup } from '@/services/squad'
+import WeekMoodCard from './WeekMoodCard.vue'
 
 const props = defineProps<{ id: string }>()
 const squad = ref<MySquad | null>(null)
@@ -132,6 +133,7 @@ const formLabel = (card: SquadCard) => {
         <h1 class="text-3xl">Composition</h1>
         <p class="text-muted">Semaine {{ squad.week.number }} · match {{ formatMatchDate(squad.week.match_at) }}</p>
         <p class="text-sm text-muted">Sans composition au coup d'envoi, onze joueurs et placement sont tirés au hasard.</p>
+        <WeekMoodCard class="mt-3 lg:max-w-3xl" :cards="squad.cards" :current="formation" can-apply @apply="setFormation" />
       </header>
 
       <section class="space-y-2 lg:col-start-1 lg:row-start-2">

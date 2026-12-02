@@ -17,7 +17,8 @@ export const SQUAD_MINIMUMS: { label: string; positions: Position[]; count: numb
   { label: 'défenseur', positions: ['DD', 'DC', 'DG'], count: 4 },
   { label: 'milieu (MIL)', positions: ['MIL'], count: 3 },
   { label: 'avant-centre (BU)', positions: ['BU'], count: 1 },
-  { label: 'attaquant (AIL ou BU)', positions: ['AIL', 'BU'], count: 2 },
+  { label: 'ailier (AIL)', positions: ['AIL'], count: 2 },
+  { label: 'attaquant (AIL ou BU)', positions: ['AIL', 'BU'], count: 3 },
 ]
 
 /** Nombre de légendes tirées en plus des protégés : même loi pour tous les clubs. */

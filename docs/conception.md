@@ -61,7 +61,9 @@ Coefficients et seuils provisoires, réglés sur les données de Brest non encor
 
 - **Groupe de 16 joueurs** : 2 gardiens et 14 joueurs de champ.
 - **Répartition variable** d'une semaine et d'un manager à l'autre (semaine « béton », « feu », « milieu »). La qualité varie aussi par ligne.
-- Minimums garantis : 4 défenseurs dont 1 DD, 1 DG et 2 DC, 3 milieux, 2 attaquants dont 1 BU.
+- Minimums garantis : 4 défenseurs dont 1 DD, 1 DG et 2 DC, 3 milieux, 3 attaquants dont 1 BU et 2 AIL (le 4-3-3 est toujours jouable).
+- Places libres : chaque ligne (défense, milieu, attaque) pèse autant, quel que soit son nombre de postes ; la semaine type triple le poids de sa ligne.
+- **Message de la semaine** : selon le groupe obtenu (beaucoup de défenseurs, d'attaquants ou de milieux), un message l'annonce avec une formation conseillée (« Cette semaine, va falloir jouer béton »).
 - **Total d'étoiles variable d'une semaine à l'autre, identique pour toute la ligue** (entre 34 et 46 sur 16 joueurs). Le total est atteint exactement.
 - 2 légendes au maximum par groupe, protégés compris.
 - Les légendes peuvent sortir dès la première semaine. La probabilité d'en tirer une est la même pour tous les clubs : on tire d'abord « une légende ? », puis laquelle.

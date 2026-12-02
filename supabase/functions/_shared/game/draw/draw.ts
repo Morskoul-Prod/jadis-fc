@@ -33,8 +33,11 @@ export type DrawResult = {
 const MAX_ATTEMPTS = 300
 const FREE_STARS: Stars[] = [1, 2, 3]
 
-/** Poids de chaque poste pour les places libres, selon la semaine. */
-const BASE_WEIGHT: Record<Position, number> = { GB: 0, DD: 0.7, DC: 1.2, DG: 0.7, MIL: 1.3, AIL: 0.9, BU: 0.9 }
+/**
+ * Poids de chaque poste pour les places libres. Chaque ligne pèse autant (1) quel que soit son nombre de postes,
+ * sinon la défense (3 postes) l'emporte ; la semaine type triple ensuite le poids de sa ligne.
+ */
+const BASE_WEIGHT: Record<Position, number> = { GB: 0, DD: 0.27, DC: 0.46, DG: 0.27, MIL: 1, AIL: 0.5, BU: 0.5 }
 const PROFILE_LINES: Record<WeekProfile, Line | null> = {
   balanced: null,
   concrete: 'defence',
