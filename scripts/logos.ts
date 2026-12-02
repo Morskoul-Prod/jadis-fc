@@ -188,14 +188,24 @@ async function runLocal(slug: string, folder: string) {
   if (!dryRun) mkdirSync(dir, { recursive: true })
   const rows = []
   for (const file of readdirSync(folder).sort()) {
-    const match = file.match(/^(\d{4})?-(\d{4})?\.(svg|png|jpe?g|webp)$/i) ?? file.match(/^(\d{4})\.(svg|png|jpe?g|webp)$/i)
-    if (!match) {
-      console.log(`  ignoré : ${file} (nom attendu : 1985-1996.png, 1996-.png ou -1985.png)`)
+    if (file.startsWith('.')) continue
+    if (!/\.(svg|png|jpe?g|webp)$/i.test(file)) {
+      console.log(`  ignoré : ${file} (ce n'est pas une image)`)
       continue
     }
-    const from = match[1] ? Number(match[1]) : null
-    const to = file.includes('-') && match[2] && /^\d{4}$/.test(match[2]) ? Number(match[2]) : null
-    const label = from && to ? `${from} – ${to}` : from && file.includes('-') ? `Depuis ${from}` : from ? `${from}` : to ? `Jusqu'en ${to}` : 'Ancien logo'
+    // La période se lit dans le nom : « 1984-1991 » (n'importe où), « 1996- » (depuis), « -1985 » (jusqu'en) ou « 1990 ».
+    const base = file.replace(/\.[^.]+$/, '')
+    const range = base.match(/(\d{4})\s*[-–_]\s*(\d{4})/)
+    const since = base.match(/(\d{4})\s*[-–_]\s*$/)
+    const until = base.match(/^\s*[-–_]\s*(\d{4})/)
+    const single = base.match(/(\d{4})/)
+    const from = range ? Number(range[1]) : since ? Number(since[1]) : single && !until ? Number(single[1]) : null
+    const to = range ? Number(range[2]) : until ? Number(until[1]) : null
+    if (!from && !to) {
+      console.log(`  ignoré : ${file} (aucune année dans le nom)`)
+      continue
+    }
+    const label = from && to ? `${from} – ${to}` : since ? `Depuis ${from}` : to ? `Jusqu'en ${to}` : `${from}`
     const target = `source-${safeName(file)}`
     if (statSync(`${folder}/${file}`).size > 400_000) console.log(`  attention : ${file} est lourd (${Math.round(statSync(`${folder}/${file}`).size / 1000)} Ko)`)
     console.log(`  · ${label} · ${file}`)

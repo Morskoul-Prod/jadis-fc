@@ -17,7 +17,7 @@ const legend = computed(() => isLegendCard(props.card))
         :src="card.photo_url"
         :alt="card.name"
         :title="card.photo_author ? `${card.photo_author} · ${card.photo_license}` : undefined"
-        class="size-full object-contain object-top"
+        class="size-full object-cover object-top"
         loading="lazy"
       />
       <svg v-else viewBox="0 0 64 64" class="size-full text-line" aria-hidden="true">
