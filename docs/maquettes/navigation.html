@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette navigation – Jadis FC</title>
+<style>
+:root{--bg:#10233f;--bg2:#17305a;--line:#2a4573;--action:#35d0ba;--gold:#ffc93c;--txt:#fff8ec;--mut:#9fb2cf;--pitch:#2f8f54}
+*{box-sizing:border-box}body{margin:0;background:#0a1628;color:var(--txt);font:14px/1.4 Inter,system-ui,sans-serif;padding:24px}
+h1{font:700 28px "Big Shoulders Display",Impact,sans-serif;margin:0 0 4px;letter-spacing:.5px}
+.lead{color:var(--mut);margin:0 0 24px;max-width:70ch}
+h2{font:700 20px "Big Shoulders Display",Impact,sans-serif;margin:32px 0 12px;color:var(--gold)}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.cap{color:var(--mut);font-size:12px;margin:8px 0 0;text-align:center;max-width:300px}
+.phone{width:300px;height:600px;background:var(--bg);border:6px solid #000;border-radius:32px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{padding:14px 14px 8px;display:flex;align-items:center;gap:8px}
+.sw{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#10233f;display:grid;place-items:center;font-weight:700}
+.subs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid var(--line);overflow:hidden}
+.subs span{padding:8px 8px;color:var(--mut);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.subs .on{color:var(--action);border-color:var(--action)}
+.body{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;background:#0b1a31;border-top:1px solid var(--line);padding:6px 0 10px}
+.tabs div{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}
+.tabs i{display:block;font-style:normal;font-size:19px}
+.tabs .on{color:var(--action)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card b{display:block}.mut{color:var(--mut);font-size:12px}
+.gold{background:linear-gradient(135deg,#ffc93c,#e6a91a);color:#10233f;border:0}
+.btn{background:var(--action);color:#10233f;font-weight:700;border-radius:10px;padding:10px;text-align:center}
+.tr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.me{color:var(--action);font-weight:700}
+.chip{display:inline-block;background:#0b1a31;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:11px;color:var(--mut)}
+.pitch{flex:1;background:repeating-linear-gradient(180deg,#2f8f54 0 40px,#2a844d 40px 80px);border-radius:12px;position:relative;min-height:240px}
+.pl{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--txt);color:#10233f;font-weight:700;font-size:11px;display:grid;place-items:center;transform:translate(-50%,-50%)}
+.pl.l{background:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vig{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px}
+.vig .ph{height:44px;border-radius:8px;background:#0b1a31;margin-bottom:6px}
+.vig.l{border-color:var(--gold)}
+.tree{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 20px;max-width:760px;font-size:14px}
+.tree ul{list-style:none;margin:4px 0 8px;padding-left:18px;border-left:1px solid var(--line)}
+.tree li{margin:3px 0}.tree b{color:var(--action)}.tree em{color:var(--mut);font-style:normal}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:4px}
+</style></head><body>
+<h1>Jadis FC — navigation proposée</h1>
+<p class="lead">Barre d’onglets en bas (pouce), sous-menus en haut de chaque section, sélecteur de ligue dans l’en-tête. Mobile d’abord ; sur grand écran la barre du bas devient un menu latéral. Charte : bleu nuit, turquoise, jaune.</p>
+
+<h2>Plan du site</h2>
+<div class="tree">
+<b>Barre du bas (5 entrées)</b>
+<ul>
+<li><b>🏠 Accueil</b> <em>— tableau de bord de la ligue active</em>
+ <ul><li>Prochain match + compte à rebours</li><li>À faire : composition, quiz du jour, protégé…</li><li>Mini-classement</li></ul></li>
+<li><b>🏆 Ma ligue</b>
+ <ul><li>Classement</li><li>Calendrier <em>(→ détail d’un match)</em></li><li>Équipes <em>(clubs, managers)</em></li><li>Palmarès</li><li>Réglages <em>(code d’invitation, lancer la saison, mode test : créateur)</em></li></ul></li>
+<li><b>👕 Mon équipe</b>
+ <ul><li>Groupe <em>(16 joueurs, protégés)</em></li><li>Composition</li><li>Entraînement</li><li>Mon club <em>(choix en phase de préparation)</em></li></ul></li>
+<li><b>🎯 Défis</b>
+ <ul><li>Quiz du jour</li><li>Objectifs</li></ul></li>
+<li><b>👤 Moi</b>
+ <ul><li>Album <em>(vignettes, légendes)</em></li><li>Mes ligues <em>(changer, créer, rejoindre)</em></li><li>Compte <em>(pseudo, déconnexion)</em></li></ul></li>
+</ul>
+<b>En-tête</b> : sélecteur de ligue (nom ▾) · avatar. Les pages sans ligue (connexion, créer, rejoindre) n’ont pas de barre du bas.
+</div>
+
+<h2>Écrans clés</h2>
+<div class="row">
+
+<div><div class="phone">
+ <div class="top"><div class="sw"><span>Ligue des potes</span><span>▾</span></div><div class="av">C</div></div>
+ <div class="body">
+  <div class="card gold"><b style="font-size:12px">PROCHAIN MATCH · samedi 21 h</b><b style="font-size:18px">Brestois – bb29</b><span style="font-size:12px">dans 2 j 14 h</span></div>
+  <div class="card"><b>À faire<span class="dot"></span></b><div class="tr"><span>Composer ton onze</span><span class="mut">›</span></div><div class="tr"><span>Quiz du jour</span><span class="mut">›</span></div><div class="tr" style="border:0"><span>Choisir un protégé</span><span class="mut">›</span></div></div>
+  <div class="card"><b>Classement</b>
+   <div class="tr"><span>1. bb29</span><span>12 pts</span></div><div class="tr"><span class="me">2. Brestois</span><span class="me">10 pts</span></div><div class="tr" style="border:0"><span>3. OL Legend</span><span>7 pts</span></div></div>
+ </div>
+ <div class="tabs"><div class="on"><i>🏠</i>Accueil</div><div><i>🏆</i>Ma ligue</div><div><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div><i>👤</i>Moi</div></div>
+</div><p class="cap">Accueil : ce qu’il faut faire maintenant, sans chercher.</p></div>
+
+<div><div class="phone">
+ <div class="top"><div class="sw"><span>Ligue des potes</span><span>▾</span></div><div class="av">C</div></div>
+ <div class="subs"><span class="on">Classement</span><span>Calendrier</span><span>Équipes</span><span>Palmarès</span><span>⚙</span></div>
+ <div class="body">
+  <div class="chip" style="align-self:flex-start">Journée 4 / 10</div>
+  <div class="card">
+   <div class="tr mut"><span>Équipe</span><span>J · Pts</span></div>
+   <div class="tr"><span>1. bb29</span><span>4 · 12</span></div>
+   <div class="tr"><span class="me">2. Brestois</span><span class="me">4 · 10</span></div>
+   <div class="tr"><span>3. OL Legend</span><span>4 · 7</span></div>
+   <div class="tr"><span>4. Brest4ever</span><span>4 · 4</span></div>
+   <div class="tr" style="border:0"><span>5. Robots Brest</span><span>4 · 1</span></div></div>
+  <div class="card"><b>Dernier match</b><span class="mut">Brestois 2 – 1 OL Legend · lire le résumé ›</span></div>
+ </div>
+ <div class="tabs"><div><i>🏠</i>Accueil</div><div class="on"><i>🏆</i>Ma ligue</div><div><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div><i>👤</i>Moi</div></div>
+</div><p class="cap">Ma ligue : classement, calendrier, équipes, palmarès ; ⚙ réservé au créateur.</p></div>
+
+<div><div class="phone">
+ <div class="top"><div class="sw"><span>Ligue des potes</span><span>▾</span></div><div class="av">C</div></div>
+ <div class="subs"><span>Groupe</span><span class="on">Composition</span><span>Entraînement</span><span>Mon club</span></div>
+ <div class="body">
+  <div class="chip" style="align-self:flex-start">4-3-3 ▾ · 2 protégés</div>
+  <div class="pitch">
+   <div class="pl l" style="left:50%;top:10%">AT</div><div class="pl" style="left:22%;top:16%">AT</div><div class="pl" style="left:78%;top:16%">AT</div>
+   <div class="pl" style="left:25%;top:42%">MIL</div><div class="pl" style="left:50%;top:46%">MIL</div><div class="pl" style="left:75%;top:42%">MIL</div>
+   <div class="pl" style="left:14%;top:70%">DG</div><div class="pl l" style="left:38%;top:74%">DC</div><div class="pl" style="left:62%;top:74%">DC</div><div class="pl" style="left:86%;top:70%">DD</div>
+   <div class="pl" style="left:50%;top:92%">GB</div></div>
+  <div class="btn">Enregistrer la composition</div>
+ </div>
+ <div class="tabs"><div><i>🏠</i>Accueil</div><div><i>🏆</i>Ma ligue</div><div class="on"><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div><i>👤</i>Moi</div></div>
+</div><p class="cap">Mon équipe : groupe, composition, entraînement. Le choix du club y vit aussi, en phase de préparation.</p></div>
+
+<div><div class="phone">
+ <div class="top"><div class="sw"><span>Mon compte</span></div><div class="av">C</div></div>
+ <div class="subs"><span class="on">Album</span><span>Mes ligues</span><span>Compte</span></div>
+ <div class="body">
+  <div class="chip" style="align-self:flex-start">38 / 180 vignettes · 3 légendes</div>
+  <div class="grid">
+   <div class="vig l"><div class="ph"></div>★★★★★<br>Légende</div><div class="vig"><div class="ph"></div>★★★</div>
+   <div class="vig"><div class="ph"></div>★★</div><div class="vig"><div class="ph"></div>★★★★</div>
+   <div class="vig"><div class="ph"></div>★</div><div class="vig"><div class="ph"></div>★★★</div></div>
+ </div>
+ <div class="tabs"><div><i>🏠</i>Accueil</div><div><i>🏆</i>Ma ligue</div><div><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div class="on"><i>👤</i>Moi</div></div>
+</div><p class="cap">Moi : album (valable toutes ligues), changer de ligue, compte.</p></div>
+
+</div></body></html>
