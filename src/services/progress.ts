@@ -8,6 +8,8 @@ export type AlbumEntry = {
   position: SquadCard['position']
   stars: number
   photo_url: string | null
+  photo_author: string | null
+  photo_license: string | null
   first_seen_at: string
   acquired: boolean
 }

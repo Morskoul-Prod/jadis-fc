@@ -43,11 +43,30 @@ onMounted(async () => {
           class="rounded-xl border p-3"
           :class="entry.stars >= 4 ? 'border-reward bg-gradient-to-br from-reward/25 to-surface' : 'border-line bg-surface'"
         >
-          <p class="truncate text-sm font-semibold">{{ entry.name }}</p>
+          <div class="relative mb-2 aspect-[4/5] overflow-hidden rounded-lg bg-night-deep">
+            <img
+              v-if="entry.photo_url"
+              :src="entry.photo_url"
+              :alt="entry.name"
+              :title="entry.photo_author ? `${entry.photo_author} · ${entry.photo_license}` : undefined"
+              class="size-full object-cover object-top"
+              loading="lazy"
+            />
+            <svg v-else viewBox="0 0 64 64" class="size-full text-line" aria-hidden="true">
+              <circle cx="32" cy="24" r="11" fill="currentColor" />
+              <path d="M10 64c0-14 10-24 22-24s22 10 22 24z" fill="currentColor" />
+            </svg>
+            <span
+              v-if="entry.acquired"
+              class="absolute top-1.5 left-1.5 rounded-full bg-reward px-2 py-0.5 text-[10px] font-bold text-night uppercase"
+            >
+              Légende acquise
+            </span>
+          </div>
+          <p class="truncate font-display text-lg leading-tight font-bold">{{ entry.name }}</p>
           <p class="text-xs text-muted">{{ POSITION_LABELS[entry.position] }}</p>
-          <p class="text-reward">{{ '★'.repeat(entry.stars) }}</p>
+          <p class="text-reward">{{ '★'.repeat(entry.stars) }}<span class="text-line">{{ '★'.repeat(5 - entry.stars) }}</span></p>
           <p class="text-xs text-muted">vu le {{ new Date(entry.first_seen_at).toLocaleDateString('fr-FR') }}</p>
-          <p v-if="entry.acquired" class="mt-1 text-xs font-bold text-reward uppercase">Légende acquise</p>
         </li>
       </ul>
     </section>
