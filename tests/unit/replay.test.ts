@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest'
+import { FORMATIONS } from '../../supabase/functions/_shared/game/lineup/formations.ts'
+import { buildReplay, layoutSlots, PITCH, ReplayEngine, type ReplayInput } from '../../src/lib/replay.ts'
+
+const slots = (formation: keyof typeof FORMATIONS, tag: string) =>
+  FORMATIONS[formation].map((position, i) => ({ id: `${tag}${i}`, name: `${tag}-${i}`, position }))
+
+const input = (overrides: Partial<ReplayInput> = {}): ReplayInput => ({
+  home: slots('4-3-3', 'h'),
+  away: slots('4-4-2', 'a'),
+  events: [
+    { minute: 8, side: 'home', kind: 'miss', shooter: 9, assist: 8, text: 'a' },
+    { minute: 23, side: 'away', kind: 'goal', shooter: 9, assist: 6, text: 'b' },
+    { minute: 37, side: 'home', kind: 'woodwork', shooter: 10, assist: 7, text: 'c' },
+    { minute: 52, side: 'home', kind: 'goal', shooter: 8, assist: null, text: 'd' },
+    { minute: 61, side: 'away', kind: 'save', shooter: 10, assist: 7, text: 'e' },
+    { minute: 78, side: 'home', kind: 'goal', shooter: 9, assist: 8, text: 'f' },
+  ],
+  possessionHome: 54,
+  seed: 42,
+  ...overrides,
+})
+
+function play(engine: ReplayEngine, maxSeconds = 600) {
+  for (let t = 0; t < maxSeconds * 30 && !engine.ended; t++) engine.tick(1 / 30)
+}
+
+describe('layoutSlots', () => {
+  it('place les onze sur le terrain, gardien au fond', () => {
+    for (const formation of Object.keys(FORMATIONS) as (keyof typeof FORMATIONS)[]) {
+      const spots = layoutSlots(FORMATIONS[formation])
+      expect(spots).toHaveLength(11)
+      for (const s of spots) {
+        expect(s.x).toBeGreaterThan(0)
+        expect(s.x).toBeLessThan(PITCH.w)
+        expect(s.y).toBeGreaterThan(0)
+        expect(s.y).toBeLessThan(PITCH.h)
+      }
+      expect(spots[0]!.x).toBeLessThan(10)
+    }
+  })
+
+  it('arrière gauche en haut, arrière droit en bas (comme l’écran de composition)', () => {
+    const positions = FORMATIONS['4-4-2']
+    const spots = layoutSlots(positions)
+    const y = (p: string) => spots[positions.indexOf(p as never)]!.y
+    expect(y('DG')).toBeLessThan(y('DC'))
+    expect(y('DC')).toBeLessThan(y('DD'))
+  })
+})
+
+describe('ReplayEngine', () => {
+  it('rejoue tous les événements dans l’ordre et finit au bon score', () => {
+    const engine = new ReplayEngine(input())
+    play(engine)
+    expect(engine.ended).toBe(true)
+    expect(engine.feed.map((f) => f.minute)).toEqual([78, 61, 52, 37, 23, 8])
+    expect(engine.score).toEqual({ home: 2, away: 1 })
+  })
+
+  it('est déterministe : même graine, même déroulé', () => {
+    const run = () => {
+      const engine = new ReplayEngine(input())
+      for (let i = 0; i < 900; i++) engine.tick(1 / 30)
+      return { ball: engine.ball, clock: engine.clock, score: engine.score, p: engine.players.map((p) => [p.x, p.y]) }
+    }
+    expect(run()).toEqual(run())
+  })
+
+  it('garde ballon et joueurs sur le terrain', () => {
+    const engine = new ReplayEngine(input())
+    for (let i = 0; i < 4000 && !engine.ended; i++) {
+      engine.tick(1 / 30)
+      expect(Number.isFinite(engine.ball.x + engine.ball.y)).toBe(true)
+      expect(engine.ball.x).toBeGreaterThan(-6)
+      expect(engine.ball.x).toBeLessThan(PITCH.w + 6)
+      for (const p of engine.players) {
+        expect(p.x).toBeGreaterThanOrEqual(0)
+        expect(p.x).toBeLessThanOrEqual(PITCH.w)
+      }
+    }
+  })
+
+  it('un match sans action va quand même jusqu’au coup de sifflet', () => {
+    const engine = new ReplayEngine(input({ events: [] }))
+    play(engine)
+    expect(engine.ended).toBe(true)
+    expect(engine.clock).toBe(90)
+    expect(engine.score).toEqual({ home: 0, away: 0 })
+  })
+
+  it('« action suivante » saute les passes jusqu’au prochain événement', () => {
+    const engine = new ReplayEngine(input())
+    engine.skipToNextAction()
+    expect(engine.clock).toBeGreaterThanOrEqual(7.5)
+    for (let i = 0; i < 300 && engine.feed.length === 0; i++) engine.tick(1 / 30)
+    expect(engine.feed[0]?.minute).toBe(8)
+  })
+
+  it('reset repart du coup d’envoi', () => {
+    const engine = new ReplayEngine(input())
+    play(engine)
+    engine.reset()
+    expect(engine.ended).toBe(false)
+    expect(engine.clock).toBe(0)
+    expect(engine.feed).toEqual([])
+  })
+})
+
+describe('buildReplay', () => {
+  const lineup = (tag: string, formation: keyof typeof FORMATIONS) => ({
+    formationSlots: FORMATIONS[formation],
+    starters: FORMATIONS[formation].map((_, i) => `${tag}${i}`),
+  })
+  const players = new Map(Array.from({ length: 11 }, (_, i) => [`h${i}`, { name: `H${i}` }]).concat(Array.from({ length: 11 }, (_, i) => [`a${i}`, { name: `A${i}` }])) as [string, { name: string }][])
+
+  it('relie tireur et passeur à leur place et reprend le résumé de la minute', () => {
+    const replay = buildReplay({
+      matchId: 'm1',
+      home: lineup('h', '4-3-3'),
+      away: lineup('a', '4-4-2'),
+      players,
+      events: [{ minute: 12, side: 'away', kind: 'goal', player: { id: 'a9', name: 'A9' }, assist: { id: 'a6', name: 'A6' }, keeper: { name: 'H0' } }],
+      commentary: [{ minute: 0, text: 'intro' }, { minute: 12, text: 'Quel but !' }],
+      possessionHome: 50,
+    })!
+    expect(replay.events[0]).toMatchObject({ shooter: 9, assist: 6, text: 'Quel but !' })
+    expect(replay.home[0]!.name).toBe('H0')
+  })
+
+  it('sans résumé pour la minute, écrit une phrase de repli', () => {
+    const replay = buildReplay({
+      matchId: 'm1',
+      home: lineup('h', '4-3-3'),
+      away: lineup('a', '4-4-2'),
+      players,
+      events: [{ minute: 5, side: 'home', kind: 'save', player: { id: 'h9', name: 'H9' }, keeper: { name: 'A0' } }],
+      commentary: [],
+      possessionHome: 50,
+    })!
+    expect(replay.events[0]!.text).toContain('A0')
+  })
+
+  it('refuse une composition incomplète', () => {
+    const bad = { formationSlots: FORMATIONS['4-3-3'], starters: ['h0'] }
+    expect(buildReplay({ matchId: 'm', home: bad, away: lineup('a', '4-4-2'), players, events: [], commentary: [], possessionHome: 50 })).toBeNull()
+  })
+})
