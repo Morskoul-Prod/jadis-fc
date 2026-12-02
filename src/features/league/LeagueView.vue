@@ -112,18 +112,18 @@ async function invite() {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-6">
-
-    <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-    <p v-if="!league && !error" class="text-muted">{{ loading ? 'Chargement…' : 'Ligue introuvable.' }}</p>
+  <!-- Ordinateur : deux colonnes (contenu à gauche, actions à droite), chaque bloc se range dans sa colonne. -->
+  <div class="flex flex-1 flex-col gap-6 lg:grid lg:grid-flow-dense lg:grid-cols-[1fr_20rem] lg:content-start lg:items-start lg:gap-x-6">
+    <p v-if="error" class="text-sm text-danger lg:col-span-2" role="alert">{{ error }}</p>
+    <p v-if="!league && !error" class="text-muted lg:col-span-2">{{ loading ? 'Chargement…' : 'Ligue introuvable.' }}</p>
 
     <template v-if="league">
-      <header>
+      <header class="lg:col-span-2">
         <h1 class="text-3xl">{{ league.name }}</h1>
         <p class="text-muted">{{ LEAGUE_STATUS_LABELS[league.status] }}</p>
       </header>
 
-      <section v-if="league.status === 'lobby'" class="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <section v-if="league.status === 'lobby'" class="space-y-3 rounded-xl border border-line bg-surface p-4 lg:col-start-2">
         <p class="text-sm text-muted">Code d'invitation</p>
         <p class="font-display text-3xl font-bold tracking-[0.2em] text-reward select-all">
           {{ league.invite_code }}
@@ -132,7 +132,7 @@ async function invite() {
         <p v-if="feedback" class="text-sm break-all text-muted" role="status">{{ feedback }}</p>
       </section>
 
-      <section v-if="league.status === 'lobby'" class="space-y-2">
+      <section v-if="league.status === 'lobby'" class="space-y-2 lg:col-start-1">
         <h2 class="text-lg">Équipes {{ league.teams.length }}/{{ LEAGUE_SIZE.maxTeams }}</h2>
         <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
           <li v-for="team in league.teams" :key="team.id" class="flex items-center gap-3 p-4">
@@ -151,7 +151,7 @@ async function invite() {
         </ul>
       </section>
 
-      <section v-if="league.status !== 'lobby'" class="space-y-2">
+      <section v-if="league.status !== 'lobby'" class="space-y-2 lg:col-start-1">
         <h2 class="text-lg">Classement</h2>
         <StandingsTable :rows="standings" :my-team-id="myTeam?.id" :logo-by-team="logoByTeam" />
         <p v-if="nextWeek" class="text-sm text-muted">
@@ -159,7 +159,7 @@ async function invite() {
         </p>
       </section>
 
-      <section v-if="league.status === 'season' && league.owner_id === userId" class="space-y-2 rounded-xl border border-dashed border-line p-4">
+      <section v-if="league.status === 'season' && league.owner_id === userId" class="space-y-2 rounded-xl border border-dashed border-line p-4 lg:col-start-2">
         <h2 class="text-lg">Mode test</h2>
         <p class="text-sm text-muted">
           Pour essayer le jeu sans attendre le calendrier : « Avancer » joue le prochain match ou fait le prochain tirage.
@@ -170,10 +170,10 @@ async function invite() {
         <button v-if="league.test_mode" class="btn-primary" :disabled="pending" @click="advance">Avancer</button>
       </section>
 
-      <p v-if="actionError" class="text-sm text-danger" role="alert">{{ actionError }}</p>
+      <p v-if="actionError" class="text-sm text-danger lg:col-start-2" role="alert">{{ actionError }}</p>
 
       <template v-if="league.status === 'lobby'">
-        <section v-if="myTeam" class="space-y-2">
+        <section v-if="myTeam" class="space-y-2 lg:col-start-1">
           <h2 class="text-lg">Ton club</h2>
           <ClubPicker
             :clubs="leagues.clubs"
@@ -184,13 +184,13 @@ async function invite() {
           />
         </section>
 
-        <section v-if="myTeam && myLogos.length > 1" class="space-y-2">
+        <section v-if="myTeam && myLogos.length > 1" class="space-y-2 lg:col-start-1">
           <h2 class="text-lg">Ton logo</h2>
           <p class="text-sm text-muted">Ton club a changé de logo au fil des années : choisis celui qui te représente.</p>
           <LogoPicker :logos="myLogos" :selected-id="leagues.logoOf(myTeam)?.id ?? null" :disabled="pending" @choose="chooseTeamLogo" />
         </section>
 
-        <section class="space-y-2">
+        <section class="space-y-2 lg:col-start-2">
           <template v-if="league.owner_id === userId">
             <button class="btn-primary" :disabled="pending || blocker !== null" @click="launch">
               Lancer la saison
