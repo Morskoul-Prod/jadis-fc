@@ -1222,6 +1222,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      schedule_tick: { Args: { project_url: string }; Returns: string }
       set_club_playable: {
         Args: { club_slug: string; value: boolean }
         Returns: undefined
@@ -1244,6 +1245,7 @@ export type Database = {
       shares_league: { Args: { other_user: string }; Returns: boolean }
       start_season: { Args: { target_league: string }; Returns: undefined }
       username_available: { Args: { candidate: string }; Returns: boolean }
+      verify_cron_secret: { Args: { candidate: string }; Returns: boolean }
     }
     Enums: {
       league_status: "lobby" | "season" | "finished"

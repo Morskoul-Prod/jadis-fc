@@ -1,1 +1,9 @@
 project_id = "jadis-fc"
+
+# Appelée par pg_cron avec un secret partagé (vérifié dans la base), pas par un utilisateur connecté.
+[functions.tick]
+verify_jwt = false
+
+# Appelée par le créateur d'une ligue en mode test : l'identité vient du jeton de l'utilisateur.
+[functions.advance]
+verify_jwt = true

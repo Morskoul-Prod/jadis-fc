@@ -228,3 +228,17 @@ Noms et photos réels : la question des droits est mise de côté tant que le je
 | 12 | Déploiement | PWA installable |
 
 Le moteur, les cartes, les bots, l'entraînement et le quiz sont à créer : Coach de canapé ne contient que l'authentification, les ligues et les invitations.
+
+## 18. État d'avancement et écarts avec la conception
+
+Toutes les étapes 0 à 12 sont faites. Écarts et choix faits en route :
+
+- **Coachs reportés** : pas de données (tables `coaches` et `coach_stints` créées, vides). Le tirage ne propose pas encore de coach.
+- **Clubs jouables** : un club n'est proposé au choix, et au bot, que si son import ne signale aucun manque (colonne `clubs.playable`). Seul Brest l'est pour l'instant.
+- **Mode test** : le créateur d'une ligue peut faire avancer le calendrier pour essayer le jeu (RPC `advance_league`, Edge Function `advance`).
+- **Tirage** : les protégés sont gardés d'une semaine à l'autre ; en cas de total impossible avec eux, l'équipe est tirée sans protégé (signalé dans le rapport du traitement).
+- **Objectifs** : un objectif rempli donne 20 % de chance d'une légende supplémentaire à sa ligne, à chaque tirage de la saison.
+- **Moteur** : paramètres dans `_shared/game/engine/params.ts` ; `npm run simulate` imprime l'équilibre, et `tests/unit/engine.test.ts` en fixe les bornes (§12).
+- **Quiz** : questions générées depuis les données (poste, arrivée, naissance, gardien) ; 164 pour Brest.
+- **Données** : `data/brest.csv` n'a pas été relu à la main (valeurs `to_check`), acceptable pour tester le jeu, pas pour l'équilibre fin.
+

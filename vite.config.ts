@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => ({
           name: 'rls',
           include: ['tests/rls/**/*.test.ts'],
           env: loadEnv(mode, process.cwd(), ''),
-          testTimeout: 20_000,
+          testTimeout: 180_000,
           hookTimeout: 30_000,
         },
       },

@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 à 11 faites (quiz quotidien, entraînements ; objectifs, album, légendes acquises, palmarès ; tirage, protégés, composition, forme, moteur, résumés, calendrier, bots, classement, mode test). Brest importé et jouable (données approximatives acceptées pour les tests de jeu). Seuils de note provisoires. Coachs reportés (pas de données).**
+**État : étapes 0 à 12 faites (jeu complet jouable, déployé sur le projet Supabase ; front à brancher sur Vercel, voir `docs/deploiement.md`). Brest seul importé et jouable ; données non relues. Seuils de note provisoires. Coachs reportés (pas de données).**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
@@ -45,6 +45,7 @@ Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - Un club n'est proposé qu'une fois marqué `playable` (l'import le fait quand il n'y a aucun manque)
 - `npm run simulate [-- --n=4000]` imprime l'équilibre du moteur (§12) ; paramètres dans `_shared/game/engine/params.ts`
 - `npm run quiz -- <club> [--dry-run]` génère les questions du quiz depuis la base (+ `data/quiz-<club>.json` écrit à la main, optionnel)
+- `npm run db:functions` déploie les Edge Functions `tick` et `advance` · `npm run cron` planifie `tick` toutes les 5 minutes (voir `docs/deploiement.md`)
 - `npm run dev` · `npm run build` · `npm run typecheck`
 - Le Node système est en 20 ; le paquet `node@22` du projet sert aux scripts npm. Pour (ré)installer les dépendances : `PATH="$PWD/node_modules/node/bin:$PATH" npm install` (sinon les binaires natifs de Vite sont ignorés).
 - `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)

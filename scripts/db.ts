@@ -21,9 +21,19 @@ const ref = process.env.VITE_SUPABASE_URL?.match(/^https:\/\/([a-z0-9]{20})\.sup
 if (!ref) fail('VITE_SUPABASE_URL absente ou inattendue dans .env.')
 
 const [command, ...extra] = process.argv.slice(2)
-if (command !== 'push' && command !== 'types') fail('Usage : node scripts/db.ts push|types')
+if (command !== 'push' && command !== 'types' && command !== 'functions') fail('Usage : node scripts/db.ts push|types|functions')
 
 console.log(`Projet visé (.env) : ${ref}`)
+
+if (command === 'functions') {
+  // Déploiement des Edge Functions, sans Docker (--use-api). `tick` s'ouvre au cron par secret partagé, `advance` exige une connexion.
+  for (const [name, flags] of [['tick', ['--no-verify-jwt']], ['advance', []]] as const) {
+    const run = spawnSync('supabase', ['functions', 'deploy', name, `--remote=${ref}`, '--use-api', '--yes', ...flags, ...extra], { stdio: 'inherit' })
+    if (run.error) fail(run.error.message)
+    if (run.status !== 0) process.exit(run.status ?? 1)
+  }
+  process.exit(0)
+}
 
 const args = command === 'push' ? ['db', 'push'] : ['gen', 'types', 'typescript']
 const result = spawnSync('supabase', [...args, `--remote=${ref}`, ...extra], {
