@@ -30,7 +30,11 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Logique de jeu partagée avec le serveur (TypeScript pur).
+      '@game': fileURLToPath(new URL('./supabase/functions/_shared/game', import.meta.url)),
+    },
   },
   test: {
     projects: [

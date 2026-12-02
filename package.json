@@ -16,6 +16,7 @@
     "test:rls": "vitest run --project rls",
     "import": "node scripts/import.ts",
     "wikidata": "node scripts/wikidata.ts",
+    "tick": "node scripts/tick.ts",
     "db:push": "node scripts/db.ts push",
     "db:types": "node scripts/db.ts types"
   },

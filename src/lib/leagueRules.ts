@@ -23,6 +23,12 @@ const MESSAGES: Record<string, string> = {
   not_owner: 'Seul le créateur peut lancer la saison.',
   not_enough_managers: `Il faut au moins ${LEAGUE_SIZE.minManagers} managers.`,
   club_missing: 'Chaque manager doit avoir choisi un club.',
+  club_not_playable: 'Ce club n’a pas encore assez de joueurs pour être proposé.',
+  no_squad: 'Aucun groupe n’a encore été tiré.',
+  protection_closed: 'Le prochain tirage a déjà eu lieu ou la saison est finie.',
+  player_not_in_squad: 'Ce joueur n’est pas dans ton groupe.',
+  player_not_found: 'Ce joueur n’existe pas.',
+  too_many_legends: 'Deux légendes au maximum parmi tes protégés.',
 }
 
 export function nameError(label: string, value: string, bounds: { min: number; max: number }) {

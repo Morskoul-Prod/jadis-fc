@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node"],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@game/*": ["./supabase/functions/_shared/game/*"] }
   },
   "include": ["vite.config.ts", "tests/**/*.ts", "scripts/**/*.ts", "supabase/functions/_shared/**/*.ts"]
 }

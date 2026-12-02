@@ -34,6 +34,12 @@ export const router = createRouter({
       component: () => import('@/features/league/LeagueView.vue'),
       props: true,
     },
+    {
+      path: '/ligues/:id/groupe',
+      name: 'squad',
+      component: () => import('@/features/squad/SquadView.vue'),
+      props: true,
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

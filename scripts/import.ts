@@ -51,7 +51,10 @@ if (dryRun) {
   if (result.absent.length) {
     console.log(`En base mais absents du fichier (non supprimés) :\n  - ${result.absent.join('\n  - ')}`)
   }
-  report(await clubPlayers(db, slug))
+  const gaps = report(await clubPlayers(db, slug))
+  const { error: flagError } = await db.rpc('set_club_playable', { club_slug: slug, value: gaps.length === 0 })
+  if (flagError) fail(`Import fait, mais le club n'a pas pu être marqué : ${flagError.message}`)
+  console.log(gaps.length ? 'Club non jouable tant que des manques subsistent.' : 'Club marqué jouable.')
 }
 
 type Rated = Candidate & { stints: { end_year: number | null }[] }
@@ -74,7 +77,7 @@ async function clubPlayers(db: ReturnType<typeof createClient<Database>>, club: 
   }
 }
 
-function report(rated: Rated[]) {
+function report(rated: Rated[]): string[] {
   const eligible = rated.filter((p) =>
     p.stints.some((s) => isEligibleStint({ endYear: s.end_year }, currentYear)),
   )
@@ -89,4 +92,5 @@ function report(rated: Rated[]) {
   if (range) console.log(`Total d'étoiles d'un groupe : de ${range.min} à ${range.max}.`)
   const gaps = findGaps(eligible)
   console.log(gaps.length ? `\nManques :\n  - ${gaps.join('\n  - ')}` : '\nAucun manque : le club peut être proposé.')
+  return gaps
 }

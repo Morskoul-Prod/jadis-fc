@@ -27,6 +27,7 @@ export async function fetchClubs() {
   const { data, error } = await supabase
     .from('clubs')
     .select('id, name, primary_color, secondary_color')
+    .eq('playable', true)
     .order('name')
   if (error) throw error
   return data

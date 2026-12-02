@@ -19,3 +19,10 @@ export const SQUAD_MINIMUMS: { label: string; positions: Position[]; count: numb
   { label: 'avant-centre (BU)', positions: ['BU'], count: 1 },
   { label: 'attaquant (AIL ou BU)', positions: ['AIL', 'BU'], count: 2 },
 ]
+
+/** Nombre de légendes tirées en plus des protégés : même loi pour tous les clubs. */
+export const LEGEND_ODDS = { none: 0.6, one: 0.32 } as const // le reste : deux
+
+/** Semaines types : elles gonflent une ligne et améliorent sa qualité. */
+export const WEEK_PROFILES = ['balanced', 'concrete', 'fire', 'midfield'] as const
+export type WeekProfile = (typeof WEEK_PROFILES)[number]

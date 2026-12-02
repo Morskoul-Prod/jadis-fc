@@ -9,6 +9,7 @@ let serial = 0
 
 beforeAll(async () => {
   t = await createTestDb()
+  await t.db.exec('update clubs set playable = true')
   users = []
   for (let i = 0; i < 13; i++) users.push(await t.createUser(`manager_${i}`))
   outsider = await t.createUser('outsider')

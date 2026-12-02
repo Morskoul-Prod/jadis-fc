@@ -3,7 +3,7 @@
 Jeu web mobile (PWA) de foot entre amis : chaque manager choisit un club réel et n'aligne que des joueurs passés par ce club depuis 60 ans.
 
 Conception détaillée (règles, modèle de données, étapes) : `docs/conception.md`.
-**État : étapes 1 à 4 faites (Brest importé depuis `data/brest.csv`, données approximatives acceptées pour tester le jeu) ; note par club et clubs partagés ajoutés. Étape 5 à venir : tirage, protégés, cartes. Seuils de note provisoires. Exclusivité des protégés à coder à l'étape 5.**
+**État : étapes 1 à 5 faites (tirage, protégés exclusifs, écran du groupe). Brest importé et jouable (données approximatives acceptées pour les tests de jeu). Seuils de note provisoires. Coachs reportés (pas de données).**
 
 ## Utilisateur
 Développeur PHP/Laravel, connaît Vue.js et React. Répondre en français ; expliquer brièvement les choix qui sortent de ce périmètre.
@@ -41,6 +41,8 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - `npm run import -- <club> <fichier.csv> [--dry-run]` (exemple fictif dans `docs/exemples/`, à ne pas importer dans la base ; fichiers réels dans `data/`, ignoré par git)
 - `npm run wikidata -- <club>` prépare `data/<club>.csv`, 180 joueurs au plus (`--max=` ; n'écrase pas un fichier existant sans `--force`)
+- `npm run tick [-- --now=<date ISO>]` fait ce qui est dû (tirages, matchs) sur le projet de `.env` ; la même logique tourne dans l'Edge Function `tick` (cron)
+- Un club n'est proposé qu'une fois marqué `playable` (l'import le fait quand il n'y a aucun manque)
 - `npm run dev` · `npm run build` · `npm run typecheck`
 - Le Node système est en 20 ; le paquet `node@22` du projet sert aux scripts npm. Pour (ré)installer les dépendances : `PATH="$PWD/node_modules/node/bin:$PATH" npm install` (sinon les binaires natifs de Vite sont ignorés).
 - `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)

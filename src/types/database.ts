@@ -132,6 +132,7 @@ export type Database = {
         Row: {
           id: string
           name: string
+          playable: boolean
           primary_color: string
           secondary_color: string
           slug: string
@@ -140,6 +141,7 @@ export type Database = {
         Insert: {
           id?: string
           name: string
+          playable?: boolean
           primary_color: string
           secondary_color: string
           slug: string
@@ -147,6 +149,7 @@ export type Database = {
         Update: {
           id?: string
           name?: string
+          playable?: boolean
           primary_color?: string
           secondary_color?: string
           slug?: string
@@ -334,6 +337,134 @@ export type Database = {
         }
         Relationships: []
       }
+      protections: {
+        Row: {
+          line: Database["public"]["Enums"]["line_type"]
+          player_id: string
+          team_id: string
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          line: Database["public"]["Enums"]["line_type"]
+          player_id: string
+          team_id: string
+          week_id: string
+        }
+        Update: {
+          line?: Database["public"]["Enums"]["line_type"]
+          player_id?: string
+          team_id?: string
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "protections_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "protections_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "protections_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      squad_cards: {
+        Row: {
+          consecutive_weeks: number
+          id: string
+          is_protected: boolean
+          player_id: string
+          team_id: string
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consecutive_weeks?: number
+          id?: string
+          is_protected?: boolean
+          player_id: string
+          team_id: string
+          week_id: string
+        }
+        Update: {
+          consecutive_weeks?: number
+          id?: string
+          is_protected?: boolean
+          player_id?: string
+          team_id?: string
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "squad_cards_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "squad_cards_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "squad_cards_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_weeks: {
+        Row: {
+          profile: string
+          team_id: string
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          profile: string
+          team_id: string
+          week_id: string
+        }
+        Update: {
+          profile?: string
+          team_id?: string
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_weeks_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_weeks_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           club_id: string | null
@@ -387,18 +518,108 @@ export type Database = {
           },
         ]
       }
+      weeks: {
+        Row: {
+          draw_at: string
+          drawn_at: string | null
+          id: string
+          league_id: string
+          match_at: string
+          number: number
+          played_at: string | null
+          seed: number | null
+          star_total: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          draw_at: string
+          drawn_at?: string | null
+          id?: string
+          league_id: string
+          match_at: string
+          number: number
+          played_at?: string | null
+          seed?: number | null
+          star_total?: number | null
+        }
+        Update: {
+          draw_at?: string
+          drawn_at?: string | null
+          id?: string
+          league_id?: string
+          match_at?: string
+          number?: number
+          played_at?: string | null
+          seed?: number | null
+          star_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weeks_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      apply_draw: {
+        Args: { payload: Json; target_week: string }
+        Returns: boolean
+      }
+      can_see_week_team: {
+        Args: { target_team: string; target_week: string }
+        Returns: boolean
+      }
       choose_club: {
         Args: { target_club: string; target_league: string }
+        Returns: undefined
+      }
+      clear_protection: {
+        Args: {
+          target_league: string
+          target_line: Database["public"]["Enums"]["line_type"]
+        }
         Returns: undefined
       }
       create_league: {
         Args: { league_name: string; team_name: string }
         Returns: string
+      }
+      create_weeks: { Args: { target_league: string }; Returns: undefined }
+      current_week: {
+        Args: { target_league: string }
+        Returns: {
+          draw_at: string
+          drawn_at: string | null
+          id: string
+          league_id: string
+          match_at: string
+          number: number
+          played_at: string | null
+          seed: number | null
+          star_total: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "weeks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      draw_inputs: { Args: { target_week: string }; Returns: Json }
+      due_draws: {
+        Args: { at?: string }
+        Returns: {
+          league_id: string
+          number: number
+          week_id: string
+        }[]
       }
       generate_invite_code: {
         Args: Record<PropertyKey, never>
@@ -406,9 +627,45 @@ export type Database = {
       }
       import_club: { Args: { club_slug: string; players: Json }; Returns: Json }
       is_league_member: { Args: { target_league: string }; Returns: boolean }
+      is_recallable_legend: {
+        Args: {
+          target_club: string
+          target_player: string
+          target_user: string
+        }
+        Returns: boolean
+      }
+      is_team_manager: { Args: { target_team: string }; Returns: boolean }
       join_league: {
         Args: { code: string; team_name: string }
         Returns: string
+      }
+      league_standings: {
+        Args: { target_league: string }
+        Returns: {
+          goals_against: number
+          goals_for: number
+          played: number
+          points: number
+          rank: number
+          team_id: string
+        }[]
+      }
+      line_of: {
+        Args: { pos: Database["public"]["Enums"]["player_position"] }
+        Returns: Database["public"]["Enums"]["line_type"]
+      }
+      my_squad: {
+        Args: { target_league: string; target_number?: number }
+        Returns: Json
+      }
+      set_club_playable: {
+        Args: { club_slug: string; value: boolean }
+        Returns: undefined
+      }
+      set_protection: {
+        Args: { target_league: string; target_player: string }
+        Returns: undefined
       }
       shares_league: { Args: { other_user: string }; Returns: boolean }
       start_season: { Args: { target_league: string }; Returns: undefined }
@@ -416,6 +673,7 @@ export type Database = {
     }
     Enums: {
       league_status: "lobby" | "season" | "finished"
+      line_type: "goal" | "defence" | "midfield" | "attack"
       play_style: "pressing" | "possession" | "low_block" | "counter"
       player_position: "GB" | "DD" | "DC" | "DG" | "MIL" | "AIL" | "BU"
     }
@@ -549,6 +807,7 @@ export const Constants = {
   public: {
     Enums: {
       league_status: ["lobby", "season", "finished"],
+      line_type: ["goal", "defence", "midfield", "attack"],
       play_style: ["pressing", "possession", "low_block", "counter"],
       player_position: ["GB", "DD", "DC", "DG", "MIL", "AIL", "BU"],
     },
