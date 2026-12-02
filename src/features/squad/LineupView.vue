@@ -25,11 +25,15 @@ const cards = computed(() => new Map((squad.value?.cards ?? []).map((c) => [c.pl
 const slots = computed(() => FORMATIONS[formation.value])
 const placedIds = computed(() => new Set(starters.value.filter((id): id is string => id !== null)))
 const complete = computed(() => placedIds.value.size === 11)
+// Terrain vu du côté du gardien (en bas) : l'arrière gauche se place à gauche, l'arrière droit à droite.
+// Seul l'affichage change ; l'ordre des places (et donc les compositions enregistrées) reste le même.
+const SIDE_RANK: Partial<Record<string, number>> = { DG: 0, DC: 1, DD: 2 }
 const rows = computed(() => {
   const order = ['attack', 'midfield', 'defence', 'goal'] as const
   return order.map((line) => ({
     line,
-    slots: slots.value.map((position, index) => ({ position, index })).filter((s) => LINE_BY_POSITION[s.position] === line),
+    slots: slots.value.map((position, index) => ({ position, index })).filter((s) => LINE_BY_POSITION[s.position] === line)
+      .sort((a, b) => (SIDE_RANK[a.position] ?? 0) - (SIDE_RANK[b.position] ?? 0)),
   }))
 })
 const toSquadPlayer = (c: SquadCard) => ({ id: c.player_id, position: c.position, secondary_positions: c.secondary_positions, stars: c.stars })
