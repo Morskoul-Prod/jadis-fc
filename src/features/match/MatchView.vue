@@ -2,8 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import type { MatchStats } from '@/lib/match'
 import { POSITION_LABELS } from '@/lib/squad'
+import { buildReplay } from '@/lib/replay'
 import { fetchMatch, fetchMatchLineups } from '@/services/matches'
 import { useLeagueStore } from '@/stores/league'
+import PitchReplay from './PitchReplay.vue'
 import { FORMATIONS, STYLE_LABELS, type FormationId, type Style } from '@game/lineup/formations.ts'
 
 const props = defineProps<{ id: string; matchId: string }>()
@@ -19,6 +21,23 @@ const stats = computed(() => match.value?.stats ?? null)
 const events = computed(() => match.value?.events ?? [])
 const goals = computed(() => events.value.filter((e) => e.kind === 'goal'))
 const players = computed(() => new Map((lineups.value?.players ?? []).map((p) => [p.id, p])))
+const replay = computed(() => {
+  const m = match.value
+  if (!m?.played_at || !lineups.value || !m.stats) return null
+  const side = (teamId: string) => {
+    const l = lineups.value!.lineups.find((x) => x.team_id === teamId)
+    return l ? { formationSlots: FORMATIONS[l.formation as FormationId] ?? [], starters: l.starters } : { formationSlots: [], starters: [] }
+  }
+  return buildReplay({
+    matchId: m.id,
+    home: side(m.home_team_id),
+    away: side(m.away_team_id),
+    players: players.value,
+    events: m.events ?? [],
+    commentary: m.commentary?.lines ?? [],
+    possessionHome: m.stats.possession.home,
+  })
+})
 
 onMounted(async () => {
   try {
@@ -63,6 +82,8 @@ const bars: { label: string; key: keyof MatchStats }[] = [
       </header>
 
       <template v-if="match.played_at">
+        <PitchReplay v-if="replay" :input="replay" :home-name="teamName(match.home_team_id)" :away-name="teamName(match.away_team_id)" />
+
         <section v-if="goals.length" class="space-y-1">
           <h2 class="text-lg">Buts</h2>
           <ul class="rounded-xl border border-line bg-surface p-3 text-sm">

@@ -123,8 +123,10 @@ export class ReplayEngine {
   private idle = 0
   private holdLeft = 0
   private nextEvent = 0
+  private input: ReplayInput
 
-  constructor(private input: ReplayInput) {
+  constructor(input: ReplayInput) {
+    this.input = input
     this.rand = seededRandom(input.seed)
     this.reset()
   }
