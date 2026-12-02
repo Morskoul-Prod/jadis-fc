@@ -6,7 +6,7 @@
 
 Jeu web mobile (PWA) de foot entre amis. Chaque manager choisit un club réel et ne peut aligner que des joueurs passés par ce club au cours des 60 dernières années. Chaque semaine, un tirage donne un nouveau groupe : à lui de s'adapter.
 
-Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la photo réelle du joueur (silhouette à défaut). Pas de logos de clubs : couleurs génériques.
+Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la photo réelle du joueur (silhouette à défaut). Logos de clubs : le logo actuel (Wikipédia, souvent non libre) et les anciens (Wikimedia Commons, libres) ; chaque manager choisit celui qu'il veut parmi ceux de son club. Pastille de couleurs si aucun logo.
 
 ## 2. Ligue et saison
 

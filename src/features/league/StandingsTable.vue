@@ -13,6 +13,7 @@ defineProps<{
     points: number
   }[]
   myTeamId?: string
+  logoByTeam?: Record<string, string>
 }>()
 </script>
 
@@ -34,7 +35,12 @@ defineProps<{
       <tbody>
         <tr v-for="row in rows" :key="row.team_id" class="border-t border-line text-center" :class="row.team_id === myTeamId ? 'bg-action/10' : ''">
           <td class="p-2 text-left text-muted">{{ row.rank }}</td>
-          <td class="max-w-32 truncate p-2 text-left font-medium">{{ row.name }}</td>
+          <td class="max-w-36 p-2 text-left font-medium">
+            <span class="flex items-center gap-2">
+              <img v-if="logoByTeam?.[row.team_id]" :src="logoByTeam[row.team_id]" alt="" loading="lazy" class="size-5 shrink-0 object-contain" />
+              <span class="truncate">{{ row.name }}</span>
+            </span>
+          </td>
           <td class="p-2">{{ row.played }}</td>
           <td class="p-2">{{ row.won }}</td>
           <td class="p-2">{{ row.drawn }}</td>

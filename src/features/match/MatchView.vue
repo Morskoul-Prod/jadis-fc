@@ -16,6 +16,10 @@ const error = ref('')
 const loading = ref(true)
 
 const teamName = (id: string) => leagues.current?.teams.find((t) => t.id === id)?.name ?? '—'
+const teamLogo = (id: string) => {
+  const team = leagues.current?.teams.find((t) => t.id === id)
+  return team ? leagues.logoOf(team) : null
+}
 const commentary = computed(() => match.value?.commentary ?? null)
 const stats = computed(() => match.value?.stats ?? null)
 const events = computed(() => match.value?.events ?? [])
@@ -71,11 +75,17 @@ const bars: { label: string; key: keyof MatchStats }[] = [
       <header class="text-center">
         <p class="text-sm text-muted">Semaine {{ match.weeks?.number }}</p>
         <div class="mt-2 flex items-center justify-center gap-3">
-          <span class="min-w-0 flex-1 truncate text-right font-medium">{{ teamName(match.home_team_id) }}</span>
+          <span class="flex min-w-0 flex-1 items-center justify-end gap-2 font-medium">
+            <span class="truncate">{{ teamName(match.home_team_id) }}</span>
+            <img v-if="teamLogo(match.home_team_id)" :src="teamLogo(match.home_team_id)!.path" alt="" class="size-8 shrink-0 object-contain" />
+          </span>
           <span class="font-display text-5xl font-black text-reward">
             {{ match.played_at ? `${match.home_goals} - ${match.away_goals}` : 'vs' }}
           </span>
-          <span class="min-w-0 flex-1 truncate text-left font-medium">{{ teamName(match.away_team_id) }}</span>
+          <span class="flex min-w-0 flex-1 items-center gap-2 font-medium">
+            <img v-if="teamLogo(match.away_team_id)" :src="teamLogo(match.away_team_id)!.path" alt="" class="size-8 shrink-0 object-contain" />
+            <span class="truncate">{{ teamName(match.away_team_id) }}</span>
+          </span>
         </div>
         <p v-if="commentary" class="mt-3 text-balance text-muted italic">{{ commentary.headline }}</p>
         <p v-if="!match.played_at" class="mt-3 text-muted">Pas encore joué. Les compositions seront dévoilées au coup d'envoi.</p>

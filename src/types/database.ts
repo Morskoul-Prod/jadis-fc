@@ -127,6 +127,57 @@ export type Database = {
           },
         ]
       }
+      club_logos: {
+        Row: {
+          author: string | null
+          club_id: string
+          id: string
+          is_current: boolean
+          is_free: boolean
+          label: string
+          license: string | null
+          path: string
+          source_url: string
+          year_from: number | null
+          year_to: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          club_id: string
+          id?: string
+          is_current?: boolean
+          is_free?: boolean
+          label: string
+          license?: string | null
+          path: string
+          source_url: string
+          year_from?: number | null
+          year_to?: number | null
+        }
+        Update: {
+          author?: string | null
+          club_id?: string
+          id?: string
+          is_current?: boolean
+          is_free?: boolean
+          label?: string
+          license?: string | null
+          path?: string
+          source_url?: string
+          year_from?: number | null
+          year_to?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_logos_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_ratings: {
         Row: {
           club_id: string
@@ -905,6 +956,7 @@ export type Database = {
           id: string
           is_bot: boolean
           league_id: string
+          logo_id: string | null
           manager_id: string | null
           name: string
         }
@@ -915,6 +967,7 @@ export type Database = {
           id?: string
           is_bot?: boolean
           league_id: string
+          logo_id?: string | null
           manager_id?: string | null
           name: string
         }
@@ -924,6 +977,7 @@ export type Database = {
           id?: string
           is_bot?: boolean
           league_id?: string
+          logo_id?: string | null
           manager_id?: string | null
           name?: string
         }
@@ -940,6 +994,13 @@ export type Database = {
             columns: ["league_id"]
             isOneToOne: false
             referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_logo_id_fkey"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "club_logos"
             referencedColumns: ["id"]
           },
           {
@@ -1080,6 +1141,10 @@ export type Database = {
       }
       choose_club: {
         Args: { target_club: string; target_league: string }
+        Returns: undefined
+      }
+      choose_logo: {
+        Args: { target_league: string; target_logo: string }
         Returns: undefined
       }
       clear_protection: {

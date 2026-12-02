@@ -18,6 +18,7 @@
     "wikidata": "node scripts/wikidata.ts",
     "tick": "node scripts/tick.ts",
     "quiz": "node scripts/quiz.ts",
+    "logos": "node scripts/logos.ts",
     "simulate": "node scripts/simulate.ts",
     "db:push": "node scripts/db.ts push",
     "db:types": "node scripts/db.ts types",

@@ -14,7 +14,7 @@ export async function fetchLeague(id: string) {
   const { data, error } = await supabase
     .from('leagues')
     .select(
-      'id, name, status, invite_code, owner_id, test_mode, teams(id, name, manager_id, club_id, is_bot, created_at, profiles!teams_manager_id_fkey(username))',
+      'id, name, status, invite_code, owner_id, test_mode, teams(id, name, manager_id, club_id, logo_id, is_bot, created_at, profiles!teams_manager_id_fkey(username))',
     )
     .eq('id', id)
     .order('created_at', { referencedTable: 'teams' })
@@ -31,6 +31,20 @@ export async function fetchClubs() {
     .order('name')
   if (error) throw error
   return data
+}
+
+export async function fetchLogos() {
+  const { data, error } = await supabase
+    .from('club_logos')
+    .select('id, club_id, path, label, year_from, is_current, author, license, is_free')
+    .order('year_from', { ascending: false, nullsFirst: true })
+  if (error) throw error
+  return data
+}
+
+export async function chooseLogo(leagueId: string, logoId: string) {
+  const { error } = await supabase.rpc('choose_logo', { target_league: leagueId, target_logo: logoId })
+  if (error) throw error
 }
 
 export async function createLeague(leagueName: string, teamName: string) {

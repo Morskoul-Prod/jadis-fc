@@ -34,7 +34,7 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 - Changements de base uniquement par migrations.
 - Identifiants de code en anglais, interface en français.
 - Aucune clé ni secret dans le code : `.env` (ignoré par git) et `.env.example`. Jamais de clé service dans une variable `VITE_*`.
-- Photos réelles des joueurs sur les cartes (silhouette à défaut), de préférence depuis Wikimedia Commons avec auteur et licence. Pas de logos de clubs.
+- Photos réelles des joueurs sur les cartes (silhouette à défaut), de préférence depuis Wikimedia Commons avec auteur et licence. Logos de clubs : le logo actuel vient de Wikipédia (souvent non libre, voulu par l'utilisateur), les anciens de Wikimedia Commons (libres, avec auteur et licence) ; le manager choisit parmi ceux de son club.
 - Interface : mobile d'abord ; charte graphique dans `docs/conception.md`.
 
 ## Commandes
@@ -44,6 +44,7 @@ Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - `npm run tick [-- --now=<date ISO>]` fait ce qui est dû (tirages, matchs) sur le projet de `.env` ; la même logique tourne dans l'Edge Function `tick` (cron)
 - Un club n'est proposé qu'une fois marqué `playable` (l'import le fait quand il n'y a aucun manque)
 - `npm run simulate [-- --n=4000]` imprime l'équilibre du moteur (§12) ; paramètres dans `_shared/game/engine/params.ts`
+- `npm run logos -- <club|all> [--dry-run]` télécharge les logos dans `public/logos/<club>/` et les enregistre (`club_logos`) ; relançable
 - `npm run quiz -- <club> [--dry-run]` génère les questions du quiz depuis la base (+ `data/quiz-<club>.json` écrit à la main, optionnel)
 - `npm run db:functions` déploie les Edge Functions `tick` et `advance` · `npm run cron` planifie `tick` toutes les 5 minutes (voir `docs/deploiement.md`)
 - `npm run dev` · `npm run build` · `npm run typecheck`

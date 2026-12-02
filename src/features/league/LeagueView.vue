@@ -2,12 +2,13 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { LEAGUE_SIZE, LEAGUE_STATUS_LABELS, leagueErrorMessage, startBlocker } from '@/lib/leagueRules'
 import { formatMatchDate } from '@/lib/squad'
-import { chooseClub, startSeason } from '@/services/leagues'
+import { chooseClub, chooseLogo, startSeason } from '@/services/leagues'
 import { advanceLeague, fetchStandings, fetchWeeks, setTestMode } from '@/services/matches'
 import { useAuthStore } from '@/stores/auth'
 import { useLeagueStore } from '@/stores/league'
 import ClubBadge from './ClubBadge.vue'
 import ClubPicker from './ClubPicker.vue'
+import LogoPicker from './LogoPicker.vue'
 import StandingsTable from './StandingsTable.vue'
 
 const props = defineProps<{ id: string }>()
@@ -23,6 +24,15 @@ const teamsByClub = computed(() => {
     if (team.club_id) byClub.set(team.club_id, [...(byClub.get(team.club_id) ?? []), team.name])
   }
   return byClub
+})
+const myLogos = computed(() => leagues.logos.filter((l) => l.club_id === myTeam.value?.club_id))
+const logoByTeam = computed(() => {
+  const byTeam: Record<string, string> = {}
+  for (const team of league.value?.teams ?? []) {
+    const logo = leagues.logoOf(team)
+    if (logo) byTeam[team.id] = logo.path
+  }
+  return byTeam
 })
 const blocker = computed(() => startBlocker(league.value?.teams ?? []))
 const standings = ref<Awaited<ReturnType<typeof fetchStandings>>>([])
@@ -73,6 +83,7 @@ async function act(action: () => Promise<void>) {
 }
 
 const choose = (clubId: string) => act(() => chooseClub(props.id, clubId))
+const chooseTeamLogo = (logoId: string) => act(() => chooseLogo(props.id, logoId))
 const toggleTestMode = () => act(() => setTestMode(props.id, !league.value?.test_mode))
 const advance = () => act(async () => void (await advanceLeague(props.id)))
 
@@ -125,7 +136,7 @@ async function invite() {
         <h2 class="text-lg">Équipes {{ league.teams.length }}/{{ LEAGUE_SIZE.maxTeams }}</h2>
         <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
           <li v-for="team in league.teams" :key="team.id" class="flex items-center gap-3 p-4">
-            <ClubBadge v-if="clubById.get(team.club_id ?? '')" :club="clubById.get(team.club_id ?? '')!" />
+            <ClubBadge v-if="clubById.get(team.club_id ?? '')" :club="clubById.get(team.club_id ?? '')!" :logo="leagues.logoOf(team)" size="md" />
             <span v-else class="size-5 shrink-0 rounded-full border border-dashed border-muted" />
             <span class="min-w-0 flex-1">
               <span class="block truncate font-medium">{{ team.name }}</span>
@@ -142,7 +153,7 @@ async function invite() {
 
       <section v-if="league.status !== 'lobby'" class="space-y-2">
         <h2 class="text-lg">Classement</h2>
-        <StandingsTable :rows="standings" :my-team-id="myTeam?.id" />
+        <StandingsTable :rows="standings" :my-team-id="myTeam?.id" :logo-by-team="logoByTeam" />
         <p v-if="nextWeek" class="text-sm text-muted">
           Prochain match : semaine {{ nextWeek.number }}, {{ formatMatchDate(nextWeek.match_at) }}.
         </p>
@@ -171,6 +182,12 @@ async function invite() {
             :disabled="pending"
             @choose="choose"
           />
+        </section>
+
+        <section v-if="myTeam && myLogos.length > 1" class="space-y-2">
+          <h2 class="text-lg">Ton logo</h2>
+          <p class="text-sm text-muted">Ton club a changé de logo au fil des années : choisis celui qui te représente.</p>
+          <LogoPicker :logos="myLogos" :selected-id="leagues.logoOf(myTeam)?.id ?? null" :disabled="pending" @choose="chooseTeamLogo" />
         </section>
 
         <section class="space-y-2">
