@@ -45,6 +45,7 @@ Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - Un club n'est proposé qu'une fois marqué `playable` (l'import le fait quand il n'y a aucun manque)
 - `npm run simulate [-- --n=4000]` imprime l'équilibre du moteur (§12) ; paramètres dans `_shared/game/engine/params.ts`
 - `npm run logos -- <club|all> [--dry-run]` télécharge les logos dans `public/logos/<club>/` et les enregistre (`club_logos`) ; relançable
+- `npm run logos -- <club> --dir=<dossier> --source=<url>` ajoute des anciens logos téléchargés à la main (fichiers `1985-1996.png`, `1996-.png`, `-1985.png`)
 - `npm run quiz -- <club> [--dry-run]` génère les questions du quiz depuis la base (+ `data/quiz-<club>.json` écrit à la main, optionnel)
 - `npm run db:functions` déploie les Edge Functions `tick` et `advance` · `npm run cron` planifie `tick` toutes les 5 minutes (voir `docs/deploiement.md`)
 - `npm run dev` · `npm run build` · `npm run typecheck`

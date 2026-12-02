@@ -2,8 +2,10 @@
 // (Wikimedia Commons via Wikidata, avec leurs dates). Les fichiers vont dans public/logos/<club>/ et la base
 // garde le chemin, la source, l'auteur et la licence. Relançable sans risque.
 // Usage : npm run logos -- <club|all> [--dry-run]
+//         npm run logos -- <club> --dir=<dossier> [--source=<url>]   (ajoute des anciens logos que tu as téléchargés toi-même :
+//         fichiers nommés 1985-1996.png, 1996-.png (« depuis 1996 ») ou -1985.png (« jusqu'en 1985 »))
 import { createClient } from '@supabase/supabase-js'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { loadEnvFile } from 'node:process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -39,6 +41,8 @@ function fail(message: string): never {
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
 const [arg] = args.filter((a) => !a.startsWith('--'))
+const dirArg = args.find((a) => a.startsWith('--dir='))?.slice(6)
+const sourceArg = args.find((a) => a.startsWith('--source='))?.slice(9)
 if (!arg || (arg !== 'all' && !PAGES[arg])) fail(`Usage : npm run logos -- <club|all> [--dry-run]\nClubs : ${Object.keys(PAGES).join(', ')}`)
 
 try {
@@ -172,6 +176,43 @@ async function run(slug: string) {
   await db.from('club_logos').update({ is_current: false }).eq('club_id', club.id)
   const { error: upsertError } = await db.from('club_logos').upsert(rows, { onConflict: 'club_id,path' })
   if (upsertError) fail(`${slug} : ${upsertError.message}`)
+}
+
+/** Anciens logos fournis à la main : le nom du fichier donne la période. */
+async function runLocal(slug: string, folder: string) {
+  if (!existsSync(folder)) fail(`${folder} : dossier introuvable.`)
+  if (!sourceArg) fail('Ajoute --source=<adresse de la page d\'où viennent les logos>.')
+  const { data: club, error } = await db.from('clubs').select('id').eq('slug', slug).single()
+  if (error || !club) fail(`${slug} : club absent de la base.`)
+  const dir = `public/logos/${slug}`
+  if (!dryRun) mkdirSync(dir, { recursive: true })
+  const rows = []
+  for (const file of readdirSync(folder).sort()) {
+    const match = file.match(/^(\d{4})?-(\d{4})?\.(svg|png|jpe?g|webp)$/i) ?? file.match(/^(\d{4})\.(svg|png|jpe?g|webp)$/i)
+    if (!match) {
+      console.log(`  ignoré : ${file} (nom attendu : 1985-1996.png, 1996-.png ou -1985.png)`)
+      continue
+    }
+    const from = match[1] ? Number(match[1]) : null
+    const to = file.includes('-') && match[2] && /^\d{4}$/.test(match[2]) ? Number(match[2]) : null
+    const label = from && to ? `${from} – ${to}` : from && file.includes('-') ? `Depuis ${from}` : from ? `${from}` : to ? `Jusqu'en ${to}` : 'Ancien logo'
+    const target = `source-${safeName(file)}`
+    if (statSync(`${folder}/${file}`).size > 400_000) console.log(`  attention : ${file} est lourd (${Math.round(statSync(`${folder}/${file}`).size / 1000)} Ko)`)
+    console.log(`  · ${label} · ${file}`)
+    if (!dryRun) copyFileSync(`${folder}/${file}`, `${dir}/${target}`)
+    rows.push({ club_id: club.id, path: `/logos/${slug}/${target}`, label, year_from: from, year_to: to, is_current: false, source_url: sourceArg, author: null, license: 'non libre', is_free: false })
+  }
+  if (!rows.length) fail('Aucun fichier utilisable.')
+  if (dryRun) return
+  const { error: upsertError } = await db.from('club_logos').upsert(rows, { onConflict: 'club_id,path' })
+  if (upsertError) fail(upsertError.message)
+  console.log(`${rows.length} logo(s) ajouté(s) pour ${slug}.`)
+}
+
+if (dirArg) {
+  if (!arg || arg === 'all') fail('Avec --dir, indique un seul club.')
+  await runLocal(arg, dirArg)
+  process.exit(0)
 }
 
 for (const slug of arg === 'all' ? Object.keys(PAGES) : [arg]) {
