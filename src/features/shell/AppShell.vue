@@ -62,9 +62,9 @@ const switchTo = (event: Event) =>
       </label>
       <span v-else class="flex-1 font-display text-2xl font-black uppercase">Jadis FC</span>
       <RouterLink
-        :to="{ name: 'album' }"
+        :to="{ name: 'my-leagues' }"
         class="grid size-9 shrink-0 place-items-center rounded-full bg-reward font-bold text-night"
-        aria-label="Moi"
+        aria-label="Mon compte et mes ligues"
       >
         {{ initial }}
       </RouterLink>

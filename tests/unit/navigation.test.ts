@@ -5,21 +5,21 @@ const keys = (leagueId: string | null, status: 'lobby' | 'season' | 'finished' |
   buildSections(leagueId, status).map((s) => s.key)
 
 describe('navigation', () => {
-  it('sans ligue : Accueil et Moi seulement', () => {
-    expect(keys(null, null)).toEqual(['home', 'me'])
+  it('sans ligue : Accueil et Album seulement', () => {
+    expect(keys(null, null)).toEqual(['home', 'album'])
   })
 
   it('en inscription : pas de Mon équipe ni de Défis', () => {
-    expect(keys('l1', 'lobby')).toEqual(['home', 'league', 'me'])
+    expect(keys('l1', 'lobby')).toEqual(['home', 'league', 'album'])
   })
 
   it('en saison et une fois terminée : les cinq onglets', () => {
-    expect(keys('l1', 'season')).toEqual(['home', 'league', 'team', 'challenges', 'me'])
-    expect(keys('l1', 'finished')).toEqual(['home', 'league', 'team', 'challenges', 'me'])
+    expect(keys('l1', 'season')).toEqual(['home', 'league', 'team', 'challenges', 'album'])
+    expect(keys('l1', 'finished')).toEqual(['home', 'league', 'team', 'challenges', 'album'])
   })
 
   it('statut inconnu : on reste prudent', () => {
-    expect(keys('l1', null)).toEqual(['home', 'league', 'me'])
+    expect(keys('l1', null)).toEqual(['home', 'league', 'album'])
   })
 
   it('retrouve la section d’une route, détail de match compris', () => {
@@ -28,7 +28,8 @@ describe('navigation', () => {
     expect(activeSection(sections, 'match')?.key).toBe('league')
     expect(activeSection(sections, 'lineup')?.key).toBe('team')
     expect(activeSection(sections, 'objectives')?.key).toBe('challenges')
-    expect(activeSection(sections, 'league-join')?.key).toBe('me')
+    expect(activeSection(sections, 'album')?.key).toBe('album')
+    expect(activeSection(sections, 'my-leagues')).toBeUndefined()
     expect(activeSection(sections, 'login')).toBeUndefined()
   })
 

@@ -10,9 +10,9 @@ export interface SubTab {
 }
 
 export interface Section {
-  key: 'home' | 'league' | 'team' | 'challenges' | 'me'
+  key: 'home' | 'league' | 'team' | 'challenges' | 'album'
   label: string
-  icon: 'home' | 'trophy' | 'shirt' | 'target' | 'user'
+  icon: 'home' | 'trophy' | 'shirt' | 'target' | 'album'
   subs: SubTab[]
   /** Toutes les routes qui relèvent de la section, sous-menus compris. */
   routes: string[]
@@ -35,7 +35,7 @@ const section = (
   icon,
   subs,
   needsLeague,
-  route: subs[0]?.route ?? 'home',
+  route: subs[0]?.route ?? extra[0] ?? 'home',
   routes: [...subs.flatMap((sub) => [sub.route, ...(sub.also ?? [])]), ...extra],
 })
 
@@ -66,12 +66,7 @@ export function buildSections(leagueId: string | null, status: LeagueStatus | nu
       )
     }
   }
-  sections.push(
-    section('me', 'Moi', 'user', [
-      { label: 'Album', route: 'album' },
-      { label: 'Mes ligues', route: 'my-leagues', also: ['league-create', 'league-join'] },
-    ], false),
-  )
+  sections.push(section('album', 'Album', 'album', [], false, ['album']))
   return sections
 }
 

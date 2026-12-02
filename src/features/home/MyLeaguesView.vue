@@ -24,6 +24,9 @@ async function logout() {
 
 <template>
   <div class="flex flex-1 flex-col gap-6">
+    <h1 class="text-3xl">
+      Mon compte <span class="text-reward">{{ auth.profile?.username }}</span>
+    </h1>
     <section class="space-y-2">
       <h2 class="text-lg">Mes ligues</h2>
       <ul v-if="leagues.mine.length" class="space-y-2">

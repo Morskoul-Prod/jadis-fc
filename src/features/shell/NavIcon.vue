@@ -35,8 +35,10 @@ defineProps<{ name: Section['icon']; active?: boolean }>()
       <circle cx="12" cy="12" r="1.2" fill="currentColor" />
     </template>
     <template v-else>
-      <circle cx="12" cy="8.5" r="3.5" :fill="active ? 'currentColor' : 'none'" fill-opacity=".18" />
-      <path d="M5 20.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+      <!-- Album : deux vignettes empilées, la première avec une étoile -->
+      <rect x="3" y="5" width="13" height="16" rx="2" :fill="active ? 'currentColor' : 'none'" fill-opacity=".18" />
+      <path d="M8 3h11a2 2 0 0 1 2 2v13" />
+      <path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z" />
     </template>
   </svg>
 </template>
