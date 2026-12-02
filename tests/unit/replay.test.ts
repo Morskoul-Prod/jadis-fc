@@ -97,6 +97,48 @@ describe('ReplayEngine', () => {
     expect(engine.feed[0]?.minute).toBe(8)
   })
 
+  it('rejoue chaque but au ralenti, puis reprend le match', () => {
+    const engine = new ReplayEngine(input())
+    let slowMotions = 0
+    let wasSlow = false
+    for (let t = 0; t < 600 * 30 && !engine.ended; t++) {
+      const before = engine.score.home + engine.score.away
+      engine.tick(1 / 30)
+      const slow = engine.mode === 'slowmo'
+      if (slow && !wasSlow) {
+        slowMotions++
+        // Le but est déjà compté pendant le ralenti, et l'horloge ne bouge pas.
+        expect(engine.score.home + engine.score.away).toBe(before)
+        expect(engine.slowMotion?.progress).toBeLessThan(0.1)
+      }
+      wasSlow = slow
+    }
+    expect(slowMotions).toBe(3)
+    expect(engine.score).toEqual({ home: 2, away: 1 })
+  })
+
+  it('le ralenti se passe et le match reprend à l’engagement', () => {
+    const engine = new ReplayEngine(input())
+    for (let i = 0; i < 600 * 30 && engine.mode !== 'slowmo'; i++) engine.tick(1 / 30)
+    expect(engine.slowMotion?.minute).toBe(23)
+    const clock = engine.clock
+    engine.skipSlowMotion()
+    expect(engine.mode).toBe('flow')
+    expect(engine.slowMotion).toBeNull()
+    expect(engine.clock).toBe(clock)
+    expect(engine.ball.x).toBeCloseTo(PITCH.w / 2, 0)
+  })
+
+  it('sans ralentis, aucun ralenti', () => {
+    const engine = new ReplayEngine(input())
+    engine.slowMotionEnabled = false
+    for (let t = 0; t < 600 * 30 && !engine.ended; t++) {
+      engine.tick(1 / 30)
+      expect(engine.mode).not.toBe('slowmo')
+    }
+    expect(engine.score).toEqual({ home: 2, away: 1 })
+  })
+
   it('reset repart du coup d’envoi', () => {
     const engine = new ReplayEngine(input())
     play(engine)

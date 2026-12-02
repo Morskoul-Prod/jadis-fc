@@ -240,5 +240,6 @@ Toutes les étapes 0 à 12 sont faites. Écarts et choix faits en route :
 - **Objectifs** : un objectif rempli donne 20 % de chance d'une légende supplémentaire à sa ligne, à chaque tirage de la saison.
 - **Moteur** : paramètres dans `_shared/game/engine/params.ts` ; `npm run simulate` imprime l'équilibre, et `tests/unit/engine.test.ts` en fixe les bornes (§12).
 - **Quiz** : questions générées depuis les données (poste, arrivée, naissance, gardien) ; 164 pour Brest.
+- **Ralenti des buts** (ajout) : dans la rediffusion du match, chaque but est rejoué au ralenti après la célébration (dernières secondes de l'action, ×0,45, temps réel), avec un bouton « Passer » ; bouton 🎬 pour couper les ralentis (`src/lib/replay.ts`, `PitchReplay.vue`).
 - **Données** : `data/brest.csv` n'a pas été relu à la main (valeurs `to_check`), acceptable pour tester le jeu, pas pour l'équilibre fin.
 
