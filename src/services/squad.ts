@@ -9,6 +9,12 @@ export async function fetchMySquad(leagueId: string, weekNumber?: number): Promi
   return data as unknown as MySquad | null
 }
 
+/** Marque la pochette de la semaine comme ouverte (une seule fois, tous appareils). */
+export async function openPack(leagueId: string, weekId: string) {
+  const { error } = await supabase.rpc('open_pack', { target_league: leagueId, target_week: weekId })
+  if (error) throw error
+}
+
 export async function setProtection(leagueId: string, playerId: string) {
   const { error } = await supabase.rpc('set_protection', { target_league: leagueId, target_player: playerId })
   if (error) throw error

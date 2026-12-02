@@ -21,6 +21,8 @@ export type SquadCard = {
 export type MySquad = {
   team_id: string
   profile: string | null
+  /** Moment où le manager a ouvert la pochette du tirage ; null tant qu'elle est scellée. */
+  pack_opened_at: string | null
   week: { id: string; number: number; star_total: number; match_at: string; draw_at: string; played: boolean }
   cards: SquadCard[]
   protections: { line: Line; player_id: string }[]

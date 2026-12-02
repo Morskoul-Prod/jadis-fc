@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import PackOpening from '@/features/home/PackOpening.vue'
 import ClubBadge from '@/features/league/ClubBadge.vue'
 import { formatMatchDate, type MySquad } from '@/lib/squad'
 import type { MatchRow } from '@/lib/match'
 import { fetchMatch, fetchStandings, fetchWeeks } from '@/services/matches'
 import { fetchHonours } from '@/services/progress'
 import { fetchQuiz, type QuizState } from '@/services/quiz'
-import { fetchMySquad } from '@/services/squad'
+import { fetchMySquad, openPack } from '@/services/squad'
 import { useAuthStore } from '@/stores/auth'
 import { useLeagueStore } from '@/stores/league'
 
 const auth = useAuthStore()
+const router = useRouter()
 const leagues = useLeagueStore()
 const honours = ref<Awaited<ReturnType<typeof fetchHonours>>>([])
 const weeks = ref<Awaited<ReturnType<typeof fetchWeeks>>>([])
@@ -97,6 +100,39 @@ const countdown = computed(() => {
 const squadForNext = computed(() => (squad.value && squad.value.week.id === nextWeek.value?.id ? squad.value : null))
 const lineupMissing = computed(() => !!squadForNext.value && !squadForNext.value.lineup)
 
+// Pochette du tirage : s'ouvre d'elle-même sur l'accueil tant qu'elle est scellée.
+// « Plus tard » la referme pour cette visite ; un bandeau permet de la rouvrir.
+const packPending = computed(() => !!squadForNext.value?.cards.length && !squadForNext.value.pack_opened_at)
+const packSquad = ref<MySquad | null>(null)
+const packPostponed = ref<string | null>(null)
+watch(
+  packPending,
+  (pending) => {
+    if (pending && packPostponed.value !== squadForNext.value!.week.id) showPack()
+  },
+  { immediate: true },
+)
+function showPack() {
+  packSquad.value = squadForNext.value
+}
+function onPackOpen() {
+  const pack = packSquad.value
+  if (!pack || !leagueId.value) return
+  openPack(leagueId.value, pack.week.id)
+    .then(() => {
+      if (squad.value?.week.id === pack.week.id) squad.value = { ...squad.value, pack_opened_at: new Date().toISOString() }
+    })
+    .catch(() => {})
+}
+function onPackLater() {
+  packPostponed.value = packSquad.value?.week.id ?? null
+  packSquad.value = null
+}
+function onPackSquad() {
+  packSquad.value = null
+  router.push({ name: 'squad', params: { id: leagueId.value! } })
+}
+
 const heroAction = computed(() => {
   const id = leagueId.value!
   if (showResult.value && heroFixture.value) return { label: 'Revoir le match ›', to: { name: 'match', params: { id, matchId: heroFixture.value.id } } }
@@ -176,6 +212,21 @@ watch(leagueId, refresh, { immediate: true })
 
 <template>
   <div class="flex flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1.2fr_1fr] lg:content-start lg:items-start">
+    <Teleport to="body">
+      <PackOpening
+        v-if="packSquad"
+        :cards="packSquad.cards"
+        :week-id="packSquad.week.id"
+        :week-number="packSquad.week.number"
+        :logo="me.logo"
+        :club="me.club ?? null"
+        @open="onPackOpen"
+        @later="onPackLater"
+        @close="packSquad = null"
+        @squad="onPackSquad"
+      />
+    </Teleport>
+
     <p class="flex flex-wrap items-center gap-2 text-sm text-muted lg:col-span-2">
       <span>Salut <b class="text-reward">{{ auth.profile?.username ?? '…' }}</b></span>
       <span v-if="streak >= 2" class="rounded-full border border-reward px-2 py-0.5 text-xs text-reward">🔥 {{ streak }} victoires de suite</span>
@@ -260,6 +311,20 @@ watch(leagueId, refresh, { immediate: true })
         <span class="font-medium"> {{ sideOf(upcoming.opponentId).name }}</span>
         <span class="block capitalize text-muted">{{ formatMatchDate(upcoming.at) }}</span>
       </RouterLink>
+
+      <!-- Pochette pas encore ouverte -->
+      <button
+        v-if="packPending && !packSquad"
+        class="flex w-full items-center gap-3 rounded-xl border border-reward bg-reward/10 p-3 text-left lg:col-span-2"
+        @click="showPack"
+      >
+        <span class="text-2xl" aria-hidden="true">🎴</span>
+        <span class="flex-1">
+          <b class="block">Ta pochette de la semaine t'attend</b>
+          <span class="text-sm text-muted">Découvre les 16 joueurs de ton groupe</span>
+        </span>
+        <span class="font-bold text-reward">Ouvrir ›</span>
+      </button>
 
       <!-- Étapes de la semaine -->
       <section v-if="inSeason" class="grid grid-cols-3 gap-2 lg:col-span-2 lg:gap-3">

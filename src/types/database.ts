@@ -917,17 +917,20 @@ export type Database = {
       }
       team_weeks: {
         Row: {
+          pack_opened_at: string | null
           profile: string
           team_id: string
           week_id: string
         }
         ComputedFields: never
         Insert: {
+          pack_opened_at?: string | null
           profile: string
           team_id: string
           week_id: string
         }
         Update: {
+          pack_opened_at?: string | null
           profile?: string
           team_id?: string
           week_id?: string
@@ -1262,6 +1265,10 @@ export type Database = {
         Returns: Json
       }
       next_match_week: { Args: { target_league: string }; Returns: string }
+      open_pack: {
+        Args: { target_league: string; target_week: string }
+        Returns: undefined
+      }
       quiz_answer: {
         Args: { target_choice: number; target_league: string }
         Returns: Json

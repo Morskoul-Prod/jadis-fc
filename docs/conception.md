@@ -66,6 +66,7 @@ Coefficients et seuils provisoires, réglés sur les données de Brest non encor
 - 2 légendes au maximum par groupe, protégés compris.
 - Les légendes peuvent sortir dès la première semaine. La probabilité d'en tirer une est la même pour tous les clubs : on tire d'abord « une légende ? », puis laquelle.
 - Le tirage est reproductible (graine enregistrée) et fait par le serveur.
+- **Pochette** : sur l'accueil, le groupe se découvre comme un paquet de vignettes qu'on ouvre (du moins bien noté aux légendes, puis podium des trois meilleurs). Mode auto par défaut ; toucher une vignette met en pause. L'ouverture est retenue en base (`team_weeks.pack_opened_at`, RPC `open_pack`) : elle ne se rejoue pas sur un autre appareil.
 
 Chaque club doit avoir assez de joueurs par poste et par note pour remplir un groupe. L'import signale les manques. Si un club ne peut pas atteindre le total, il n'est pas proposé.
 
@@ -240,5 +241,6 @@ Toutes les étapes 0 à 12 sont faites. Écarts et choix faits en route :
 - **Objectifs** : un objectif rempli donne 20 % de chance d'une légende supplémentaire à sa ligne, à chaque tirage de la saison.
 - **Moteur** : paramètres dans `_shared/game/engine/params.ts` ; `npm run simulate` imprime l'équilibre, et `tests/unit/engine.test.ts` en fixe les bornes (§12).
 - **Quiz** : questions générées depuis les données (poste, arrivée, naissance, gardien) ; 164 pour Brest.
+- **Pochette du tirage** (ajout) : animation d'ouverture du groupe sur l'accueil (`src/features/home/PackOpening.vue`, ordre et rythme dans `src/lib/pack.ts`).
 - **Données** : `data/brest.csv` n'a pas été relu à la main (valeurs `to_check`), acceptable pour tester le jeu, pas pour l'équilibre fin.
 
