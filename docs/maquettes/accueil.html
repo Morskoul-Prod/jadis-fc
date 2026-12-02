@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette accueil – Jadis FC</title>
+<style>
+:root{--bg:#10233f;--bg2:#17305a;--line:#2a4573;--action:#35d0ba;--gold:#ffc93c;--txt:#fff8ec;--mut:#9fb2cf;--pitch:#2f8f54;--deep:#0b1a31}
+*{box-sizing:border-box}body{margin:0;background:#0a1628;color:var(--txt);font:14px/1.4 Inter,system-ui,sans-serif;padding:24px}
+h1{font:700 30px "Big Shoulders Display",Impact,sans-serif;margin:0 0 4px;letter-spacing:.5px}
+.lead{color:var(--mut);margin:0 0 24px;max-width:75ch}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.cap{color:var(--mut);font-size:12px;margin:10px 0 0;max-width:320px}.cap b{color:var(--gold)}
+.phone{width:320px;height:660px;background:var(--bg);border:6px solid #000;border-radius:34px;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:12px 14px 6px;display:flex;align-items:center;gap:8px}
+.sw{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#10233f;display:grid;place-items:center;font-weight:700}
+.body{flex:1;overflow:hidden;padding:6px 14px 10px;display:flex;flex-direction:column;gap:11px}
+.tabs{display:flex;background:var(--deep);border-top:1px solid var(--line);padding:6px 0 10px}
+.tabs div{flex:1;text-align:center;font-size:10.5px;color:var(--mut)}.tabs i{display:block;font-style:normal;font-size:19px}.tabs .on{color:var(--action)}
+.disp{font-family:"Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.hi{font-size:13px;color:var(--mut)}.hi b{color:var(--gold)}
+/* Héros : le match */
+.hero{position:relative;border-radius:18px;padding:14px;overflow:hidden;border:1px solid var(--line);
+ background:radial-gradient(120% 90% at 50% 0%,rgba(53,208,186,.22),transparent 60%),repeating-linear-gradient(90deg,#1d6b40 0 28px,#1a613a 28px 56px)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,35,63,.55),rgba(16,35,63,.9))}
+.hero>*{position:relative}
+.kick{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.vs{display:flex;align-items:center;justify-content:space-around;margin:10px 0 6px}
+.team{text-align:center;font-weight:700;font-size:12px;width:100px}
+.crest{width:56px;height:56px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;font:800 20px "Big Shoulders Display",Impact;border:3px solid var(--txt)}
+.crest.a{background:#e8eef7;color:#10233f}.crest.b{background:#f5f0dc;color:#1c3a6b;border-color:var(--gold)}
+.vsx{font:800 28px "Big Shoulders Display",Impact;color:var(--gold)}
+.count{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.count div{background:rgba(11,26,49,.8);border:1px solid var(--line);border-radius:10px;padding:5px 0;width:56px;text-align:center}
+.count b{display:block;font:800 26px/1 "Big Shoulders Display",Impact}.count span{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.when{text-align:center;font-size:12px;color:var(--mut)}
+.btn{display:block;background:var(--action);color:#10233f;font-weight:800;border-radius:12px;padding:12px;text-align:center;margin-top:10px;box-shadow:0 0 0 0 rgba(53,208,186,.6);animation:pulse 2s infinite}
+.btn.gold{background:var(--gold);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(53,208,186,0)}100%{box-shadow:0 0 0 0 rgba(53,208,186,0)}}
+.hint{font-size:11px;color:var(--gold);text-align:center;margin-top:6px}
+/* Étapes de la semaine */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:11px;color:var(--mut)}
+.step i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}.step b{display:block;color:var(--txt);font-size:12px}
+.step.done{border-color:var(--action)}.step.done em{color:var(--action)}
+.step.todo{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,201,60,.14),var(--bg2))}.step.todo em{color:var(--gold)}
+.step em{font-style:normal;font-weight:700;font-size:10.5px}
+/* Cartes */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ttl h3{margin:0;font-size:17px}.ttl a{font-size:11px;color:var(--action)}
+.tr{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:13px}
+.tr .p{width:16px;color:var(--mut);font-weight:700}.tr .n{flex:1}.tr .pt{font-weight:700}
+.tr.me{background:rgba(53,208,186,.14);color:var(--action);font-weight:700}
+.tr .dot{width:10px;height:10px;border-radius:50%;background:var(--pitch)}
+.form{display:flex;gap:3px}.form u{width:16px;height:16px;border-radius:5px;font:700 9px/16px Inter;text-align:center;text-decoration:none;color:#10233f}
+.w{background:var(--action)}.d{background:var(--mut)}.l{background:#3b5683;color:var(--txt)!important}
+.res{display:flex;align-items:center;gap:10px}.score{font:800 30px "Big Shoulders Display",Impact;color:var(--gold)}
+.quote{font-size:12px;color:var(--mut);font-style:italic;margin-top:4px}
+.quiz{display:flex;gap:10px;align-items:center;border-color:var(--gold);background:linear-gradient(135deg,rgba(255,201,60,.16),var(--bg2))}
+.quiz .q{font-size:26px}.quiz b{display:block}.quiz span{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:11px;color:var(--mut)}
+.chip.g{border-color:var(--gold);color:var(--gold)}
+.trophies{display:flex;gap:8px}.tro{flex:1;text-align:center;background:linear-gradient(135deg,#ffc93c,#e6a91a);color:#10233f;border-radius:12px;padding:8px 4px;font-size:11px;font-weight:700}
+.tro i{display:block;font-style:normal;font-size:22px}
+.empty{text-align:center;padding:26px 10px 6px}.empty .big{font-size:56px}
+.empty h2{margin:6px 0 4px;font-size:26px}.empty p{color:var(--mut);margin:0 0 14px}
+.ghost{display:block;border:1.5px solid var(--action);color:var(--action);font-weight:700;border-radius:12px;padding:11px;text-align:center;margin-top:8px}
+.notes{max-width:900px;margin-top:34px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.notes h2{font:700 22px "Big Shoulders Display",Impact;color:var(--gold);margin:0 0 6px}.notes li{margin:4px 0}
+</style></head><body>
+<h1 class="disp">Jadis FC — accueil proposé</h1>
+<p class="lead">L’accueil devient « la soirée de match » : un gros bloc événement avec compte à rebours, trois étapes de la semaine qui se cochent, puis un peu de vie (classement, dernier match, quiz, palmarès). Une seule action mise en avant à la fois : c’est elle qui donne envie d’appuyer.</p>
+
+<div class="row">
+
+<!-- 1. Semaine en cours -->
+<div>
+<div class="phone">
+ <div class="top"><div class="sw"><span>Les Mouettes d’Ouest</span><span>▾</span></div><div class="av">T</div></div>
+ <div class="body">
+  <div class="hi">Salut <b>Tiwoef</b> · semaine 6 · <span class="chip g">🔥 3 victoires de suite</span></div>
+
+  <div class="hero">
+   <div class="kick"><span>Prochain match</span><span>Journée 6 / 22</span></div>
+   <div class="vs">
+    <div class="team"><div class="crest a">SB</div>Mon équipe<div class="hi">3ᵉ</div></div>
+    <div class="vsx">VS</div>
+    <div class="team"><div class="crest b">GG</div>Les Gabians<div class="hi">1er</div></div>
+   </div>
+   <div class="count" id="cd">
+    <div><b data-u="d">2</b><span>jours</span></div><div><b data-u="h">04</b><span>heures</span></div><div><b data-u="m">17</b><span>min</span></div><div><b data-u="s">09</b><span>sec</span></div>
+   </div>
+   <div class="when">Samedi 21 h · à domicile</div>
+   <div class="btn">Composer mon onze ›</div>
+   <div class="hint">Sans composition, ton onze sera tiré au hasard</div>
+  </div>
+
+  <div class="steps">
+   <div class="step done"><i>🎴</i><b>Groupe</b><em>Tiré ✓</em></div>
+   <div class="step todo"><i>📋</i><b>Onze</b><em>À faire</em></div>
+   <div class="step todo"><i>❓</i><b>Quiz</b><em>+0,5 % dispo</em></div>
+  </div>
+
+  <div class="card">
+   <div class="ttl"><h3 class="disp">Classement</h3><a>Tout voir ›</a></div>
+   <div class="tr"><span class="p">1</span><span class="dot"></span><span class="n">Les Gabians</span><span class="pt">15</span></div>
+   <div class="tr"><span class="p">2</span><span class="dot"></span><span class="n">Dr. Vestiaire</span><span class="pt">12</span></div>
+   <div class="tr me"><span class="p">3</span><span class="dot"></span><span class="n">Mon équipe</span><span class="pt">10</span></div>
+  </div>
+ </div>
+ <div class="tabs"><div class="on"><i>🏠</i>Accueil</div><div><i>🏆</i>Ma ligue</div><div><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div><i>📒</i>Album</div></div>
+</div>
+<p class="cap"><b>1 · Semaine en cours.</b> Le bloc du haut est l’événement : adversaire, rang, compte à rebours qui tourne, un seul bouton qui pulse (composer). Les étapes en jaune sont ce qu’il reste à faire ; elles passent turquoise quand c’est fait.</p>
+</div>
+
+<!-- 2. Après le match -->
+<div>
+<div class="phone">
+ <div class="top"><div class="sw"><span>Les Mouettes d’Ouest</span><span>▾</span></div><div class="av">T</div></div>
+ <div class="body">
+  <div class="hi">Salut <b>Tiwoef</b> · semaine 6 · <span class="chip g">🔥 4 victoires de suite</span></div>
+
+  <div class="hero">
+   <div class="kick"><span>Match joué · hier 21 h</span><span>Journée 6</span></div>
+   <div class="vs">
+    <div class="team"><div class="crest a">SB</div>Mon équipe</div>
+    <div class="res"><span class="score">3</span><span class="vsx">–</span><span class="score">1</span></div>
+    <div class="team"><div class="crest b">GG</div>Les Gabians</div>
+   </div>
+   <div class="quote" style="text-align:center">« Le gardien adverse a regardé passer trois ballons avec l’élégance d’un touriste à Pompidou. »</div>
+   <div class="btn">Revoir le match ›</div>
+  </div>
+
+  <div class="card quiz">
+   <div class="q">❓</div>
+   <div><b>Quiz du jour</b><span>Une question sur ton club · +0,5 % au prochain match</span></div>
+  </div>
+
+  <div class="steps">
+   <div class="step"><i>📈</i><b>Classement</b><em style="color:var(--action)">2ᵉ (+1)</em></div>
+   <div class="step"><i>🃏</i><b>Protégé</b><em style="color:var(--gold)">À choisir</em></div>
+   <div class="step"><i>🎴</i><b>Tirage</b><em style="color:var(--mut)">lundi</em></div>
+  </div>
+
+  <div class="card">
+   <div class="ttl"><h3 class="disp">Ma forme</h3></div>
+   <div class="form"><u class="w">V</u><u class="w">V</u><u class="d">N</u><u class="w">V</u><u class="l">D</u><u class="w">V</u></div>
+  </div>
+ </div>
+ <div class="tabs"><div class="on"><i>🏠</i>Accueil</div><div><i>🏆</i>Ma ligue</div><div><i>👕</i>Mon équipe</div><div><i>🎯</i>Défis</div><div><i>📒</i>Album</div></div>
+</div>
+<p class="cap"><b>2 · Lendemain de match.</b> Le héros change d’état : score en jaune, une phrase du résumé humoristique (le meilleur moment à partager), bouton « revoir ». Le quiz passe en avant : c’est le prochain petit geste du jour. La page n’est jamais la même d’un jour à l’autre.</p>
+</div>
+
+<!-- 3. Sans ligue -->
+<div>
+<div class="phone">
+ <div class="top"><div class="sw"><span>Aucune ligue</span><span>▾</span></div><div class="av">T</div></div>
+ <div class="body">
+  <div class="empty">
+   <div class="big">⚽️</div>
+   <h2 class="disp">Le vestiaire est vide</h2>
+   <p>Monte ta ligue entre potes : chacun choisit un club, et ne joue qu’avec ses anciens joueurs.</p>
+   <div class="btn">Créer une ligue</div>
+   <div class="ghost">Rejoindre avec un code</div>
+  </div>
+  <div class="card" style="margin-top:10px">
+   <div class="ttl"><h3 class="disp">Comment ça marche</h3></div>
+   <div class="hi">① Choisis ton club &nbsp;② Reçois 16 joueurs le lundi &nbsp;③ Compose, match le samedi 21 h</div>
+  </div>
+  <div class="card">
+   <div class="ttl"><h3 class="disp">Palmarès</h3></div>
+   <div class="trophies"><div class="tro"><i>🏆</i>Saison 1<br>Brest</div><div class="tro" style="opacity:.35"><i>🏆</i>À gagner</div><div class="tro" style="opacity:.35"><i>🏆</i>À gagner</div></div>
+  </div>
+ </div>
+ <div class="tabs"><div class="on"><i>🏠</i>Accueil</div><div><i>📒</i>Album</div></div>
+</div>
+<p class="cap"><b>3 · Sans ligue / inscription.</b> Page d’accueil qui explique en une phrase et propose deux actions. Le palmarès apparaît en vignettes dorées avec des emplacements vides « à gagner » pour donner envie de les remplir.</p>
+</div>
+
+</div>
+
+<div class="notes">
+ <h2 class="disp">Ce qui change par rapport à aujourd’hui</h2>
+ <ul>
+  <li><b>Un héros par état</b> : avant match (compte à rebours), match du jour, après match (score + extrait du résumé). Un seul gros bouton, qui dépend du moment.</li>
+  <li><b>Étapes de la semaine</b> en trois pastilles (groupe, onze, quiz) : l’état « à faire » en jaune crée l’envie de tout cocher.</li>
+  <li><b>De la vie</b> : série de victoires, forme sur 5-6 matchs, mini-classement qui met ta ligne en avant, rang gagné ou perdu.</li>
+  <li><b>Palmarès</b> déplacé en bas, en vignettes dorées (sans ligue : emplacements vides à gagner).</li>
+  <li><b>Pas de rouge</b> (charte) : l’urgence passe par le jaune et l’animation du bouton.</li>
+ </ul>
+ <h2 class="disp">Données à prévoir</h2>
+ <ul>
+  <li>Déjà disponibles : prochain match, adversaire, classement, groupe, composition, quiz, palmarès.</li>
+  <li>À calculer côté client : compte à rebours, rang, série et forme (à partir des matchs joués).</li>
+  <li>À exposer côté base : un extrait du résumé du dernier match, et les couleurs ou logos des deux clubs (déjà en base) pour les écussons.</li>
+ </ul>
+</div>
+
+<script>
+// Compte à rebours de démonstration (prochain samedi 21 h)
+const t=new Date();t.setDate(t.getDate()+((6-t.getDay()+7)%7||7));t.setHours(21,0,0,0);
+function tick(){let s=Math.max(0,Math.floor((t-new Date())/1000));const v={d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60};
+document.querySelectorAll('#cd [data-u]').forEach(e=>{const x=v[e.dataset.u];e.textContent=e.dataset.u==='d'?x:String(x).padStart(2,'0')})}
+tick();setInterval(tick,1000);
+</script>
+</body></html>

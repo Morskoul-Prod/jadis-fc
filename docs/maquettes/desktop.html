@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquettes ordinateur – Jadis FC</title>
+<style>
+:root{--night:#10233f;--deep:#0a1830;--surface:#1c3761;--line:#34558a;--ink:#fff8ec;--mut:#a9c1e8;--action:#35d0ba;--ainK:#062b26;--gold:#ffc93c;--pitch:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;background:#060f1f;color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;padding:32px}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;font-weight:900;margin:0}
+.doc h1{font-size:34px}.doc h2{font-size:24px;color:var(--gold);margin:48px 0 6px}
+.lead{color:var(--mut);max-width:80ch;margin:6px 0 14px}
+.notes{max-width:1200px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.notes div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mut)}
+.notes b{color:var(--ink);display:block;margin-bottom:2px}
+.bp{max-width:1200px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--mut)}
+.bp b{color:var(--action)}
+/* cadre navigateur */
+.win{width:1200px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--night);box-shadow:0 20px 60px #0008}
+.bar{height:30px;background:#050c18;display:flex;align-items:center;gap:6px;padding:0 12px}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2a3b57}.bar span{margin-left:12px;color:#6d83a6;font-size:11px}
+.app{display:flex;height:700px}
+/* menu latéral */
+.side{width:232px;background:var(--deep);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px;flex:none}
+.brand{font:900 26px "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;padding:0 8px 8px;letter-spacing:.5px}
+.brand em{color:var(--action);font-style:normal}
+.lg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--mut);font-weight:600}
+.nav a.on{background:#35d0ba1f;color:var(--action)}
+.nav .sub{margin:2px 0 6px 22px;border-left:1px solid var(--line);padding-left:8px}
+.nav .sub a{padding:5px 10px;font-weight:500;font-size:13px}.nav .sub a.on{background:none;color:var(--ink);font-weight:700}
+.ic{width:22px;height:22px;display:grid;place-items:center}
+.rail a svg{display:block}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px;border-top:1px solid var(--line);padding-top:14px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--night);display:grid;place-items:center;font-weight:700}
+/* contenu */
+.main{flex:1;min-width:0;padding:22px 28px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.head h1{font-size:34px;line-height:1}.mut{color:var(--mut)}.sm{font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{font-size:18px;margin-bottom:8px}
+.hero{background:linear-gradient(135deg,#1c3761,#16345d);border-color:var(--action)}
+.big{font:900 54px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--gold)}
+.btn{display:inline-block;background:var(--action);color:var(--ainK);font-weight:700;border-radius:12px;padding:9px 16px}
+.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:12px;color:var(--mut)}
+.chip.on{background:var(--action);border-color:var(--action);color:var(--ainK);font-weight:700}
+.g{display:grid;gap:16px}
+.row{display:flex;align-items:center;gap:10px}
+.tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #34558a66}
+.tr:last-child{border:0}.tr .n{width:20px;color:var(--mut)}.tr .t{flex:1}.tr.me2{color:var(--action);font-weight:700}
+.badge{width:22px;height:22px;border-radius:50%;background:var(--line);display:inline-block;flex:none}
+.stars{color:var(--gold);letter-spacing:1px}.stars i{color:var(--line);font-style:normal}
+/* cartes joueur */
+.pc{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;position:relative}
+.pc.l{border-color:var(--gold);background:linear-gradient(135deg,#ffc93c40,#1c3761)}
+.ph{width:62px;height:78px;border-radius:8px;background:var(--deep);flex:none}
+.pc b{font:700 17px "Big Shoulders Display",Impact,sans-serif;display:block;line-height:1.1}
+.tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;border-radius:99px;padding:1px 8px}
+.tag.p{background:var(--action);color:var(--ainK)}.tag.g{color:var(--gold);text-transform:uppercase}
+/* terrain */
+.pit{background:repeating-linear-gradient(180deg,#1f7a4d 0 44px,#1b6f45 44px 88px);border-radius:14px;position:relative;border:2px solid #ffffff30}
+.pit:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffff30}
+.pit:after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;border:2px solid #ffffff30;border-radius:50%;transform:translate(-50%,-50%)}
+.pl{position:absolute;transform:translate(-50%,-50%);width:72px;text-align:center;font-size:11px;font-weight:600;z-index:1}
+.pl s{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--night);font-weight:800;margin:0 auto 2px;text-decoration:none;border:2px solid #0004}
+.pl.l s{background:var(--gold)}.pl.e s{background:#0004;border:2px dashed #fff8}
+.pl small{display:block;color:var(--gold);font-size:10px}
+.ev{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #34558a66}.ev:last-child{border:0}
+.ev .m{width:34px;color:var(--action);font-weight:700;flex:none}.ev.goal .m{color:var(--gold)}
+.ev p{margin:0}.ev.goal{background:#ffc93c14;margin:0 -8px;padding:9px 8px;border-radius:8px}
+.cap{color:var(--mut);font-size:12px;margin:8px 0 0;max-width:1200px}
+.frames{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+/* tablette */
+.tab{width:760px}.tab .app{height:560px}
+.rail{width:64px;background:var(--deep);border-right:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut);font-size:19px}.rail a.on{background:#35d0ba1f;color:var(--action)}
+
+/* accueil (aligné sur la version mobile) */
+.hero2{position:relative;border-radius:18px;padding:18px 24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(53,208,186,.22),transparent 60%),linear-gradient(180deg,rgba(16,35,63,.55),rgba(16,35,63,.92)),repeating-linear-gradient(90deg,#1d6b40 0 28px,#1a613a 28px 56px)}
+.hero2>*{position:relative}
+.kick{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.hv{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:16px;margin-top:6px}
+.team{text-align:center;font-weight:700}.team .hi{font-size:12px;color:var(--mut);font-weight:500}
+.crest{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font:800 26px "Big Shoulders Display",Impact;border:3px solid var(--ink);background:#e8eef7;color:#10233f}
+.crest.b{background:#f5f0dc;color:#1c3a6b;border-color:var(--gold)}
+.vsx{font:800 36px "Big Shoulders Display",Impact;color:var(--gold);text-align:center}
+.count{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.count div{background:rgba(11,26,49,.8);border:1px solid var(--line);border-radius:10px;padding:6px 0;width:64px;text-align:center}
+.count b{display:block;font:800 30px/1 "Big Shoulders Display",Impact}.count span{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.when{text-align:center;font-size:12px;color:var(--mut)}
+.cta{display:block;background:var(--action);color:#10233f;font-weight:800;border-radius:12px;padding:12px;text-align:center;margin:10px auto 0;max-width:300px;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(53,208,186,0)}100%{box-shadow:0 0 0 0 rgba(53,208,186,0)}}
+.hint{font-size:11px;color:var(--gold);text-align:center;margin-top:6px}
+.score{font:800 64px/1 "Big Shoulders Display",Impact;color:var(--gold);text-align:center}
+.quote{font-size:13px;color:var(--mut);font-style:italic;text-align:center;margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}
+.step i{font-style:normal;font-size:26px}.step b{display:block;color:var(--ink);font-size:14px}.step em{font-style:normal;font-weight:700}
+.step.done{border-color:var(--action)}.step.done em{color:var(--action)}
+.step.todo{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,201,60,.14),var(--surface))}.step.todo em{color:var(--gold)}
+.fm{display:inline-flex;gap:3px;vertical-align:middle}.fm u{width:20px;height:20px;border-radius:5px;font:700 10px/20px Inter;text-align:center;text-decoration:none;color:#062b26}
+.fm .w{background:var(--action)}.fm .d{background:var(--mut)}.fm .l{background:var(--line);color:var(--ink)}
+.chip.g{border-color:var(--gold);color:var(--gold)}
+.quiz{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,201,60,.16),var(--surface));display:flex;gap:12px;align-items:center}
+.tro{flex:1;text-align:center;background:linear-gradient(135deg,#ffc93c,#e6a91a);color:#10233f;border-radius:12px;padding:8px 4px;font-size:11px;font-weight:700}
+.tro i{display:block;font-style:normal;font-size:22px}.tro.e{background:none;border:1px dashed var(--line);color:var(--mut);opacity:.7}
+.tr.mine{background:#35d0ba24;color:var(--action);font-weight:700;border-radius:8px;padding-left:6px;padding-right:6px}
+.btn.pulse{animation:pulse 2s infinite}
+</style></head><body><div class="doc">
+<h1>Jadis FC — version ordinateur</h1>
+<p class="lead">Aujourd’hui, sur ordinateur, l’app est la colonne mobile centrée (largeur 28 rem) avec des bandes vides de chaque côté. Proposition : au-dessus de 1024 px, la barre du bas devient un <b>menu latéral</b> (déjà prévu dans la maquette de navigation) et chaque page profite de la largeur en <b>plusieurs colonnes</b>. Mêmes pages, mêmes routes, même charte, mêmes composants ; seule la mise en page change. Cette version reprend le nouvel Accueil mobile (commits 2eefa02 et 547fb1e, maquette <code>accueil.html</code>).</p>
+
+<div class="notes">
+<div><b>Menu latéral</b>Sélecteur de ligue en haut, 5 entrées, sous-menus dépliés sous l’entrée active (plus de ligne d’onglets). Compte en bas.</div>
+<div><b>Largeur utile</b>Contenu jusqu’à 1200 px, grille 12 colonnes. Les pages « formulaire » (créer, rejoindre, connexion) restent étroites (≈ 28 rem) et centrées.</div>
+<div><b>Moins de défilement</b>Ce qui s’empile sur mobile se met côte à côte : terrain + banc, score + déroulé, classement + prochain match.</div>
+</div>
+<div class="bp"><b>Points de rupture</b> · &lt; 768 px : mobile actuel, inchangé · 768–1023 px : tablette, rail d’icônes (4e maquette) · ≥ 1024 px : menu latéral complet. Un seul composant <code>AppShell</code> adapté avec les variantes Tailwind <code>md:</code> / <code>lg:</code>, pas de second site.</div>
+
+<!-- ============ 1. ACCUEIL ============ -->
+<h2>1 · Accueil — avant le match</h2>
+<p class="lead">Même logique que le nouveau mobile : un héros « soirée de match » (écussons, rang, compte à rebours, un seul bouton qui pulse), puis les trois étapes de la semaine. Sur grand écran le héros s’étale en trois colonnes (mon équipe · compte à rebours · adversaire) et les étapes passent en ligne avec l’icône à gauche. Classement + forme et palmarès se placent côte à côte dessous. Même contenu, même ordre de priorité, même source de données que <code>HomeView.vue</code>.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app</span></div><div class="app"><!--A--><aside class="side"><div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div><nav class="nav"><a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".18"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M12 12v3"/></svg></span>Mon équipe</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a></nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b><div class="mut sm">Compte et ligues</div></div></div></aside><section class="main" style="gap:14px">
+ <div class="head"><div class="mut">Salut <b style="color:var(--gold)">Tiwoef</b> · semaine 6 <span class="chip g" style="margin-left:6px">🔥 3 victoires de suite</span></div></div>
+ <div class="hero2">
+  <div class="kick"><span>Prochain match</span><span>Journée 6 / 22</span></div>
+  <div class="hv">
+   <div class="team"><div class="crest">SB</div>Mon équipe<div class="hi">3ᵉ</div></div>
+   <div><div class="vsx">VS</div>
+    <div class="count"><div><b>2</b><span>jours</span></div><div><b>04</b><span>heures</span></div><div><b>17</b><span>min</span></div><div><b>09</b><span>sec</span></div></div>
+    <div class="when">Samedi 21 h · à domicile</div>
+    <div class="cta">Composer mon onze ›</div><div class="hint">Sans composition, ton onze sera tiré au hasard</div></div>
+   <div class="team"><div class="crest b">GG</div>Les Gabians<div class="hi">1er</div></div>
+  </div>
+ </div>
+ <div class="steps">
+  <div class="step done"><i>🎴</i><div><b>Groupe</b><em>Tiré ✓</em></div></div>
+  <div class="step todo"><i>📋</i><div><b>Onze</b><em>À faire</em></div></div>
+  <div class="step todo"><i>❓</i><div><b>Quiz</b><em>Dispo · +0,5 %</em></div></div>
+ </div>
+ <div class="g" style="grid-template-columns:1.2fr 1fr;align-items:start"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Classement</h3><span class="sm" style="color:var(--action)">Tout voir ›</span></div>
+  <div class="tr"><span class="n">1</span><span class="badge"></span><span class="t">Les Gabians</span><b>15</b></div>
+  <div class="tr"><span class="n">2</span><span class="badge"></span><span class="t">Dr. Vestiaire</span><b>12</b></div>
+  <div class="tr mine"><span class="n">3</span><span class="badge"></span><span class="t">Mon équipe</span><b>10</b></div>
+  <div class="row" style="padding-top:8px"><span class="mut sm">Ma forme</span><span class="fm"><u class="w">V</u><u class="w">V</u><u class="d">N</u><u class="w">V</u><u class="l">D</u><u class="w">V</u></span></div></div><div class="card"><h3>Palmarès</h3><div class="row"><div class="tro"><i>🏆</i>Saison 1<br>Brest</div><div class="tro e"><i>🏆</i>À gagner</div><div class="tro e"><i>🏆</i>À gagner</div></div></div></div>
+</section></div></div>
+<h2>1b · Accueil — lendemain de match</h2>
+<p class="lead">Le héros passe en score jaune avec la phrase du résumé et « Revoir le match » (pendant 36 h), le match suivant reste visible en bandeau, les trois étapes sont cochées.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app</span></div><div class="app"><!--B--><aside class="side"><div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div><nav class="nav"><a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".18"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M12 12v3"/></svg></span>Mon équipe</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a class=""><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a></nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b><div class="mut sm">Compte et ligues</div></div></div></aside><section class="main" style="gap:14px">
+ <div class="head"><div class="mut">Salut <b style="color:var(--gold)">Tiwoef</b> · semaine 6 <span class="chip g" style="margin-left:6px">🔥 4 victoires de suite</span></div></div>
+ <div class="hero2">
+  <div class="kick"><span>Match joué · hier 21 h</span><span>Journée 6 / 22</span></div>
+  <div class="hv">
+   <div class="team"><div class="crest">SB</div>Mon équipe<div class="hi">2ᵉ</div></div>
+   <div><div class="score">3 – 1</div><div class="quote">« Le gardien adverse a regardé passer trois ballons avec l’élégance d’un touriste à Pompidou. »</div>
+    <div class="cta" style="animation:none">Revoir le match ›</div></div>
+   <div class="team"><div class="crest b">GG</div>Les Gabians<div class="hi">1er</div></div>
+  </div>
+ </div>
+ <div class="card" style="padding:10px 16px"><span class="mut">Ensuite · journée 7 :</span> <b>Dr. Vestiaire</b> <span class="mut">· samedi 21 h</span></div>
+ <div class="steps">
+  <div class="step done"><i>🎴</i><div><b>Groupe</b><em>Tiré ✓</em></div></div>
+  <div class="step done"><i>📋</i><div><b>Onze</b><em>4-4-2 ✓</em></div></div>
+  <div class="step done"><i>❓</i><div><b>Quiz</b><em>Bonne réponse · +0,5 %</em></div></div>
+ </div>
+ <div class="g" style="grid-template-columns:1.2fr 1fr;align-items:start"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Classement</h3><span class="sm" style="color:var(--action)">Tout voir ›</span></div>
+  <div class="tr"><span class="n">1</span><span class="badge"></span><span class="t">Les Gabians</span><b>15</b></div>
+  <div class="tr"><span class="n">2</span><span class="badge"></span><span class="t">Dr. Vestiaire</span><b>12</b></div>
+  <div class="tr mine"><span class="n">3</span><span class="badge"></span><span class="t">Mon équipe</span><b>10</b></div>
+  <div class="row" style="padding-top:8px"><span class="mut sm">Ma forme</span><span class="fm"><u class="w">V</u><u class="w">V</u><u class="d">N</u><u class="w">V</u><u class="l">D</u><u class="w">V</u></span></div></div><div class="card"><h3>Palmarès</h3><div class="row"><div class="tro"><i>🏆</i>Saison 1<br>Brest</div><div class="tro e"><i>🏆</i>À gagner</div><div class="tro e"><i>🏆</i>À gagner</div></div></div></div>
+</section></div></div>
+<h2>1c · Accueil — sans ligue</h2>
+<p class="lead">Écran centré, deux actions, mode d’emploi en une ligne, palmarès avec emplacements « à gagner ». Le menu latéral ne garde que Accueil et Album.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app</span></div><div class="app"><!--C--><aside class="side"><div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Aucune ligue</span><span class="mut">▾</span></div><nav class="nav"><a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".18"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a></nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b><div class="mut sm">Compte et ligues</div></div></div></aside><section class="main" style="align-items:center;justify-content:center;gap:16px;text-align:center">
+ <div style="font-size:72px;line-height:1">⚽️</div><h1 style="font-size:44px">Le vestiaire est vide</h1>
+ <p class="mut" style="max-width:48ch;margin:0">Monte ta ligue entre potes : chacun choisit un club et ne joue qu’avec ses anciens joueurs.</p>
+ <div class="row"><span class="cta" style="margin:0;width:230px;animation:none">Créer une ligue</span><span class="btn o" style="width:230px;text-align:center;padding:12px;font-weight:700;border-color:var(--action);color:var(--action)">Rejoindre avec un code</span></div>
+ <div class="card" style="max-width:640px">① Choisis ton club · ② Reçois 16 joueurs le lundi · ③ Compose, match le samedi à 21 h</div>
+ <div class="row" style="width:420px"><div class="tro"><i>🏆</i>Saison 1<br>Brest</div><div class="tro e"><i>🏆</i>À gagner</div><div class="tro e"><i>🏆</i>À gagner</div></div></section></div></div>
+
+<!-- ============ 2. COMPOSITION ============ -->
+<h2>2 · Composition</h2>
+<p class="lead">Le gros gain : tout est visible sans défiler. Réglages à gauche, terrain au centre, groupe à droite. On touche une place puis un joueur, ou on glisse-dépose à la souris (en plus du clic, déjà géré).</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app/ligues/…/composition</span></div>
+<div class="app">
+ <aside class="side">
+  <div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div>
+  <nav class="nav">
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a>
+   <a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z" fill="currentColor" fill-opacity=".18"/><path d="M12 12v3"/></svg></span>Mon équipe</a>
+   <div class="sub"><a>Groupe</a><a class="on">Composition</a><a>Entraînement</a><a>Mon logo</a></div>
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a>
+  </nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b></div></div>
+ </aside>
+ <section class="main" style="padding:20px 24px">
+  <div class="head"><div><h1>Composition</h1><div class="mut">Semaine 4 · match samedi 21 h</div></div><span class="btn">Enregistrer</span></div>
+  <div class="g" style="grid-template-columns:200px 1fr 290px;flex:1;min-height:0">
+   <div class="g" style="align-content:start">
+    <div class="card"><h3 style="font-size:16px">Formation</h3>
+     <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip on">4-4-2</span><span class="chip">4-3-3</span><span class="chip">3-5-2</span><span class="chip">4-2-3-1</span><span class="chip">5-3-2</span></div></div>
+    <div class="card"><h3 style="font-size:16px">Style</h3>
+     <div class="g" style="gap:6px"><div class="chip on" style="border-radius:8px">Pressing<div class="sm">bat contre-attaque</div></div><div class="chip" style="border-radius:8px">Contre-attaque</div><div class="chip" style="border-radius:8px">Possession</div></div></div>
+    <div class="card sm mut">Total d’étoiles : <b style="color:var(--gold)">41 ★</b><br>Protégés : 2</div>
+   </div>
+   <div class="pit" style="min-height:0">
+    <div class="pl l" style="left:50%;top:9%"><s>1</s>Bizot<small>★★★★</small></div>
+    <div class="pl" style="left:14%;top:30%"><s>2</s>Cissé<small>★★★</small></div><div class="pl" style="left:38%;top:30%"><s>5</s>Lemoine<small>★★★</small></div>
+    <div class="pl" style="left:62%;top:30%"><s>4</s>Roux<small>★★</small></div><div class="pl" style="left:86%;top:30%"><s>3</s>Hamel<small>★★★</small></div>
+    <div class="pl" style="left:14%;top:56%"><s>7</s>Diallo<small>★★★</small></div><div class="pl l" style="left:38%;top:56%"><s>8</s>Le Bras<small>★★★★★</small></div>
+    <div class="pl" style="left:62%;top:56%"><s>6</s>Morel<small>★★</small></div><div class="pl" style="left:86%;top:56%"><s>11</s>Kerjean<small>★★★</small></div>
+    <div class="pl" style="left:36%;top:82%"><s>9</s>Perrot<small>★★★</small></div><div class="pl e" style="left:64%;top:82%"><s>+</s>Attaquant</div>
+   </div>
+   <div class="card" style="overflow:hidden;padding:12px"><h3 style="font-size:16px">Groupe <span class="mut sm" style="text-transform:none;font-family:Inter">— 5 / 16 restent à placer</span></h3>
+    <div class="g" style="gap:6px">
+     <div class="pc" style="padding:6px"><div class="ph" style="width:36px;height:44px"></div><div style="flex:1"><b style="font-size:15px">Y. Gourvennec</b><span class="mut sm">ATT · bien à ce poste</span></div><span class="stars">★★★</span></div>
+     <div class="pc l" style="padding:6px"><div class="ph" style="width:36px;height:44px"></div><div style="flex:1"><b style="font-size:15px">F. Lemaître</b><span class="mut sm">ATT · légende</span></div><span class="stars">★★★★</span></div>
+     <div class="pc" style="padding:6px"><div class="ph" style="width:36px;height:44px"></div><div style="flex:1"><b style="font-size:15px">A. Tanguy</b><span class="mut sm">MIL · hors poste</span></div><span class="stars">★★</span></div>
+     <div class="pc" style="padding:6px"><div class="ph" style="width:36px;height:44px"></div><div style="flex:1"><b style="font-size:15px">M. Guéguen</b><span class="mut sm">GAR</span></div><span class="stars">★★★</span></div>
+    </div></div>
+  </div>
+ </section>
+</div></div>
+
+<!-- ============ 3. GROUPE ============ -->
+<h2>3 · Groupe (16 joueurs)</h2>
+<p class="lead">Les cartes passent en grille de 3 à 4 colonnes au lieu d’une pile de 16. Les légendes restent dorées ; le bandeau résume le tirage.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app/ligues/…/groupe</span></div>
+<div class="app">
+ <aside class="side">
+  <div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div>
+  <nav class="nav">
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a>
+   <a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z" fill="currentColor" fill-opacity=".18"/><path d="M12 12v3"/></svg></span>Mon équipe</a>
+   <div class="sub"><a class="on">Groupe</a><a>Composition</a><a>Entraînement</a><a>Mon logo</a></div>
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a>
+  </nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b></div></div>
+ </aside>
+ <section class="main">
+  <div class="head"><div><h1>Mon groupe</h1><div class="mut">Tirage de lundi · semaine 4</div></div>
+   <div class="row"><span class="chip on">Tous</span><span class="chip">Gardiens</span><span class="chip">Défenseurs</span><span class="chip">Milieux</span><span class="chip">Attaquants</span></div></div>
+  <div class="g" style="grid-template-columns:repeat(3,1fr);align-content:start">
+   <div class="pc"><div class="ph"></div><div><b>Y. Gourvennec</b><span class="mut sm">Attaquant · 1986-1991</span><div class="stars">★★★<i>★★</i></div><div class="mut sm">Roi du tacle raté</div></div></div>
+   <div class="pc l"><div class="ph"></div><div><b>F. Lemaître</b><span class="mut sm">Attaquant · 1998-2006</span><div class="stars">★★★★<i>★</i></div><div class="mut sm">Marque à la 89e</div></div><span class="tag g">Légende</span></div>
+   <div class="pc"><div class="ph"></div><div><b>A. Tanguy</b><span class="mut sm">Milieu · 2001-2005</span><div class="stars">★★<i>★★★</i></div></div><span class="tag p">Protégé</span></div>
+   <div class="pc"><div class="ph"></div><div><b>M. Guéguen</b><span class="mut sm">Gardien · 1990-1999</span><div class="stars">★★★<i>★★</i></div></div></div>
+   <div class="pc"><div class="ph"></div><div><b>L. Cissé</b><span class="mut sm">Défenseur · 2010-2014</span><div class="stars">★★★<i>★★</i></div></div></div>
+   <div class="pc l"><div class="ph"></div><div><b>P. Le Bras</b><span class="mut sm">Milieu · 1994-2003</span><div class="stars">★★★★★</div></div><span class="tag g">Légende</span></div>
+  </div>
+ </section>
+</div></div>
+
+<!-- ============ 4. MATCH ============ -->
+<h2>4 · Match (rejeu)</h2>
+<p class="lead">Le rejeu sur le terrain à gauche, le texte du déroulé à droite qui défile en même temps. Le score reste collé en haut.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app/ligues/…/matchs/…</span></div>
+<div class="app">
+ <aside class="side">
+  <div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div>
+  <nav class="nav">
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a>
+   <a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="currentColor" fill-opacity=".18"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a>
+   <div class="sub"><a>Classement</a><a class="on">Calendrier</a></div>
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M12 12v3"/></svg></span>Mon équipe</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a>
+  </nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b></div></div>
+ </aside>
+ <section class="main" style="padding:20px 24px">
+  <div class="card" style="display:flex;align-items:center;justify-content:center;gap:40px;padding:10px">
+   <div class="row"><span class="badge" style="width:40px;height:40px"></span><h3 style="font-size:24px;margin:0">Brest FC</h3></div>
+   <div class="big" style="color:var(--ink)">2 – 1</div>
+   <div class="row"><h3 style="font-size:24px;margin:0">Les Lions</h3><span class="badge" style="width:40px;height:40px"></span></div>
+   <span class="chip">67’</span>
+  </div>
+  <div class="g" style="grid-template-columns:1fr 360px;flex:1;min-height:0">
+   <div class="pit">
+    <div class="pl" style="left:50%;top:8%"><s>1</s></div>
+    <div class="pl" style="left:18%;top:26%"><s>2</s></div><div class="pl" style="left:40%;top:26%"><s>5</s></div><div class="pl" style="left:60%;top:26%"><s>4</s></div><div class="pl" style="left:82%;top:26%"><s>3</s></div>
+    <div class="pl" style="left:22%;top:50%"><s>7</s></div><div class="pl" style="left:42%;top:46%"><s>8</s></div><div class="pl" style="left:62%;top:50%"><s>6</s></div><div class="pl" style="left:80%;top:46%"><s>11</s></div>
+    <div class="pl l" style="left:44%;top:70%"><s>9</s></div><div class="pl" style="left:58%;top:76%"><s>10</s></div>
+    <div style="position:absolute;left:52%;top:68%;width:12px;height:12px;border-radius:50%;background:#fff;z-index:2"></div>
+   </div>
+   <div class="card" style="overflow:hidden"><h3>Déroulé</h3>
+    <div class="ev goal"><span class="m">67’</span><p><b>BUT !</b> Perrot reprend de volée. Le gardien adverse regardait les nuages.</p></div>
+    <div class="ev"><span class="m">58’</span><p>Cissé tente une passe de 40 m. Elle arrive… dans la tribune.</p></div>
+    <div class="ev"><span class="m">41’</span><p>Les Lions égalisent : un but que même la défense a applaudi.</p></div>
+    <div class="ev goal"><span class="m">23’</span><p><b>BUT !</b> Le Bras, du pied gauche, sur un ballon qui passait par là.</p></div>
+    <div class="ev"><span class="m">1’</span><p>Coup d’envoi. Les deux gardiens se saluent poliment.</p></div>
+   </div>
+  </div>
+  <div class="row mut sm"><span class="chip">⏮</span><span class="chip on">▶ Lecture</span><span class="chip">×2</span><span class="chip">Passer au résumé</span></div>
+ </section>
+</div></div>
+
+<!-- ============ 5. CLASSEMENT ============ -->
+<h2>5 · Ma ligue : classement</h2>
+<p class="lead">Tableau complet (toutes les colonnes visibles, forme en pastilles V/N/D comme sur l’accueil) et panneau latéral : prochain match, code d’invitation, réglages du créateur.</p>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>jadis-fc.vercel.app/ligues/…</span></div>
+<div class="app">
+ <aside class="side">
+  <div class="brand">Jadis <em>FC</em></div>
+  <div class="lg"><span>Les Mouettes d’Ouest</span><span class="mut">▾</span></div>
+  <nav class="nav">
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span>Accueil</a>
+   <a class="on"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="currentColor" fill-opacity=".18"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></span>Ma ligue</a>
+   <div class="sub"><a class="on">Classement</a><a>Calendrier</a></div>
+   <a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M12 12v3"/></svg></span>Mon équipe</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Défis</a><a><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></span>Album</a>
+  </nav>
+  <div class="me"><div class="av">T</div><div><b>tiwoef</b></div></div>
+ </aside>
+ <section class="main">
+  <div class="head"><div><h1>Classement</h1><div class="mut">Saison en cours · 8 équipes · aller-retour</div></div></div>
+  <div class="g" style="grid-template-columns:1fr 300px;flex:1">
+   <div class="card" style="padding:6px 16px">
+    <div class="tr mut sm"><span class="n">#</span><span class="t">Équipe</span><span style="width:34px;text-align:right">J</span><span style="width:34px;text-align:right">G</span><span style="width:34px;text-align:right">N</span><span style="width:34px;text-align:right">P</span><span style="width:44px;text-align:right">Diff</span><span style="width:40px;text-align:right">Pts</span><span style="width:90px;text-align:right">Forme</span></div>
+    <div class="tr"><span class="n">1</span><span class="badge"></span><span class="t">Brest FC <span class="mut sm">· Marc</span></span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">0</span><span style="width:34px;text-align:right">0</span><span style="width:44px;text-align:right">+9</span><b style="width:40px;text-align:right">12</b><span style="width:90px;text-align:right"><span class="fm"><u class="w">V</u><u class="w">V</u><u class="w">V</u><u class="w">V</u></span></span></div>
+    <div class="tr me2"><span class="n">2</span><span class="badge"></span><span class="t">Les Potes de Brest</span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">3</span><span style="width:34px;text-align:right">0</span><span style="width:34px;text-align:right">1</span><span style="width:44px;text-align:right">+5</span><b style="width:40px;text-align:right">9</b><span style="width:90px;text-align:right"><span class="fm"><u class="w">V</u><u class="w">V</u><u class="l">D</u><u class="w">V</u></span></span></div>
+    <div class="tr"><span class="n">3</span><span class="badge"></span><span class="t">Les Lions <span class="mut sm">· Julie</span></span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">2</span><span style="width:34px;text-align:right">1</span><span style="width:34px;text-align:right">1</span><span style="width:44px;text-align:right">+2</span><b style="width:40px;text-align:right">7</b><span style="width:90px;text-align:right"><span class="fm"><u class="d">N</u><u class="w">V</u><u class="l">D</u><u class="w">V</u></span></span></div>
+    <div class="tr"><span class="n">4</span><span class="badge"></span><span class="t">Brest des Copains</span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">1</span><span style="width:34px;text-align:right">1</span><span style="width:34px;text-align:right">2</span><span style="width:44px;text-align:right">−1</span><b style="width:40px;text-align:right">4</b><span style="width:90px;text-align:right"><span class="fm"><u class="l">D</u><u class="d">N</u><u class="w">V</u><u class="l">D</u></span></span></div>
+    <div class="tr"><span class="n">5</span><span class="badge"></span><span class="t">Bot Océan <span class="mut sm">· bot</span></span><span style="width:34px;text-align:right">4</span><span style="width:34px;text-align:right">0</span><span style="width:34px;text-align:right">2</span><span style="width:34px;text-align:right">2</span><span style="width:44px;text-align:right">−4</span><b style="width:40px;text-align:right">2</b><span style="width:90px;text-align:right"><span class="fm"><u class="d">N</u><u class="l">D</u><u class="l">D</u><u class="d">N</u></span></span></div>
+   </div>
+   <div class="g" style="align-content:start">
+    <div class="card hero"><div class="mut sm">Prochain match</div><h3 style="font-size:22px">vs Brest des Copains</h3><div class="mut">Samedi 21 h · dans 2 j 14 h</div></div>
+    <div class="card"><h3>Inviter</h3><div class="mut sm">Code de la ligue</div><div class="big" style="font-size:36px;color:var(--action)">K7QX2M</div></div>
+    <div class="card"><h3>Réglages</h3><div class="mut sm">Visibles du créateur uniquement : mode test, avancer la semaine.</div></div>
+   </div>
+  </div>
+ </section>
+</div></div>
+
+<!-- ============ 6. TABLETTE ============ -->
+<h2>6 · Tablette (768–1023 px)</h2>
+<p class="lead">Rail d’icônes étroit au lieu du menu complet ; les sous-menus repassent en onglets en haut du contenu. Sert aussi aux fenêtres de navigateur étroites.</p>
+<div class="win tab"><div class="bar"><i></i><i></i><i></i><span>768 px</span></div>
+<div class="app">
+ <aside class="rail"><div class="av" style="margin-bottom:8px">T</div><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5"/></svg></a><a class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z" fill="currentColor" fill-opacity=".18"/><path d="M12 12v3"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="m9.5 10.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L6.6 12.3l2-.3z"/></svg></a></aside>
+ <section class="main" style="padding:18px 20px">
+  <div class="head"><div><h1 style="font-size:28px">Mon groupe</h1><div class="mut sm">Semaine 4</div></div></div>
+  <div class="row" style="border-bottom:1px solid var(--line);padding-bottom:0;gap:16px"><b style="color:var(--action);border-bottom:3px solid var(--action);padding:6px 4px">Groupe</b><span class="mut" style="padding:6px 4px">Composition</span><span class="mut" style="padding:6px 4px">Entraînement</span><span class="mut" style="padding:6px 4px">Mon logo</span></div>
+  <div class="g" style="grid-template-columns:repeat(2,1fr);align-content:start">
+   <div class="pc"><div class="ph"></div><div><b>Y. Gourvennec</b><span class="mut sm">Attaquant</span><div class="stars">★★★<i>★★</i></div></div></div>
+   <div class="pc l"><div class="ph"></div><div><b>F. Lemaître</b><span class="mut sm">Attaquant</span><div class="stars">★★★★<i>★</i></div></div><span class="tag g">Légende</span></div>
+   <div class="pc"><div class="ph"></div><div><b>A. Tanguy</b><span class="mut sm">Milieu</span><div class="stars">★★<i>★★★</i></div></div></div>
+   <div class="pc"><div class="ph"></div><div><b>M. Guéguen</b><span class="mut sm">Gardien</span><div class="stars">★★★<i>★★</i></div></div></div>
+  </div>
+ </section>
+</div></div>
+
+<h2>À valider avant de coder</h2>
+<div class="bp" style="line-height:1.7">
+<b>1.</b> Menu latéral à 232 px avec sous-menus dépliés sous l’entrée active : OK ?<br>
+<b>2.</b> Largeur de contenu maximale 1200 px (au-delà, marges), ou pleine largeur ?<br>
+<b>3.</b> Composition : glisser-déposer à la souris en plus du clic (petit ajout), ou clic seul comme sur mobile ?<br>
+<b>4.</b> Pages formulaire (connexion, créer, rejoindre) : colonne étroite centrée, sur le fond actuel, ou carte centrée avec le logo à gauche ?<br>
+<b>5.</b> Ordre de réalisation proposé : (a) coque + menu latéral, (b) Accueil (déjà refait sur mobile, il reste à l’étaler), (c) Composition, (d) Groupe, (e) Match, (f) Classement, un commit par page.
+</div>
+</div></body></html>

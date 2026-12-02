@@ -47,45 +47,108 @@ const switchTo = (event: Event) =>
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col gap-4 pb-24">
-    <header class="flex items-center gap-3">
-      <label v-if="leagues.mine.length" class="relative min-w-0 flex-1">
+  <div class="min-h-dvh">
+    <!-- Tablette : rail d'icônes ; ordinateur : menu latéral avec sous-menus dépliés -->
+    <aside
+      class="fixed inset-y-0 left-0 z-10 hidden w-16 flex-col gap-1.5 border-r border-line bg-night-deep px-2 py-4 md:flex lg:w-58 lg:px-3 lg:py-5"
+      aria-label="Navigation principale"
+    >
+      <RouterLink :to="{ name: 'home' }" class="hidden px-2 pb-2 font-display text-3xl leading-none font-black uppercase lg:block">
+        Jadis <span class="text-action">FC</span>
+      </RouterLink>
+      <label v-if="leagues.mine.length" class="relative mb-2 hidden lg:block">
         <span class="sr-only">Ligue active</span>
-        <select
-          class="field appearance-none truncate !py-2 pr-9 font-semibold"
-          :value="leagueId ?? ''"
-          @change="switchTo"
-        >
+        <select class="field appearance-none truncate !py-2 pr-9 text-sm font-semibold" :value="leagueId ?? ''" @change="switchTo">
           <option v-for="league in leagues.mine" :key="league.id" :value="league.id">{{ league.name }}</option>
         </select>
         <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted" aria-hidden="true">▾</span>
       </label>
-      <span v-else class="flex-1 font-display text-2xl font-black uppercase">Jadis FC</span>
+
+      <nav class="flex flex-col gap-0.5">
+        <template v-for="item in sections" :key="item.key">
+          <RouterLink
+            :to="to(item.route)"
+            :title="item.label"
+            class="flex items-center justify-center gap-3 rounded-xl py-2.5 font-semibold transition-colors lg:justify-start lg:px-3"
+            :class="current?.key === item.key ? 'bg-action/15 text-action' : 'text-muted hover:text-ink'"
+            :aria-current="current?.key === item.key ? 'page' : undefined"
+          >
+            <NavIcon :name="item.icon" :active="current?.key === item.key" />
+            <span class="hidden lg:inline">{{ item.label }}</span>
+          </RouterLink>
+          <ul v-if="current?.key === item.key && item.subs.length" class="ml-5 hidden border-l border-line pl-2 lg:block">
+            <li v-for="sub in item.subs" :key="sub.route">
+              <RouterLink
+                :to="to(sub.route)"
+                class="block rounded-lg px-3 py-1.5 text-sm"
+                :class="isSubActive(sub, routeName) ? 'font-bold text-ink' : 'text-muted hover:text-ink'"
+              >
+                {{ sub.label }}
+              </RouterLink>
+            </li>
+          </ul>
+        </template>
+      </nav>
+
       <RouterLink
         :to="{ name: 'my-leagues' }"
-        class="grid size-9 shrink-0 place-items-center rounded-full bg-reward font-bold text-night"
+        class="mt-auto flex items-center justify-center gap-3 border-t border-line pt-4 lg:justify-start lg:px-2"
         aria-label="Mon compte et mes ligues"
       >
-        {{ initial }}
+        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-reward font-bold text-night">{{ initial }}</span>
+        <span class="hidden min-w-0 lg:block">
+          <b class="block truncate text-sm">{{ auth.profile?.username ?? '…' }}</b>
+          <span class="text-xs text-muted">Compte et ligues</span>
+        </span>
       </RouterLink>
-    </header>
+    </aside>
 
-    <nav v-if="current?.subs.length" class="-mx-1 flex gap-1 overflow-x-auto border-b border-line" aria-label="Sous-menu">
-      <RouterLink
-        v-for="sub in current.subs"
-        :key="sub.route"
-        :to="to(sub.route)"
-        class="border-b-[3px] px-3 py-2 font-semibold whitespace-nowrap"
-        :class="isSubActive(sub, routeName) ? 'border-action text-action' : 'border-transparent text-muted'"
+    <div class="md:pl-16 lg:pl-58">
+      <div
+        class="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-24 md:max-w-3xl md:px-8 md:pb-10 lg:max-w-300 lg:px-10 lg:pt-8"
       >
-        {{ sub.label }}
-      </RouterLink>
-    </nav>
+        <!-- Mobile et tablette : sélecteur de ligue et compte en haut -->
+        <header class="flex items-center gap-3 lg:hidden">
+          <label v-if="leagues.mine.length" class="relative min-w-0 flex-1">
+            <span class="sr-only">Ligue active</span>
+            <select
+              class="field appearance-none truncate !py-2 pr-9 font-semibold"
+              :value="leagueId ?? ''"
+              @change="switchTo"
+            >
+              <option v-for="league in leagues.mine" :key="league.id" :value="league.id">{{ league.name }}</option>
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted" aria-hidden="true">▾</span>
+          </label>
+          <span v-else class="flex-1 font-display text-2xl font-black uppercase">Jadis FC</span>
+          <RouterLink
+            :to="{ name: 'my-leagues' }"
+            class="grid size-9 shrink-0 place-items-center rounded-full bg-reward font-bold text-night md:hidden"
+            aria-label="Mon compte et mes ligues"
+          >
+            {{ initial }}
+          </RouterLink>
+        </header>
 
-    <RouterView class="flex flex-1 flex-col" />
+        <nav v-if="current?.subs.length" class="-mx-1 flex gap-1 overflow-x-auto border-b border-line lg:hidden" aria-label="Sous-menu">
+          <RouterLink
+            v-for="sub in current.subs"
+            :key="sub.route"
+            :to="to(sub.route)"
+            class="border-b-[3px] px-3 py-2 font-semibold whitespace-nowrap"
+            :class="isSubActive(sub, routeName) ? 'border-action text-action' : 'border-transparent text-muted'"
+          >
+            {{ sub.label }}
+          </RouterLink>
+        </nav>
 
+        <RouterView class="flex flex-1 flex-col" />
+      </div>
+    </div>
+
+    <!-- Mobile : barre du bas -->
     <nav
-      class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-night-deep pb-[env(safe-area-inset-bottom)]"
+      class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-night-deep pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Navigation principale"
     >
       <ul class="mx-auto flex max-w-md">
