@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   protection_closed: 'Le prochain tirage a déjà eu lieu ou la saison est finie.',
   player_not_in_squad: 'Ce joueur n’est pas dans ton groupe.',
   player_not_found: 'Ce joueur n’existe pas.',
+  not_test_mode: 'Le mode test n’est pas activé pour cette ligue.',
+  advance_failed: 'Impossible de faire avancer le jeu pour le moment.',
   lineup_closed: 'Le match est lancé : la composition ne peut plus changer.',
   bad_formation: 'Formation inconnue.',
   bad_starters: 'Il faut 11 joueurs différents.',

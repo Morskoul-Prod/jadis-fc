@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { LEAGUE_SIZE, LEAGUE_STATUS_LABELS, leagueErrorMessage, startBlocker } from '@/lib/leagueRules'
+import { formatMatchDate } from '@/lib/squad'
 import { chooseClub, startSeason } from '@/services/leagues'
+import { advanceLeague, fetchStandings, fetchWeeks, setTestMode } from '@/services/matches'
 import { useAuthStore } from '@/stores/auth'
 import { useLeagueStore } from '@/stores/league'
 import ClubBadge from './ClubBadge.vue'
 import ClubPicker from './ClubPicker.vue'
+import StandingsTable from './StandingsTable.vue'
 
 const props = defineProps<{ id: string }>()
 const auth = useAuthStore()
@@ -22,6 +25,8 @@ const teamsByClub = computed(() => {
   return byClub
 })
 const blocker = computed(() => startBlocker(league.value?.teams ?? []))
+const standings = ref<Awaited<ReturnType<typeof fetchStandings>>>([])
+const nextWeek = ref<Awaited<ReturnType<typeof fetchWeeks>>[number] | null>(null)
 const loading = ref(true)
 const pending = ref(false)
 const error = ref('')
@@ -32,6 +37,11 @@ async function refresh() {
   error.value = ''
   try {
     await leagues.load(props.id)
+    if (leagues.current?.status !== 'lobby') {
+      const [table, weeks] = await Promise.all([fetchStandings(props.id), fetchWeeks(props.id)])
+      standings.value = table
+      nextWeek.value = weeks.find((w) => !w.played_at) ?? null
+    }
   } catch {
     error.value = 'Impossible de charger la ligue.'
   } finally {
@@ -63,6 +73,8 @@ async function act(action: () => Promise<void>) {
 }
 
 const choose = (clubId: string) => act(() => chooseClub(props.id, clubId))
+const toggleTestMode = () => act(() => setTestMode(props.id, !league.value?.test_mode))
+const advance = () => act(async () => void (await advanceLeague(props.id)))
 
 function launch() {
   if (confirm('Lancer la saison ? Plus personne ne pourra rejoindre ni changer de club.')) {
@@ -132,7 +144,27 @@ async function invite() {
       <nav v-if="league.status === 'season' && myTeam" class="grid gap-2">
         <RouterLink :to="{ name: 'squad', params: { id } }" class="btn-primary text-center">Mon groupe</RouterLink>
         <RouterLink :to="{ name: 'lineup', params: { id } }" class="btn-secondary text-center">Composition</RouterLink>
+        <RouterLink :to="{ name: 'schedule', params: { id } }" class="btn-secondary text-center">Calendrier et résultats</RouterLink>
       </nav>
+
+      <section v-if="league.status !== 'lobby'" class="space-y-2">
+        <h2 class="text-lg">Classement</h2>
+        <StandingsTable :rows="standings" :my-team-id="myTeam?.id" />
+        <p v-if="nextWeek" class="text-sm text-muted">
+          Prochain match : semaine {{ nextWeek.number }}, {{ formatMatchDate(nextWeek.match_at) }}.
+        </p>
+      </section>
+
+      <section v-if="league.status === 'season' && league.owner_id === userId" class="space-y-2 rounded-xl border border-dashed border-line p-4">
+        <h2 class="text-lg">Mode test</h2>
+        <p class="text-sm text-muted">
+          Pour essayer le jeu sans attendre le calendrier : « Avancer » joue le prochain match ou fait le prochain tirage.
+        </p>
+        <button class="btn-secondary" :disabled="pending" @click="toggleTestMode">
+          {{ league.test_mode ? 'Désactiver le mode test' : 'Activer le mode test' }}
+        </button>
+        <button v-if="league.test_mode" class="btn-primary" :disabled="pending" @click="advance">Avancer</button>
+      </section>
 
       <p v-if="actionError" class="text-sm text-danger" role="alert">{{ actionError }}</p>
 

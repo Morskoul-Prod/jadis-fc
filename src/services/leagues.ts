@@ -14,7 +14,7 @@ export async function fetchLeague(id: string) {
   const { data, error } = await supabase
     .from('leagues')
     .select(
-      'id, name, status, invite_code, owner_id, teams(id, name, manager_id, club_id, is_bot, created_at, profiles!teams_manager_id_fkey(username))',
+      'id, name, status, invite_code, owner_id, test_mode, teams(id, name, manager_id, club_id, is_bot, created_at, profiles!teams_manager_id_fkey(username))',
     )
     .eq('id', id)
     .order('created_at', { referencedTable: 'teams' })

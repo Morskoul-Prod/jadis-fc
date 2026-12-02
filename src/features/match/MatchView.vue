@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import type { MatchStats } from '@/lib/match'
+import { POSITION_LABELS } from '@/lib/squad'
+import { fetchMatch, fetchMatchLineups } from '@/services/matches'
+import { useLeagueStore } from '@/stores/league'
+import { FORMATIONS, STYLE_LABELS, type FormationId, type Style } from '@game/lineup/formations.ts'
+
+const props = defineProps<{ id: string; matchId: string }>()
+const leagues = useLeagueStore()
+const match = ref<Awaited<ReturnType<typeof fetchMatch>>>(null)
+const lineups = ref<Awaited<ReturnType<typeof fetchMatchLineups>> | null>(null)
+const error = ref('')
+const loading = ref(true)
+
+const teamName = (id: string) => leagues.current?.teams.find((t) => t.id === id)?.name ?? '—'
+const commentary = computed(() => match.value?.commentary ?? null)
+const stats = computed(() => match.value?.stats ?? null)
+const events = computed(() => match.value?.events ?? [])
+const goals = computed(() => events.value.filter((e) => e.kind === 'goal'))
+const players = computed(() => new Map((lineups.value?.players ?? []).map((p) => [p.id, p])))
+
+onMounted(async () => {
+  try {
+    if (leagues.current?.id !== props.id) await leagues.load(props.id)
+    match.value = await fetchMatch(props.matchId)
+    if (match.value?.played_at) {
+      lineups.value = await fetchMatchLineups(match.value.week_id, [match.value.home_team_id, match.value.away_team_id])
+    }
+  } catch {
+    error.value = 'Impossible de charger le match.'
+  } finally {
+    loading.value = false
+  }
+})
+
+const bars: { label: string; key: keyof MatchStats }[] = [
+  { label: 'Possession', key: 'possession' },
+  { label: 'Tirs', key: 'shots' },
+  { label: 'Tirs cadrés', key: 'onTarget' },
+]
+</script>
+
+<template>
+  <div class="flex flex-1 flex-col gap-5">
+    <RouterLink :to="{ name: 'schedule', params: { id } }" class="text-sm text-muted">← Calendrier</RouterLink>
+    <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="loading" class="text-muted">Chargement…</p>
+    <p v-else-if="!match" class="text-muted">Match introuvable.</p>
+
+    <template v-if="match">
+      <header class="text-center">
+        <p class="text-sm text-muted">Semaine {{ match.weeks?.number }}</p>
+        <div class="mt-2 flex items-center justify-center gap-3">
+          <span class="min-w-0 flex-1 truncate text-right font-medium">{{ teamName(match.home_team_id) }}</span>
+          <span class="font-display text-5xl font-black text-reward">
+            {{ match.played_at ? `${match.home_goals} - ${match.away_goals}` : 'vs' }}
+          </span>
+          <span class="min-w-0 flex-1 truncate text-left font-medium">{{ teamName(match.away_team_id) }}</span>
+        </div>
+        <p v-if="commentary" class="mt-3 text-balance text-muted italic">{{ commentary.headline }}</p>
+        <p v-if="!match.played_at" class="mt-3 text-muted">Pas encore joué. Les compositions seront dévoilées au coup d'envoi.</p>
+      </header>
+
+      <template v-if="match.played_at">
+        <section v-if="goals.length" class="space-y-1">
+          <h2 class="text-lg">Buts</h2>
+          <ul class="rounded-xl border border-line bg-surface p-3 text-sm">
+            <li v-for="(goal, i) in goals" :key="i" class="flex gap-2 py-0.5" :class="goal.side === 'away' ? 'flex-row-reverse text-right' : ''">
+              <span class="text-muted">{{ goal.minute }}'</span>
+              <span>{{ goal.player.name }}<span v-if="goal.assist" class="text-muted"> (passe de {{ goal.assist.name }})</span></span>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="stats" class="space-y-2">
+          <h2 class="text-lg">Statistiques</h2>
+          <div v-for="bar in bars" :key="bar.key" class="text-sm">
+            <div class="flex justify-between">
+              <span>{{ stats[bar.key].home }}{{ bar.key === 'possession' ? ' %' : '' }}</span>
+              <span class="text-muted">{{ bar.label }}</span>
+              <span>{{ stats[bar.key].away }}{{ bar.key === 'possession' ? ' %' : '' }}</span>
+            </div>
+            <div class="mt-1 flex h-2 overflow-hidden rounded-full bg-night-deep">
+              <div class="bg-action" :style="{ width: `${(stats[bar.key].home / Math.max(1, stats[bar.key].home + stats[bar.key].away)) * 100}%` }" />
+              <div class="bg-reward" :style="{ width: `${(stats[bar.key].away / Math.max(1, stats[bar.key].home + stats[bar.key].away)) * 100}%` }" />
+            </div>
+          </div>
+        </section>
+
+        <section v-if="commentary" class="space-y-2">
+          <h2 class="text-lg">Le match raconté</h2>
+          <ul class="space-y-2 text-sm">
+            <li v-for="(line, i) in commentary.lines" :key="i" class="rounded-lg bg-surface p-3">
+              <span v-if="line.minute" class="mr-2 font-bold text-reward">{{ line.minute }}'</span>{{ line.text }}
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="lineups" class="space-y-3">
+          <h2 class="text-lg">Compositions</h2>
+          <div v-for="side in [match.home_team_id, match.away_team_id]" :key="side" class="rounded-xl border border-line bg-surface p-3">
+            <template v-for="lineup in lineups.lineups.filter((l) => l.team_id === side)" :key="lineup.team_id">
+              <p class="font-medium">
+                {{ teamName(side) }} · {{ lineup.formation }} · {{ STYLE_LABELS[lineup.style as Style] }}
+              </p>
+              <p v-if="lineup.is_random" class="text-xs text-danger">Composition tirée au hasard.</p>
+              <ol class="mt-2 grid grid-cols-1 gap-0.5 text-sm">
+                <li v-for="(pid, i) in lineup.starters" :key="pid" class="flex gap-2">
+                  <span class="w-8 text-xs font-bold text-muted">{{ FORMATIONS[lineup.formation as FormationId][i] }}</span>
+                  <span>{{ players.get(pid)?.name }}</span>
+                  <span v-if="players.get(pid) && players.get(pid)!.position !== FORMATIONS[lineup.formation as FormationId][i]" class="text-xs text-muted">
+                    ({{ POSITION_LABELS[players.get(pid)!.position] }})
+                  </span>
+                </li>
+              </ol>
+            </template>
+          </div>
+        </section>
+      </template>
+    </template>
+  </div>
+</template>

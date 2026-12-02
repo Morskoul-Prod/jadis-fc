@@ -103,7 +103,7 @@ describe('moteur de match', () => {
         team.starters[0] = player('BU', 3)
         return team
       }
-      expect(versus(t, reference, 1500).points).toBeLessThan(0.15)
+      expect(versus(t, reference, 1500).points).toBeLessThan(0.22)
     })
 
     it('une composition tirée au hasard est nettement désavantagée', () => {

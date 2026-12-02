@@ -235,6 +235,7 @@ export type Database = {
           name: string
           owner_id: string | null
           status: Database["public"]["Enums"]["league_status"]
+          test_mode: boolean
         }
         ComputedFields: never
         Insert: {
@@ -244,6 +245,7 @@ export type Database = {
           name: string
           owner_id?: string | null
           status?: Database["public"]["Enums"]["league_status"]
+          test_mode?: boolean
         }
         Update: {
           created_at?: string
@@ -252,6 +254,7 @@ export type Database = {
           name?: string
           owner_id?: string | null
           status?: Database["public"]["Enums"]["league_status"]
+          test_mode?: boolean
         }
         Relationships: [
           {
@@ -302,6 +305,81 @@ export type Database = {
           },
           {
             foreignKeyName: "lineups_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          away_goals: number | null
+          away_team_id: string
+          commentary: Json | null
+          events: Json | null
+          home_goals: number | null
+          home_team_id: string
+          id: string
+          league_id: string
+          played_at: string | null
+          seed: number | null
+          stats: Json | null
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          away_goals?: number | null
+          away_team_id: string
+          commentary?: Json | null
+          events?: Json | null
+          home_goals?: number | null
+          home_team_id: string
+          id?: string
+          league_id: string
+          played_at?: string | null
+          seed?: number | null
+          stats?: Json | null
+          week_id: string
+        }
+        Update: {
+          away_goals?: number | null
+          away_team_id?: string
+          commentary?: Json | null
+          events?: Json | null
+          home_goals?: number | null
+          home_team_id?: string
+          id?: string
+          league_id?: string
+          played_at?: string | null
+          seed?: number | null
+          stats?: Json | null
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_week_id_fkey"
             columns: ["week_id"]
             isOneToOne: false
             referencedRelation: "weeks"
@@ -648,7 +726,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      advance_league: { Args: { target_league: string }; Returns: string }
       apply_draw: {
+        Args: { payload: Json; target_week: string }
+        Returns: boolean
+      }
+      apply_results: {
         Args: { payload: Json; target_week: string }
         Returns: boolean
       }
@@ -701,9 +784,34 @@ export type Database = {
           week_id: string
         }[]
       }
+      due_matches: {
+        Args: { at?: string }
+        Returns: {
+          league_id: string
+          number: number
+          week_id: string
+        }[]
+      }
       generate_invite_code: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_standings: {
+        Args: { target_league: string }
+        Returns: {
+          club_id: string
+          drawn: number
+          goals_against: number
+          goals_for: number
+          is_bot: boolean
+          lost: number
+          name: string
+          played: number
+          points: number
+          rank: number
+          team_id: string
+          won: number
+        }[]
       }
       import_club: { Args: { club_slug: string; players: Json }; Returns: Json }
       is_league_member: { Args: { target_league: string }; Returns: boolean }
@@ -723,18 +831,22 @@ export type Database = {
       league_standings: {
         Args: { target_league: string }
         Returns: {
+          drawn: number
           goals_against: number
           goals_for: number
+          lost: number
           played: number
           points: number
           rank: number
           team_id: string
+          won: number
         }[]
       }
       line_of: {
         Args: { pos: Database["public"]["Enums"]["player_position"] }
         Returns: Database["public"]["Enums"]["line_type"]
       }
+      match_inputs: { Args: { target_week: string }; Returns: Json }
       my_squad: {
         Args: { target_league: string; target_number?: number }
         Returns: Json
@@ -754,6 +866,10 @@ export type Database = {
       }
       set_protection: {
         Args: { target_league: string; target_player: string }
+        Returns: undefined
+      }
+      set_test_mode: {
+        Args: { enabled: boolean; target_league: string }
         Returns: undefined
       }
       shares_league: { Args: { other_user: string }; Returns: boolean }

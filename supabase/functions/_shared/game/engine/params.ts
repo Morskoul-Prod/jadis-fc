@@ -11,7 +11,7 @@ export const ENGINE = {
   /** Probabilité de but d'une occasion à force égale, face à un gardien « 3 étoiles ». */
   baseGoalChance: 0.11,
   goalKeeperExponent: 0.6,
-  goalChanceBounds: [0.02, 0.6] as const,
+  goalChanceBounds: [0.02, 0.3] as const,
   /** Avantage d'un style sur celui qu'il bat : occasions ×(1+x) pour lui, ×(1−x) pour l'autre. */
   styleEdge: 0.14,
   /** Lignes : force ∝ (nombre de joueurs / référence)^γ, pour que les formations aient des profils distincts. */

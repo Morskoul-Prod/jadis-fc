@@ -46,6 +46,18 @@ export const router = createRouter({
       component: () => import('@/features/squad/LineupView.vue'),
       props: true,
     },
+    {
+      path: '/ligues/:id/calendrier',
+      name: 'schedule',
+      component: () => import('@/features/match/ScheduleView.vue'),
+      props: true,
+    },
+    {
+      path: '/ligues/:id/matchs/:matchId',
+      name: 'match',
+      component: () => import('@/features/match/MatchView.vue'),
+      props: true,
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
