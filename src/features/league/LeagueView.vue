@@ -102,7 +102,6 @@ async function invite() {
 
 <template>
   <div class="flex flex-1 flex-col gap-6">
-    <RouterLink :to="{ name: 'home' }" class="text-sm text-muted">← Mes ligues</RouterLink>
 
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="!league && !error" class="text-muted">{{ loading ? 'Chargement…' : 'Ligue introuvable.' }}</p>

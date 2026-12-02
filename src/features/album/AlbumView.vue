@@ -28,7 +28,6 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-1 flex-col gap-5">
-    <RouterLink :to="{ name: 'home' }" class="text-sm text-muted">← Accueil</RouterLink>
     <h1 class="text-3xl">Mon album</h1>
     <p class="text-sm text-muted">Chaque joueur tiré entre dans l'album, avec la date de sa première apparition.</p>
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>

@@ -53,7 +53,6 @@ async function pick(axis: TrainingAxis) {
 
 <template>
   <div class="flex flex-1 flex-col gap-5">
-    <RouterLink :to="{ name: 'league', params: { id } }" class="text-sm text-muted">← Ligue</RouterLink>
     <header>
       <h1 class="text-3xl">Entraînement</h1>
       <p class="text-sm text-muted">

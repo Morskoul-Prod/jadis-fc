@@ -59,7 +59,6 @@ async function toggle(card: SquadCard) {
 
 <template>
   <div class="flex flex-1 flex-col gap-5">
-    <RouterLink :to="{ name: 'league', params: { id } }" class="text-sm text-muted">← Ligue</RouterLink>
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="loading" class="text-muted">Chargement…</p>
     <p v-else-if="!squad" class="rounded-xl bg-surface p-4 text-muted">

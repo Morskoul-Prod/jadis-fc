@@ -30,7 +30,7 @@ async function submit() {
 
 <template>
   <div class="space-y-6">
-    <RouterLink :to="{ name: 'home' }" class="text-sm text-muted">← Retour</RouterLink>
+    <RouterLink :to="{ name: 'my-leagues' }" class="text-sm text-muted">← Mes ligues</RouterLink>
     <h1 class="text-3xl">Créer une ligue</h1>
 
     <form class="space-y-4" @submit.prevent="submit">
