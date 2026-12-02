@@ -145,6 +145,7 @@ async function invite() {
         <RouterLink :to="{ name: 'squad', params: { id } }" class="btn-primary text-center">Mon groupe</RouterLink>
         <RouterLink :to="{ name: 'lineup', params: { id } }" class="btn-secondary text-center">Composition</RouterLink>
         <RouterLink :to="{ name: 'schedule', params: { id } }" class="btn-secondary text-center">Calendrier et résultats</RouterLink>
+        <RouterLink :to="{ name: 'objectives', params: { id } }" class="btn-secondary text-center">Objectifs</RouterLink>
       </nav>
 
       <section v-if="league.status !== 'lobby'" class="space-y-2">

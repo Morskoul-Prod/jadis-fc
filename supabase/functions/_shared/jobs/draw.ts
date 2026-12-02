@@ -15,6 +15,7 @@ type DrawInputs = {
     club_id: string
     is_bot: boolean
     standing: number | null
+    legend_boosts: Line[]
     protections: { player_id: string; line: Line }[]
   }[]
   played_any: boolean
@@ -63,13 +64,13 @@ export async function drawWeek(client: Rpc, weekId: string): Promise<{ done: boo
 
     let result: DrawResult | null = null
     try {
-      result = drawSquad({ pool, targetTotal: total, seed: teamSeed, protectedIds, excludedIds })
+      result = drawSquad({ pool, targetTotal: total, seed: teamSeed, protectedIds, excludedIds, legendBoostLines: team.legend_boosts })
     } catch {
       // Protégé devenu invalide (hors du club…) : on retombe sur un tirage sans protégé.
     }
     if (!result && protectedIds.length) {
       warnings.push(`${team.id} : protégés incompatibles avec le total ${total}, tirage sans protégé`)
-      result = drawSquad({ pool, targetTotal: total, seed: teamSeed, excludedIds })
+      result = drawSquad({ pool, targetTotal: total, seed: teamSeed, excludedIds, legendBoostLines: team.legend_boosts })
     }
     if (!result) throw new Error(`Tirage impossible pour l'équipe ${team.id} (total ${total})`)
 

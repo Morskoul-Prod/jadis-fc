@@ -10,11 +10,13 @@ import {
   type MySquad,
   type SquadCard,
 } from '@/lib/squad'
+import { fetchAcquiredLegends, type RecallableLegend } from '@/services/progress'
 import { clearProtection, fetchMySquad, setProtection } from '@/services/squad'
 import PlayerCard from './PlayerCard.vue'
 
 const props = defineProps<{ id: string }>()
 const squad = ref<MySquad | null>(null)
+const legends = ref<RecallableLegend[]>([])
 const loading = ref(true)
 const pending = ref(false)
 const error = ref('')
@@ -30,6 +32,7 @@ const chosen = computed(() => new Map((squad.value?.protections ?? []).map((p) =
 async function load() {
   try {
     squad.value = await fetchMySquad(props.id)
+    legends.value = squad.value ? await fetchAcquiredLegends(props.id) : []
   } catch (e) {
     error.value = leagueErrorMessage(e)
   } finally {
@@ -43,7 +46,7 @@ async function toggle(card: SquadCard) {
   error.value = ''
   pending.value = true
   try {
-    if (chosen.value.get(line) === card.player_id) await clearProtection(props.id, line)
+    if (chosen.value.get(line) === card.player_id || (card as { recalled?: boolean }).recalled) await clearProtection(props.id, line)
     else await setProtection(props.id, card.player_id)
   } catch (e) {
     error.value = leagueErrorMessage(e)
@@ -88,6 +91,22 @@ async function toggle(card: SquadCard) {
             @click="toggle(card)"
           >
             {{ chosen.get(group.line) === card.player_id ? 'Gardé' : 'Garder' }}
+          </button>
+        </PlayerCard>
+      </section>
+
+      <section v-if="legends.length" class="space-y-2">
+        <h2 class="text-lg">Légendes acquises</h2>
+        <p class="text-sm text-muted">Acquises pour de bon : rappelle-en une comme protégé de sa ligne. Elle compte dans le total.</p>
+        <PlayerCard v-for="card in legends" :key="card.player_id" :card="card">
+          <button
+            type="button"
+            class="rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-50"
+            :class="card.recalled ? 'border-action bg-action text-action-ink' : 'border-line'"
+            :disabled="pending"
+            @click="toggle(card)"
+          >
+            {{ card.recalled ? 'Rappelée' : 'Rappeler' }}
           </button>
         </PlayerCard>
       </section>

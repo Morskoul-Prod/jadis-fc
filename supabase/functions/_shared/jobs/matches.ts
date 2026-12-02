@@ -3,6 +3,7 @@ import { commentate } from '../game/engine/commentary.ts'
 import { simulateMatch, type EnginePlayer, type EngineTeam, type TrainingLevels } from '../game/engine/match.ts'
 import { formModifier, nextStreak } from '../game/form/form.ts'
 import type { FormationId, Style } from '../game/lineup/formations.ts'
+import { MATCH_OBJECTIVE_KEYS, OBJECTIVES, updateAfterMatch, type Progress } from '../game/objectives/objectives.ts'
 import { autoLineup, lineupErrors, randomLineup, type Lineup } from '../game/lineup/lineup.ts'
 import type { Position } from '../game/positions.ts'
 import { hashSeed } from '../game/random.ts'
@@ -30,6 +31,7 @@ type MatchInputs = {
     squad: SquadEntry[]
     training: TrainingLevels
     quiz_bonus: number
+    objectives: { key: string; progress: number; completed: boolean }[]
   }[]
 }
 
@@ -113,11 +115,30 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
     }
   })
 
+  // Objectifs : seules les équipes de managers y gagnent des bonus de légende.
+  const objectives = input.teams
+    .filter((team) => !team.is_bot)
+    .flatMap((team) => {
+      let progress: Progress = Object.fromEntries(team.objectives.map((o) => [o.key, o.progress]))
+      for (const match of matches) {
+        const row = input.matches.find((m) => m.id === match.id)!
+        if (row.home_team_id === team.id) progress = updateAfterMatch(progress, { goalsFor: match.home_goals, goalsAgainst: match.away_goals })
+        if (row.away_team_id === team.id) progress = updateAfterMatch(progress, { goalsFor: match.away_goals, goalsAgainst: match.home_goals })
+      }
+      return OBJECTIVES.filter((o) => MATCH_OBJECTIVE_KEYS.includes(o.key)).map((o) => ({
+        team_id: team.id,
+        key: o.key,
+        line: o.line,
+        target: o.target,
+        progress: progress[o.key] ?? 0,
+      }))
+    })
+
   const teams = [...prepared.entries()].map(([teamId, p]) => ({
     team_id: teamId,
     lineup: p.persist ? p.lineup : null,
     streaks: p.streaks,
   }))
 
-  return call<boolean>(client, 'apply_results', { target_week: weekId, payload: { teams, matches } })
+  return call<boolean>(client, 'apply_results', { target_week: weekId, payload: { teams, matches, objectives } })
 }

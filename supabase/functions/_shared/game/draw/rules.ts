@@ -26,3 +26,6 @@ export const LEGEND_ODDS = { none: 0.6, one: 0.32 } as const // le reste : deux
 /** Semaines types : elles gonflent une ligne et améliorent sa qualité. */
 export const WEEK_PROFILES = ['balanced', 'concrete', 'fire', 'midfield'] as const
 export type WeekProfile = (typeof WEEK_PROFILES)[number]
+
+/** Par objectif rempli : chance de tirer en plus une légende à la ligne de l'objectif (conception §9). */
+export const OBJECTIVE_LEGEND_CHANCE = 0.2

@@ -39,6 +39,94 @@ export type Database = {
   }
   public: {
     Tables: {
+      acquired_legends: {
+        Row: {
+          acquired_at: string
+          club_id: string
+          player_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acquired_at?: string
+          club_id: string
+          player_id: string
+          user_id: string
+        }
+        Update: {
+          acquired_at?: string
+          club_id?: string
+          player_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "acquired_legends_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "acquired_legends_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "acquired_legends_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      album_entries: {
+        Row: {
+          club_id: string
+          first_seen_at: string
+          player_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          first_seen_at?: string
+          player_id: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          first_seen_at?: string
+          player_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "album_entries_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "album_entries_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "album_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_ratings: {
         Row: {
           club_id: string
@@ -227,6 +315,56 @@ export type Database = {
         }
         Relationships: []
       }
+      honours: {
+        Row: {
+          club_id: string
+          created_at: string
+          id: string
+          kind: string
+          league_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          created_at?: string
+          id?: string
+          kind?: string
+          league_id: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          league_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "honours_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "honours_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leagues: {
         Row: {
           created_at: string
@@ -383,6 +521,42 @@ export type Database = {
             columns: ["week_id"]
             isOneToOne: false
             referencedRelation: "weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      objective_progress: {
+        Row: {
+          completed_at: string | null
+          key: string
+          line: Database["public"]["Enums"]["line_type"]
+          progress: number
+          target: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          key: string
+          line: Database["public"]["Enums"]["line_type"]
+          progress?: number
+          target: number
+          team_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          key?: string
+          line?: Database["public"]["Enums"]["line_type"]
+          progress?: number
+          target?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "objective_progress_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -847,6 +1021,8 @@ export type Database = {
         Returns: Database["public"]["Enums"]["line_type"]
       }
       match_inputs: { Args: { target_week: string }; Returns: Json }
+      my_acquired_legends: { Args: { target_league: string }; Returns: Json }
+      my_album: { Args: Record<PropertyKey, never>; Returns: Json }
       my_squad: {
         Args: { target_league: string; target_number?: number }
         Returns: Json

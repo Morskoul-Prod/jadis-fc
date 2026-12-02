@@ -58,6 +58,13 @@ export const router = createRouter({
       component: () => import('@/features/match/MatchView.vue'),
       props: true,
     },
+    {
+      path: '/ligues/:id/objectifs',
+      name: 'objectives',
+      component: () => import('@/features/league/ObjectivesView.vue'),
+      props: true,
+    },
+    { path: '/album', name: 'album', component: () => import('@/features/album/AlbumView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

@@ -2,7 +2,7 @@
 import { LINE_BY_POSITION, POSITIONS, type Line, type Position } from '../positions.ts'
 import { createRng, pickOne, pickWeighted, shuffle, type Rng } from '../random.ts'
 import { isLegend, type Stars } from '../rating/rating.ts'
-import { LEGEND_ODDS, SQUAD, SQUAD_MINIMUMS, WEEK_PROFILES, type WeekProfile } from './rules.ts'
+import { LEGEND_ODDS, OBJECTIVE_LEGEND_CHANCE, SQUAD, SQUAD_MINIMUMS, WEEK_PROFILES, type WeekProfile } from './rules.ts'
 
 export type DrawPlayer = { id: string; position: Position; stars: Stars }
 
@@ -18,6 +18,8 @@ export type DrawInput = {
   excludedIds?: string[]
   /** Semaine type ; tirée au sort si absente. */
   profile?: WeekProfile
+  /** Lignes des objectifs remplis : chacune augmente la chance d'une légende à ce poste. */
+  legendBoostLines?: Line[]
 }
 
 export type DrawResult = {
@@ -73,7 +75,7 @@ export function drawSquad(input: DrawInput): DrawResult | null {
   const free = available.filter((p) => !isLegend(p.stars))
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const squad = tryDraw(rng, profile, input.targetTotal, protectedPlayers, legends, free)
+    const squad = tryDraw(rng, profile, input.targetTotal, protectedPlayers, legends, free, input.legendBoostLines ?? [])
     if (squad) {
       return {
         playerIds: squad.map((p) => p.id),
@@ -94,14 +96,26 @@ function tryDraw(
   protectedPlayers: DrawPlayer[],
   legends: DrawPlayer[],
   free: DrawPlayer[],
+  boostLines: Line[],
 ): DrawPlayer[] | null {
   const fixed = [...protectedPlayers]
   const isGoalkeeper = (p: { position: Position }) => p.position === 'GB'
   const outfieldCount = () => fixed.filter((p) => !isGoalkeeper(p)).length
 
   // 1. « Une légende ? » puis laquelle : indépendant du club.
-  const wanted = Math.min(legendCount(rng), SQUAD.maxLegends - fixed.filter((p) => isLegend(p.stars)).length)
-  for (const legend of shuffle(rng, legends)) {
+  const room = SQUAD.maxLegends - fixed.filter((p) => isLegend(p.stars)).length
+  let wanted = Math.min(legendCount(rng), room)
+  // Objectifs remplis : chance supplémentaire d'une légende, de préférence à la ligne de l'objectif.
+  let preferred: Line | null = null
+  for (const line of boostLines) {
+    if (rng() < OBJECTIVE_LEGEND_CHANCE && legends.some((p) => LINE_BY_POSITION[p.position] === line)) {
+      wanted = Math.min(Math.max(wanted, 1), room)
+      preferred ??= line
+    }
+  }
+  const candidates = shuffle(rng, legends)
+  if (preferred) candidates.sort((a, b) => Number(LINE_BY_POSITION[b.position] === preferred) - Number(LINE_BY_POSITION[a.position] === preferred))
+  for (const legend of candidates) {
     if (fixed.filter((p) => isLegend(p.stars)).length - protectedPlayers.filter((p) => isLegend(p.stars)).length >= wanted) break
     const goalkeepers = fixed.filter(isGoalkeeper).length
     if (isGoalkeeper(legend) ? goalkeepers >= SQUAD.goalkeepers : outfieldCount() >= SQUAD.outfield) continue
