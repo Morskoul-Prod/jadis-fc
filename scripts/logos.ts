@@ -11,11 +11,15 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 // Page Wikipédia en français de chaque club de la base.
 const PAGES: Record<string, string> = {
+  angers: 'Angers Sporting Club de l\'Ouest',
   auxerre: 'AJ Auxerre',
   bordeaux: 'Girondins de Bordeaux',
   brest: 'Stade brestois 29',
+  'le-havre': 'Le Havre Athletic Club (football)',
+  'le-mans': 'Le Mans Football Club',
   lens: 'Racing Club de Lens',
   lille: 'Lille Olympique Sporting Club',
+  lorient: 'Football Club de Lorient',
   lyon: 'Olympique lyonnais',
   marseille: 'Olympique de Marseille',
   metz: 'Football Club de Metz',
@@ -23,12 +27,14 @@ const PAGES: Record<string, string> = {
   montpellier: 'Montpellier Hérault Sport Club',
   nantes: 'Football Club de Nantes',
   nice: 'OGC Nice',
+  'paris-fc': 'Paris Football Club',
   paris: 'Paris Saint-Germain Football Club',
   rennes: 'Stade rennais Football Club',
   'saint-etienne': 'Association sportive de Saint-Étienne',
   sochaux: 'Football Club Sochaux-Montbéliard',
   strasbourg: 'Racing Club de Strasbourg Alsace',
   toulouse: 'Toulouse Football Club',
+  troyes: 'Espérance sportive Troyes Aube Champagne',
 }
 // Identifiant générique : aucune donnée personnelle envoyée aux services.
 const HEADERS = { 'User-Agent': 'football-data-import/0.1', Accept: 'application/json' }
