@@ -58,3 +58,23 @@ export async function advanceLeague(leagueId: string) {
   }
   return data as { draws: number; matches: number; errors: string[] }
 }
+
+/** Notes et statistiques de chaque joueur pour un match (RLS : membres de la ligue). */
+export async function fetchMatchPlayerStats(matchId: string) {
+  const { data, error } = await supabase
+    .from('match_player_stats')
+    .select(
+      'team_id, player_id, player_name, slot, starter, minutes, goals, assists, saves, tackles, interceptions, blocks, clearances, key_passes, goals_conceded, clean_sheet, rating, man_of_the_match',
+    )
+    .eq('match_id', matchId)
+    .order('rating', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+/** Cumuls de saison par joueur pour toute la ligue ; le client en tire les classements (ligue ou équipe). */
+export async function fetchLeagueStats(leagueId: string) {
+  const { data, error } = await supabase.rpc('league_player_stats', { target_league: leagueId })
+  if (error) throw error
+  return data as unknown as import('@/lib/stats').PlayerSeasonStats[]
+}

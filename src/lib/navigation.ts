@@ -50,6 +50,7 @@ export function buildSections(leagueId: string | null, status: LeagueStatus | nu
       section('league', 'Ma ligue', 'trophy', [
         { label: 'Classement', route: 'league' },
         { label: 'Calendrier', route: 'schedule', also: ['match'] },
+        { label: 'Stats', route: 'stats' },
       ], true),
     )
     if (status && status !== 'lobby') {

@@ -69,6 +69,12 @@ export const router = createRouter({
           props: true,
         },
         {
+          path: '/ligues/:id/stats',
+          name: 'stats',
+          component: () => import('@/features/league/StatsView.vue'),
+          props: true,
+        },
+        {
           path: '/ligues/:id/objectifs',
           name: 'objectives',
           component: () => import('@/features/league/ObjectivesView.vue'),
