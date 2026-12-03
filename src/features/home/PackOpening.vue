@@ -272,6 +272,9 @@ const mainAction = computed(() => {
                   <div class="flex flex-1 flex-col items-center px-3 py-2 text-center">
                     <p class="font-display text-2xl leading-none font-black uppercase text-balance">{{ card.name }}</p>
                     <p class="mt-1 text-sm text-muted">{{ POSITION_LABELS[card.position] }}<template v-if="card.years"> · {{ card.years }}</template></p>
+                    <p v-if="card.appearances" class="text-sm font-semibold">
+                      {{ card.appearances }} {{ card.appearances > 1 ? 'matchs' : 'match' }} au club
+                    </p>
                     <p class="mt-auto text-2xl leading-none tracking-wide text-reward" :aria-label="`${card.stars} étoiles`">
                       {{ '★'.repeat(card.stars) }}<span class="text-line">{{ '★'.repeat(5 - card.stars) }}</span>
                     </p>
