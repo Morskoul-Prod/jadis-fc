@@ -41,6 +41,7 @@ const snap = computed(() => {
     caption: e.caption,
     flash: e.flash > 0,
     ended: e.ended,
+    halfTime: e.halfTime,
     feed: e.feed,
     slow: e.slowMotion,
   }
@@ -76,7 +77,7 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
         <span class="mr-1 inline-block size-2.5 rounded-full" :style="{ background: COLORS.away.fill }" /> {{ awayName }}
       </span>
     </div>
-    <p class="text-center text-sm font-bold tracking-wider text-action">{{ snap.ended ? 'Terminé' : `${snap.clock}'` }}</p>
+    <p class="text-center text-sm font-bold tracking-wider text-action">{{ snap.ended ? 'Terminé' : snap.halfTime ? 'Mi-temps' : `${snap.clock}'` }}</p>
 
     <div class="relative overflow-hidden rounded-2xl border-2" :class="snap.slow ? 'border-reward' : 'border-line'">
       <svg :class="{ 'slow-pitch': snap.slow }" :viewBox="`0 0 ${PITCH.w} ${PITCH.h}`" class="block h-auto w-full" role="img" aria-label="Terrain : position des joueurs et du ballon">

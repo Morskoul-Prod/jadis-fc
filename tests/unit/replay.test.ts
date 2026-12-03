@@ -155,6 +155,50 @@ describe('ReplayEngine', () => {
     expect(engine.score).toEqual({ home: 2, away: 1 })
   })
 
+  it('les équipes changent de côté à la mi-temps', () => {
+    const engine = new ReplayEngine(input())
+    const homeKeeper = engine.team('home')[0]!
+    const awayKeeper = engine.team('away')[0]!
+    expect(homeKeeper.bx).toBeLessThan(PITCH.w / 2)
+    let sawHalfTime = false
+    for (let t = 0; t < 600 * 30 && !engine.ended; t++) {
+      engine.tick(1 / 30)
+      if (engine.halfTime) {
+        sawHalfTime = true
+        // Toutes les actions de la première période sont jouées avant la pause.
+        expect(engine.feed.map((f) => f.minute)).toEqual([37, 23, 8])
+        expect(engine.clock).toBe(45)
+      }
+    }
+    expect(sawHalfTime).toBe(true)
+    expect(engine.half).toBe(2)
+    expect(homeKeeper.bx).toBeGreaterThan(PITCH.w / 2)
+    expect(awayKeeper.bx).toBeLessThan(PITCH.w / 2)
+    expect(engine.score).toEqual({ home: 2, away: 1 })
+  })
+
+  it('en seconde période, l’équipe à domicile tire vers la gauche', () => {
+    const engine = new ReplayEngine(input({ events: [{ minute: 70, side: 'home', kind: 'goal', shooter: 9, assist: null, text: 'x' }] }))
+    engine.slowMotionEnabled = false
+    let lastBallX = engine.ball.x
+    for (let t = 0; t < 600 * 30 && engine.score.home === 0; t++) {
+      lastBallX = engine.ball.x
+      engine.tick(1 / 30)
+    }
+    expect(engine.half).toBe(2)
+    expect(engine.lastShotDistance).toBeLessThanOrEqual(28)
+    // Juste avant le but, le ballon est dans le but de gauche.
+    expect(lastBallX).toBeLessThan(5)
+  })
+
+  it('« action suivante » s’arrête à la mi-temps', () => {
+    const engine = new ReplayEngine(input({ events: [{ minute: 60, side: 'home', kind: 'miss', shooter: 9, assist: null, text: 'x' }] }))
+    engine.skipToNextAction()
+    for (let i = 0; i < 30 && !engine.halfTime; i++) engine.tick(1 / 30)
+    expect(engine.halfTime).toBe(true)
+    expect(engine.feed).toEqual([])
+  })
+
   it('reset repart du coup d’envoi', () => {
     const engine = new ReplayEngine(input())
     play(engine)

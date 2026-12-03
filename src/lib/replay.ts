@@ -46,6 +46,8 @@ export type Mode = 'flow' | 'action' | 'hold' | 'slowmo' | 'end'
 
 /** Ralenti d'un but : l'action est rejouée à cette fraction de la vitesse réelle, puis le match reprend. */
 export const SLOW_MOTION = 0.45
+/** Pause de la mi-temps (secondes de rediffusion) : les équipes changent de côté pendant ce temps. */
+const HALF_TIME_BREAK = 3
 /** Durée de l'action gardée pour le ralenti (secondes de rediffusion, avant le but). */
 const SLOW_WINDOW = 2.4
 /** Une image enregistrée pendant l'action : positions des 22 joueurs, du ballon et du porteur. */
@@ -54,7 +56,6 @@ type SlowMotion = { frames: Frame[]; t: number; minute: number; side: Side; rest
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
-const dirOf = (side: Side) => (side === 'home' ? 1 : -1)
 const other = (side: Side): Side => (side === 'home' ? 'away' : 'home')
 
 export function seededRandom(seed: number) {
@@ -127,6 +128,10 @@ export class ReplayEngine {
   time = 0
   /** Ralentis activés (rediffusion des buts). */
   slowMotionEnabled = true
+  /** Période en cours : en seconde période, les équipes ont changé de côté. */
+  half: 1 | 2 = 1
+  /** Pause de la mi-temps en cours. */
+  halfTime = false
 
   private rand: () => number
   private queue: Move[] = []
@@ -146,6 +151,16 @@ export class ReplayEngine {
     this.input = input
     this.rand = seededRandom(input.seed)
     this.reset()
+  }
+
+  /** Sens d'attaque (x croissant = 1) : l'équipe à domicile attaque vers la droite en première période. */
+  private dirOf(side: Side) {
+    return (side === 'home' ? 1 : -1) * (this.half === 1 ? 1 : -1)
+  }
+
+  /** Abscisse du but attaqué par `side`. */
+  private goalXOf(side: Side) {
+    return this.dirOf(side) > 0 ? PITCH.w : 0
   }
 
   get ended() {
@@ -196,6 +211,8 @@ export class ReplayEngine {
     this.recordT = 0
     this.pendingSlow = null
     this.slow = null
+    this.half = 1
+    this.halfTime = false
   }
 
   team(side: Side) {
@@ -265,8 +282,11 @@ export class ReplayEngine {
   /** Saute jusqu'à juste avant la prochaine action marquante. */
   skipToNextAction() {
     const ev = this.input.events[this.nextEvent]
-    if (!ev || this.mode !== 'flow') return
-    this.clock = Math.max(this.clock, ev.minute - 0.3)
+    if (this.mode !== 'flow') return
+    // En première période, on s'arrête à la mi-temps si la prochaine action est après la pause.
+    if (this.half === 1 && (!ev || ev.minute > 45)) this.clock = Math.max(this.clock, 45)
+    else if (ev) this.clock = Math.max(this.clock, ev.minute - 0.3)
+    else return
     this.queue = []
     this.cur = null
   }
@@ -277,7 +297,7 @@ export class ReplayEngine {
   }
 
   private pass(who: ReplayPlayer, dur: number, arc = 0.8) {
-    this.queue.push({ to: { x: who.x + dirOf(who.side) * 1.3, y: who.y }, dur, arc, who, ease: true })
+    this.queue.push({ to: { x: who.x + this.dirOf(who.side) * 1.3, y: who.y }, dur, arc, who, ease: true })
   }
 
   private nextPass() {
@@ -295,7 +315,7 @@ export class ReplayEngine {
       }
     }
     this.poss = carrier.side
-    const dir = dirOf(carrier.side)
+    const dir = this.dirOf(carrier.side)
     const candidates = this.team(carrier.side)
       .filter((p) => p !== carrier)
       .map((p) => {
@@ -321,8 +341,8 @@ export class ReplayEngine {
     this.clock = ev.minute
     const att = this.team(ev.side)
     const def = this.team(other(ev.side))
-    const dir = dirOf(ev.side)
-    const goalX = ev.side === 'home' ? PITCH.w : 0
+    const dir = this.dirOf(ev.side)
+    const goalX = this.goalXOf(ev.side)
     const shooter = att[ev.shooter] ?? att.find((p) => LINE_BY_POSITION[p.pos] === 'attack') ?? att[att.length - 1]!
     const assist = ev.assist != null ? (att[ev.assist] ?? null) : null
     const keeper = def[0]!
@@ -429,12 +449,41 @@ export class ReplayEngine {
     if (this.carrier) this.poss = this.carrier.side
   }
 
+  /** Coup de sifflet de la mi-temps : les deux équipes rejoignent l'autre moitié de terrain pendant la pause. */
+  private startHalfTime() {
+    this.half = 2
+    this.halfTime = true
+    this.clock = 45
+    this.mode = 'hold'
+    this.holdLeft = HALF_TIME_BREAK
+    this.queue = []
+    this.cur = null
+    this.carrier = null
+    this.ball = { x: PITCH.w / 2, y: PITCH.h / 2, z: 0 }
+    this.caption = `Mi-temps : ${this.score.home} - ${this.score.away}. Les équipes changent de côté.`
+    for (const p of this.players) {
+      p.bx = PITCH.w - p.bx
+      p.by = PITCH.h - p.by
+      p.override = null
+    }
+  }
+
+  /** Reprise : l'équipe à l'extérieur donne le coup d'envoi de la seconde période. */
+  private endHalfTime() {
+    this.halfTime = false
+    const away = this.team('away')
+    this.carrier = away.find((p) => p.pos === 'MIL') ?? away[1] ?? null
+    if (this.carrier) this.poss = this.carrier.side
+    this.caption = 'Reprise de la seconde période.'
+  }
+
   private advance(dt: number) {
     this.time += dt
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt)
     if (this.mode === 'hold') {
       this.holdLeft -= dt
       if (this.holdLeft <= 0) {
+        if (this.halfTime) this.endHalfTime()
         const slow = this.pendingSlow
         this.pendingSlow = null
         if (slow && this.slowMotionEnabled) {
@@ -451,6 +500,11 @@ export class ReplayEngine {
     if (this.mode === 'flow') {
       this.clock += dt * MIN_PER_SEC
       const ev = this.input.events[this.nextEvent]
+      // Les actions de la 45e (temps additionnel compris) se jouent avant la pause.
+      if (this.half === 1 && this.clock >= 45 && (!ev || ev.minute > 45) && !this.cur && !this.queue.length) {
+        this.startHalfTime()
+        return
+      }
       if (ev && this.clock >= ev.minute - 0.2 && !this.cur && !this.queue.length) {
         this.nextEvent++
         this.startAction(ev)
@@ -483,7 +537,7 @@ export class ReplayEngine {
       this.ball.z = 0
       if (this.carrier) {
         const k = Math.min(1, dt * 8)
-        this.ball.x += (this.carrier.x + dirOf(this.carrier.side) * 1.3 - this.ball.x) * k
+        this.ball.x += (this.carrier.x + this.dirOf(this.carrier.side) * 1.3 - this.ball.x) * k
         this.ball.y += (this.carrier.y - this.ball.y) * k
       }
       if (this.mode === 'flow' && !this.queue.length) {
@@ -498,7 +552,7 @@ export class ReplayEngine {
 
   private movePlayers(dt: number) {
     for (const p of this.players) {
-      const dir = dirOf(p.side)
+      const dir = this.dirOf(p.side)
       const keeper = p.pos === 'GB'
       let tx: number
       let ty: number
