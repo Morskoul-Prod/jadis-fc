@@ -48,8 +48,6 @@ export type Mode = 'flow' | 'action' | 'hold' | 'slowmo' | 'end'
 
 /** Ralenti d'un but : l'action est rejouée à cette fraction de la vitesse réelle, puis le match reprend. */
 export const SLOW_MOTION = 0.45
-/** Au coup de sifflet final, chaque équipe se range dans sa moitié : écart à son but multiplié par ce facteur. */
-const END_SCALE = 0.47
 /** Durée de l'action gardée pour le ralenti (secondes de rediffusion, avant le but). */
 const SLOW_WINDOW = 2.4
 /** Une image enregistrée pendant l'action : positions des 22 joueurs, du ballon et du porteur. */
@@ -79,6 +77,8 @@ export function hashSeed(text: string) {
 
 const SIDE_RANK: Partial<Record<Position, number>> = { DG: 0, DC: 1, DD: 2 }
 const LINE_X = { goal: 5, defence: 22, midfield: 44, attack: 70 } as const
+/** Distance au but de chaque ligne au coup de sifflet final : chaque équipe tient dans sa moitié, lignes bien espacées pour les noms. */
+const END_LINE_X = { goal: 4, defence: 16, midfield: 31, attack: 44 } as const
 
 /**
  * Place les onze d'une équipe qui attaque vers la droite (x croissant). Vue du dessus, l'arrière gauche est en haut :
@@ -510,8 +510,10 @@ export class ReplayEngine {
   endSpot(p: ReplayPlayer) {
     const keeper = this.team(p.side)[0]
     const left = (keeper?.bx ?? (p.side === 'home' ? 0 : PITCH.w)) < PITCH.w / 2
-    const x = left ? 2 + p.bx * END_SCALE : PITCH.w - 2 - (PITCH.w - p.bx) * END_SCALE
-    return { x, y: p.by }
+    const line = LINE_BY_POSITION[p.pos] as keyof typeof LINE_X
+    // On garde, réduit de moitié, le décalage du joueur dans sa ligne (latéraux, avant-centre d'un trio).
+    const fromGoal = END_LINE_X[line] + ((left ? p.bx : PITCH.w - p.bx) - LINE_X[line]) * 0.5
+    return { x: left ? fromGoal : PITCH.w - fromGoal, y: p.by }
   }
 
   private movePlayers(dt: number) {

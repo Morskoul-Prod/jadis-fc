@@ -6,18 +6,13 @@ import { ratingTone } from '@/lib/stats'
 const props = defineProps<{ input: ReplayInput; homeName: string; awayName: string; ratings?: Map<string, PitchRating> }>()
 
 const COLORS = { home: { fill: '#35d0ba', ink: '#062b26' }, away: { fill: '#ffc93c', ink: '#10233f' } } as const
-/** Couleurs des notes, mêmes paliers que la liste sous le terrain (charte : reward, action, night-deep, danger). */
-const TONES = {
-  great: { fill: '#ffc93c', ink: '#0a1830' },
-  good: { fill: '#35d0ba', ink: '#062b26' },
-  average: { fill: '#0a1830', ink: '#fff8ec' },
-  poor: { fill: '#ffb4a2', ink: '#0a1830' },
-} as const
-/** Nom court sous le joueur : sans le prénom (« Bernard Lama » → « Lama »), 12 caractères au plus. */
+/** Couleur du chiffre de la note, mêmes paliers que la liste sous le terrain (charte : reward, action, ink, danger). */
+const TONES = { great: '#ffc93c', good: '#35d0ba', average: '#fff8ec', poor: '#ffb4a2' } as const
+/** Nom court sous le joueur : sans le prénom (« Bernard Lama » → « Lama »), 10 caractères au plus. */
 function shortName(name: string) {
   const parts = name.trim().split(/\s+/)
   const last = parts.length > 1 ? parts.slice(1).join(' ') : name
-  return last.length > 12 ? `${last.slice(0, 11)}.` : last
+  return last.length > 10 ? `${last.slice(0, 9)}.` : last
 }
 const formatRating = (r: number) => r.toFixed(1).replace('.', ',')
 const SPEEDS = [1, 2, 4]
@@ -119,26 +114,28 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
         <rect :x="PITCH.w - 1" y="30.3" width="1.2" height="7.4" fill="rgba(255,255,255,.35)" />
 
         <g v-for="p in snap.players" :key="p.id" :transform="`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`">
-          <circle r="2.3" :fill="COLORS[p.side].fill" stroke="#0a1830" stroke-width=".35" />
-          <text y=".7" text-anchor="middle" font-size="1.7" font-weight="700" :fill="COLORS[p.side].ink" font-family="Inter, sans-serif">{{ p.pos }}</text>
-          <!-- Fin du match : note (couleur selon le palier), nom et étoile de l'homme du match -->
+          <!-- Fin du match : la pastille devient la note (chiffre à la couleur du palier, liseré aux couleurs de l'équipe), nom en dessous -->
           <template v-if="p.note">
-            <text v-if="p.note.motm" x="2" y="-1.2" font-size="2.4" fill="#ffc93c" stroke="#0a1830" stroke-width=".5" paint-order="stroke">★</text>
-            <rect x="-2.7" y="2.7" width="5.4" height="2.7" rx=".7" :fill="p.note.tone.fill" stroke="#0a1830" stroke-width=".25" />
-            <text y="4.6" text-anchor="middle" font-size="1.9" font-weight="800" :fill="p.note.tone.ink" font-family="Inter, sans-serif">{{ p.note.text }}</text>
+            <circle r="3.2" fill="#0a1830" :stroke="COLORS[p.side].fill" stroke-width=".9" />
+            <text y="1" text-anchor="middle" font-size="2.8" font-weight="800" :fill="p.note.tone" font-family="Inter, sans-serif">{{ p.note.text }}</text>
+            <text v-if="p.note.motm" x="2.4" y="-2.1" font-size="3" fill="#ffc93c" stroke="#0a1830" stroke-width=".6" paint-order="stroke">★</text>
             <text
-              y="7.4"
+              y="6.1"
               text-anchor="middle"
-              font-size="1.6"
-              font-weight="600"
+              font-size="2.5"
+              font-weight="700"
               fill="#fff"
               stroke="#0a1830"
-              stroke-width=".5"
+              stroke-width=".7"
               paint-order="stroke"
               font-family="Inter, sans-serif"
             >
               {{ p.note.name }}
             </text>
+          </template>
+          <template v-else>
+            <circle r="2.3" :fill="COLORS[p.side].fill" stroke="#0a1830" stroke-width=".35" />
+            <text y=".7" text-anchor="middle" font-size="1.7" font-weight="700" :fill="COLORS[p.side].ink" font-family="Inter, sans-serif">{{ p.pos }}</text>
           </template>
         </g>
 
