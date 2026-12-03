@@ -199,6 +199,21 @@ describe('ReplayEngine', () => {
     expect(engine.feed).toEqual([])
   })
 
+  it('au coup de sifflet final, chacun regagne sa place (affichage des notes)', () => {
+    const engine = new ReplayEngine(input())
+    play(engine)
+    for (let i = 0; i < 5 * 30; i++) engine.tick(1 / 30)
+    expect(engine.carrier).toBeNull()
+    for (const p of engine.players) {
+      const spot = engine.endSpot(p)
+      expect(Math.abs(p.x - spot.x)).toBeLessThan(0.5)
+      expect(Math.abs(p.y - spot.y)).toBeLessThan(0.5)
+      // Chaque équipe dans sa moitié de seconde période : les deux onze ne se mélangent pas.
+      if (p.side === 'home') expect(p.x).toBeGreaterThan(PITCH.w / 2)
+      else expect(p.x).toBeLessThan(PITCH.w / 2)
+    }
+  })
+
   it('reset repart du coup d’envoi', () => {
     const engine = new ReplayEngine(input())
     play(engine)
