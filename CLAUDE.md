@@ -54,3 +54,11 @@ Node 22 (`.nvmrc`). Base : projet Supabase cloud (pas de Docker).
 - `npm test` (unitaires + base PGlite) · `npm run test:rls` (intégration, utilise `.env`)
 - `npm run db:push` (migrations) · `npm run db:types` (types TypeScript)
 - Ces deux scripts visent le projet de `.env`. Ne jamais lancer `supabase db push`, `db pull` ou `migration repair` en choisissant un projet à la main : le compte CLI contient ceux d'autres applications (`dnf-*`).
+
+## Corriger les données d'un club
+- **La relecture et la correction des CSV sont faites à la main par l'utilisateur. Claude ne modifie jamais `data/*.csv` (ni ne relance `wikidata`, `import` ou `logos` dessus) sauf demande explicite.**
+- Fichier à éditer : `data/<club>.csv` (lu par `npm run import`). Colonnes : identité/poste (`name`, `birth_date`, `position`, `secondary_positions`), passage au club (`start_year`, `end_year`, `appearances`, `goals`), niveau (`international_caps`, `top_flight_appearances`, `best_level`, `career_appearances`, `career_goals`), note (`stars_override` prime sur `computed_stars`), `trait`, photo (`photo_url`, `photo_author`, `photo_license`), `to_check` (champs douteux).
+- Fichiers d'aide, lecture seule : `data/<club>-desaccords.csv` (Wikidata ≠ Wikipédia, valeur retenue en `kept`), `data/<club>-ecartes.csv` (joueurs écartés ; recopier la ligne dans `<club>.csv` pour réintégrer), `data/<club>-incomplets.csv` (année d'arrivée inconnue ; à ajouter à la main dans `<club>.csv`, lien Wikidata fourni).
+- Appliquer : `npm run import -- <club> data/<club>.csv --dry-run`, puis sans `--dry-run`.
+- Ne jamais relancer `npm run wikidata -- <club> --force` après une correction manuelle (écrase le fichier).
+- Logos : `data/logos-<club>/`, fichiers par époque, puis `npm run logos -- <club> --dir=... --source=...`.
