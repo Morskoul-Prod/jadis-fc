@@ -76,6 +76,32 @@ export function parseList(wikitext: string): WikiEntry[] {
   })
 }
 
+/**
+ * Autre mise en forme (Olympique lyonnais) : joueur, né en, nationalité, poste, saisons, matchs, buts, sélection.
+ * Pas de détail par championnat : seuls les matchs et buts au club sont lus.
+ */
+export function parseSeasonsList(wikitext: string): WikiEntry[] {
+  return wikitext.split('\n').flatMap((line) => {
+    if (!line.startsWith('|') || line.startsWith('|-') || line.startsWith('|+')) return []
+    const cells = line.split('||').map((cell) => cell.replace(/^\s*\|\s*/, '').trim())
+    if (cells.length < 7) return []
+    const [nameCell = '', , , , seasonCell = '', matchCell = '', goalCell = ''] = cells
+    const link = nameCell.match(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/)
+    const name = clean(nameCell.replace(/\{\{[^}]*\}\}/g, '')).trim()
+    const dates = periods(seasonCell)
+    if (!name || !dates.length) return []
+    const matches = total(counts(matchCell), 'matches')
+    const goals = total(counts(goalCell), 'matches')
+    const spells = dates.map((period, i): WikiSpell => ({
+      ...period,
+      matches: i === 0 ? matches : null,
+      goals: i === 0 ? goals : null,
+      partial: false,
+    }))
+    return [{ name, title: link?.[1]!.trim() ?? null, spells, topFlight: null, caps: null }]
+  })
+}
+
 /** Libellés de poste de l'infobox d'un joueur, dans l'ordre. */
 export function infoboxPositions(wikitext: string): string[] {
   const field = wikitext.match(/^\s*\|\s*(?:position|poste)\s*=(.*)$/im)?.[1] ?? ''

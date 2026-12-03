@@ -6,7 +6,7 @@ import { isEligibleStint } from '../supabase/functions/_shared/game/eligibility.
 import { OPTIONAL_COLUMNS, REQUIRED_COLUMNS } from '../supabase/functions/_shared/game/import/club.ts'
 import { selectSquad } from './wikidata/select.ts'
 import { convert, nationalCaps, toCsv, type Photo, type RawPlayer, type Sheet, type Target, type Team } from './wikidata/transform.ts'
-import { infoboxPositions, mergeEntry, parseList, type Disagreement, type WikiEntry } from './wikipedia/list.ts'
+import { infoboxPositions, mergeEntry, parseList, parseSeasonsList, type Disagreement, type WikiEntry } from './wikipedia/list.ts'
 
 const CLUBS: Record<string, Target> = {
   // Saisons dans l'élite saisies à la main : à vérifier pour tout nouveau club.
@@ -14,6 +14,12 @@ const CLUBS: Record<string, Target> = {
     team: 'Q218372',
     wikipediaList: 'Liste_des_joueurs_du_Stade_brestois_29',
     topFlight: [[1979, 1980], [1981, 1988], [1989, 1991], [2010, 2013], [2019, null]],
+  },
+  lyon: {
+    team: 'Q704',
+    wikipediaList: "Liste_des_joueurs_de_l'Olympique_lyonnais",
+    listFormat: 'seasons',
+    topFlight: [[1954, 1983], [1989, null]],
   },
 }
 // Identifiant générique : aucune donnée personnelle envoyée aux services.
@@ -74,7 +80,7 @@ if (target.wikipediaList) {
   console.log('Liste Wikipédia…')
   const wikipedia = 'https://fr.wikipedia.org/w/api.php'
   const list = await post(wikipedia, { action: 'parse', page: target.wikipediaList, prop: 'wikitext', format: 'json', formatversion: '2' })
-  entries = parseList(list.parse?.wikitext ?? '')
+  entries = (target.listFormat === 'seasons' ? parseSeasonsList : parseList)(list.parse?.wikitext ?? '')
   if (!entries.length) fail('Liste Wikipédia vide ou illisible : la page a peut-être changé.')
   const links = [...new Set(entries.flatMap((e) => e.title ?? []))]
   console.log(`  ${entries.length} joueurs, ${links.length} fiches…`)
