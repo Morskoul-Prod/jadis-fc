@@ -1,6 +1,7 @@
 // Matchs d'une semaine : compositions manquantes, simulation, résumés, forme (conception §3, §7, §10).
 import { commentate } from '../game/engine/commentary.ts'
 import { simulateMatch, type EnginePlayer, type EngineTeam } from '../game/engine/match.ts'
+import { computePerformance, manOfTheMatch } from '../game/performance/performance.ts'
 import { formModifier, nextStreak } from '../game/form/form.ts'
 import type { FormationId, Style } from '../game/lineup/formations.ts'
 import { MATCH_OBJECTIVE_KEYS, OBJECTIVES, updateAfterMatch, type Progress } from '../game/objectives/objectives.ts'
@@ -141,6 +142,9 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
     const seed = hashSeed(m.id)
     const result = simulateMatch(home.engine, away.engine, seed)
     const commentary = commentate(result, { home: home.engine.name, away: away.engine.name }, seed)
+    const performances = computePerformance(result, { home: home.engine, away: away.engine })
+    const best = manOfTheMatch(performances)
+    const teamOf = { home: m.home_team_id, away: m.away_team_id }
     return {
       id: m.id,
       seed,
@@ -150,6 +154,27 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
       stats: { ...result.stats, substitutions: result.substitutions },
       events: result.events,
       commentary,
+      player_stats: performances.map((p) => ({
+        player_id: p.playerId,
+        team_id: teamOf[p.side],
+        player_name: p.name,
+        slot: p.slot,
+        starter: p.starter,
+        minutes: p.minutes,
+        goals: p.goals,
+        assists: p.assists,
+        shots: p.shots,
+        saves: p.saves,
+        tackles: p.tackles,
+        interceptions: p.interceptions,
+        blocks: p.blocks,
+        clearances: p.clearances,
+        key_passes: p.keyPasses,
+        goals_conceded: p.goalsConceded,
+        clean_sheet: p.cleanSheet,
+        rating: p.rating,
+        man_of_the_match: p === best,
+      })),
     }
   })
 

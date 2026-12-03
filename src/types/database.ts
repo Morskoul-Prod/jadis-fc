@@ -504,6 +504,79 @@ export type Database = {
           },
         ]
       }
+      match_player_stats: {
+        Row: {
+          assists: number
+          blocks: number
+          clean_sheet: boolean
+          clearances: number
+          goals: number
+          goals_conceded: number
+          interceptions: number
+          key_passes: number
+          league_id: string
+          man_of_the_match: boolean
+          match_id: string
+          minutes: number
+          player_id: string
+          player_name: string
+          rating: number
+          saves: number
+          shots: number
+          slot: Database["public"]["Enums"]["player_position"]
+          starter: boolean
+          tackles: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assists?: number
+          blocks?: number
+          clean_sheet?: boolean
+          clearances?: number
+          goals?: number
+          goals_conceded?: number
+          interceptions?: number
+          key_passes?: number
+          league_id: string
+          man_of_the_match?: boolean
+          match_id: string
+          minutes: number
+          player_id: string
+          player_name: string
+          rating: number
+          saves?: number
+          shots?: number
+          slot: Database["public"]["Enums"]["player_position"]
+          starter: boolean
+          tackles?: number
+          team_id: string
+        }
+        Update: {
+          assists?: number
+          blocks?: number
+          clean_sheet?: boolean
+          clearances?: number
+          goals?: number
+          goals_conceded?: number
+          interceptions?: number
+          key_passes?: number
+          league_id?: string
+          man_of_the_match?: boolean
+          match_id?: string
+          minutes?: number
+          player_id?: string
+          player_name?: string
+          rating?: number
+          saves?: number
+          shots?: number
+          slot?: Database["public"]["Enums"]["player_position"]
+          starter?: boolean
+          tackles?: number
+          team_id?: string
+        }
+        Relationships: []
+      }
       matches: {
         Row: {
           away_goals: number | null
@@ -1205,6 +1278,32 @@ export type Database = {
       generate_invite_code: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      league_player_stats: {
+        Args: { target_league: string }
+        Returns: {
+          assists: number
+          average_rating: number
+          best_rating: number
+          blocks: number
+          clean_sheets: number
+          clearances: number
+          goals: number
+          goals_conceded: number
+          interceptions: number
+          key_passes: number
+          mans_of_the_match: number
+          matches: number
+          minutes: number
+          player_id: string
+          player_name: string
+          saves: number
+          shots: number
+          slot: Database["public"]["Enums"]["player_position"]
+          starts: number
+          tackles: number
+          team_id: string
+        }[]
       }
       get_standings: {
         Args: { target_league: string }

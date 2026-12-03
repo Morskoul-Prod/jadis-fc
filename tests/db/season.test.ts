@@ -137,3 +137,29 @@ describe('mode test', () => {
     await expect(t.as(users[1]!, (tx) => tx.query('select advance_league($1)', [leagueId]))).rejects.toThrow(/not_owner/)
   })
 })
+
+describe('notes des joueurs', () => {
+  it('enregistre une fiche par joueur ayant joué et un seul homme du match par rencontre', async () => {
+    const motm = await rows<{ match_id: string; n: number }>(
+      `select match_id, count(*)::int n from match_player_stats where league_id = $1 and man_of_the_match group by match_id`,
+      [leagueId],
+    )
+    expect(motm).toHaveLength(30)
+    expect(motm.every((r) => r.n === 1)).toBe(true)
+    const [goals] = await rows<{ n: number }>(`select coalesce(sum(goals), 0)::int n from match_player_stats where league_id = $1`, [leagueId])
+    const [scored] = await rows<{ n: number }>(`select sum(home_goals + away_goals)::int n from matches where league_id = $1`, [leagueId])
+    expect(goals!.n).toBe(scored!.n)
+    const [bad] = await rows<{ n: number }>(`select count(*)::int n from match_player_stats where league_id = $1 and (rating < 3 or rating > 10)`, [leagueId])
+    expect(bad!.n).toBe(0)
+  })
+
+  it('cumuls de saison réservés aux membres de la ligue', async () => {
+    const stats = await t.as(users[0]!, async (tx) => (await tx.query<any>('select * from league_player_stats($1)', [leagueId])).rows)
+    expect(stats.length).toBeGreaterThan(20)
+    expect(stats.every((s: any) => s.matches >= 1 && Number(s.average_rating) >= 3)).toBe(true)
+    const outsider = await t.createUser('intrus')
+    await expect(t.as(outsider, (tx) => tx.query('select * from league_player_stats($1)', [leagueId]))).rejects.toThrow()
+    const hidden = await t.as(outsider, async (tx) => (await tx.query('select 1 from match_player_stats')).rows)
+    expect(hidden).toHaveLength(0)
+  })
+})
