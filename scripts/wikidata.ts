@@ -6,7 +6,7 @@ import { isEligibleStint } from '../supabase/functions/_shared/game/eligibility.
 import { OPTIONAL_COLUMNS, REQUIRED_COLUMNS } from '../supabase/functions/_shared/game/import/club.ts'
 import { selectSquad } from './wikidata/select.ts'
 import { convert, nationalCaps, toCsv, type Photo, type RawPlayer, type Sheet, type Target, type Team } from './wikidata/transform.ts'
-import { infoboxPositions, mergeEntry, parseList, parseSeasonsList, type Disagreement, type WikiEntry } from './wikipedia/list.ts'
+import { infoboxPositions, mergeEntry, parseList, parseSeasonsList, parseTableList, type Disagreement, type WikiEntry } from './wikipedia/list.ts'
 
 const CLUBS: Record<string, Target> = {
   // Saisons dans l'élite saisies à la main : à vérifier pour tout nouveau club.
@@ -21,6 +21,38 @@ const CLUBS: Record<string, Target> = {
     listFormat: 'seasons',
     topFlight: [[1954, 1983], [1989, null]],
   },
+  // Saisons dans l'élite d'après Wikidata (participants de chaque saison de Ligue 1), à vérifier pour tout nouveau club.
+  angers: { team: 'Q845137', topFlight: [[1956, 1968], [1969, 1975], [1976, 1977], [1978, 1981], [1993, 1994], [2015, 2023], [2024, null]] },
+  auxerre: {
+    team: 'Q182876', wikipediaList: "Liste_des_joueurs_de_l'AJ_Auxerre",
+    topFlight: [[1980, 2012], [2022, 2023], [2024, null]],
+  },
+  'le-havre': { team: 'Q328658', topFlight: [[1950, 1954], [1959, 1962], [1985, 1988], [1991, 2000], [2002, 2003], [2008, 2009], [2023, null]] },
+  'le-mans': { team: 'Q210864', topFlight: [[2003, 2004], [2005, 2010], [2026, null]] },
+  lens: {
+    team: 'Q191843', wikipediaList: 'Liste_des_joueurs_du_Racing_Club_de_Lens',
+    topFlight: [[1950, 1968], [1973, 1978], [1979, 1989], [1991, 2008], [2009, 2011], [2014, 2015], [2020, null]],
+  },
+  lille: { team: 'Q19516', wikipediaList: "Liste_des_joueurs_du_LOSC_Lille", listFormat: 'table', topFlight: [[1950, 1956], [1957, 1959], [1964, 1968], [1971, 1972], [1974, 1977], [1978, 1997], [2000, null]] },
+  lorient: {
+    team: 'Q48911', wikipediaList: 'Liste_des_joueurs_du_FC_Lorient',
+    topFlight: [[1998, 1999], [2001, 2002], [2006, 2017], [2020, 2024], [2025, null]],
+  },
+  marseille: {
+    team: 'Q132885', wikipediaList: "Liste_des_joueurs_de_l'Olympique_de_Marseille",
+    topFlight: [[1950, 1959], [1962, 1963], [1966, 1980], [1984, 1994], [1996, null]],
+  },
+  monaco: { team: 'Q180305', wikipediaList: "Liste_des_joueurs_de_l'AS_Monaco", listFormat: 'table', topFlight: [[1953, 1969], [1971, 1972], [1973, 1976], [1977, 2011], [2013, null]] },
+  nice: { team: 'Q185163', wikipediaList: "Liste_des_joueurs_de_l'OGC_Nice", listFormat: 'table', topFlight: [[1950, 1964], [1965, 1969], [1970, 1982], [1985, 1991], [1994, 1997], [2002, null]] },
+  paris: { team: 'Q483020', wikipediaList: "Liste_des_joueurs_du_Paris_Saint-Germain_FC", listFormat: 'table', topFlight: [[1971, 1972], [1974, null]] },
+  'paris-fc': {
+    team: 'Q1051013', wikipediaList: 'Liste_des_joueurs_du_Paris_FC',
+    topFlight: [[1972, 1974], [1978, 1979], [2025, null]],
+  },
+  rennes: { team: 'Q19509', topFlight: [[1950, 1953], [1956, 1957], [1958, 1975], [1976, 1977], [1983, 1984], [1985, 1987], [1990, 1992], [1994, null]] },
+  strasbourg: { team: 'Q126334', topFlight: [[1950, 1952], [1953, 1957], [1958, 1960], [1961, 1971], [1972, 1976], [1977, 1986], [1988, 1989], [1992, 2001], [2002, 2006], [2007, 2008], [2017, null]] },
+  toulouse: { team: 'Q19518', topFlight: [[1982, 1994], [1997, 1999], [2000, 2001], [2003, 2020], [2022, null]] },
+  troyes: { team: 'Q501693', topFlight: [[1999, 2003], [2005, 2007], [2012, 2013], [2015, 2016], [2017, 2018], [2021, 2023], [2026, null]] },
 }
 // Identifiant générique : aucune donnée personnelle envoyée aux services.
 const HEADERS = { 'User-Agent': 'football-data-import/0.1', Accept: 'application/json' }
@@ -80,7 +112,7 @@ if (target.wikipediaList) {
   console.log('Liste Wikipédia…')
   const wikipedia = 'https://fr.wikipedia.org/w/api.php'
   const list = await post(wikipedia, { action: 'parse', page: target.wikipediaList, prop: 'wikitext', format: 'json', formatversion: '2' })
-  entries = (target.listFormat === 'seasons' ? parseSeasonsList : parseList)(list.parse?.wikitext ?? '')
+  entries = (target.listFormat === 'seasons' ? parseSeasonsList : target.listFormat === 'table' ? parseTableList : parseList)(list.parse?.wikitext ?? '')
   if (!entries.length) fail('Liste Wikipédia vide ou illisible : la page a peut-être changé.')
   const links = [...new Set(entries.flatMap((e) => e.title ?? []))]
   console.log(`  ${entries.length} joueurs, ${links.length} fiches…`)
@@ -173,6 +205,32 @@ for (const row of spells) {
   players.get(row.p!)?.spells.push({
     team: row.t!, start: year(row.start), end: year(row.end), matches: number(row.matches), goals: number(row.goals),
   })
+}
+
+// Joueurs sans ligne dans la liste Wikipédia : le poste précis (arrière gauche…) se lit dans l'infobox de leur fiche.
+{
+  const covered = new Set([...articles.values()].map((a) => a.id))
+  const missing = [...players.keys()].filter((id) => !covered.has(id))
+  if (missing.length) {
+    console.log(`Fiches Wikipédia de ${missing.length} joueurs (postes)…`)
+    const wikipedia = 'https://fr.wikipedia.org/w/api.php'
+    const pageTitles = await chunked(missing, 40, (ids) => sparql(`SELECT ?p ?title WHERE {
+      VALUES ?p { ${ids.map((id) => `wd:${id}`).join(' ')} }
+      ?a schema:about ?p ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?title .
+    }`))
+    await chunked(pageTitles.map((row) => row.title!), 50, async (titles) => {
+      const { query } = await post(wikipedia, {
+        action: 'query', format: 'json', formatversion: '2', redirects: '1', titles: titles.join('|'),
+        prop: 'pageprops|revisions', ppprop: 'wikibase_item', rvprop: 'content', rvslots: 'main',
+      })
+      for (const page of query.pages as any[]) {
+        const player = players.get(page.pageprops?.wikibase_item)
+        const found = infoboxPositions(page.revisions?.[0]?.slots?.main?.content ?? '')
+        if (player && found.length) player.positions = [...new Set([...found, ...player.positions])]
+      }
+      return []
+    })
+  }
 }
 
 console.log(`Crédits de ${images.size} photos…`)

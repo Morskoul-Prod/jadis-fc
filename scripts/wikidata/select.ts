@@ -15,9 +15,11 @@ const best = (a: Selectable, b: Selectable) => b.score - a.score || b.clubMatche
 export function selectSquad<T extends Selectable>(players: T[], max: number): { kept: T[]; dropped: T[] } {
   if (players.length <= max) return { kept: [...players], dropped: [] }
   const ranked = [...players].sort(best)
-  const kept = new Set<T>(
-    [...ranked.filter((p) => p.stars >= 4), ...ranked.filter((p) => p.stars < 4 && p.level >= NOTABLE_LEVEL)].slice(0, max),
-  )
+  // Les joueurs connus de moins de 4★ ne prennent que la moitié des places restantes : sans cette limite,
+  // un club très fourni (Marseille) les garde tous et il ne reste aucun 1★ pour atteindre les petits totaux.
+  const legends = ranked.filter((p) => p.stars >= 4).slice(0, max)
+  const notable = ranked.filter((p) => p.stars < 4 && p.level >= NOTABLE_LEVEL).slice(0, Math.floor((max - legends.length) / 2))
+  const kept = new Set<T>([...legends, ...notable])
 
   // Par note, les meilleurs scores d'abord : fidèles du club et joueurs connus restés peu de temps.
   const queues = SHARES.map(([stars]) => ranked.filter((p) => p.stars === stars))

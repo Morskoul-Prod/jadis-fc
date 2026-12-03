@@ -36,8 +36,8 @@ export type Target = {
   team: string
   /** Page Wikipédia en français listant les joueurs du club. */
   wikipediaList?: string
-  /** Mise en forme de la liste : « seasons » = joueur, né en, nationalité, poste, saisons, matchs, buts. */
-  listFormat?: 'seasons'
+  /** Mise en forme de la liste : « seasons » = joueur, né en, nationalité, poste, saisons, matchs, buts ; « table » = colonnes lues dans l'en-tête. */
+  listFormat?: 'seasons' | 'table'
   /** Saisons dans l'élite : [année de début, année de fin]. null : jusqu'à aujourd'hui. */
   topFlight: [number, number | null][]
 }

@@ -102,6 +102,75 @@ export function parseSeasonsList(wikitext: string): WikiEntry[] {
   })
 }
 
+/**
+ * Liste dont les colonnes se lisent dans l'en-tête de chaque tableau (l'ordre change d'un club à l'autre) :
+ * nom ou joueur, période (année, saisons), matchs (ou total), buts, L1, L2, sélections.
+ */
+export function parseTableList(wikitext: string): WikiEntry[] {
+  const entries: WikiEntry[] = []
+  let headers: string[] = []
+  let collecting = false
+  const label = (cell: string) =>
+    clean(cell.replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/^[^|]*\|(?!\|)/, '')).replace(/['"]/g, '').trim().toLowerCase()
+  const find = (...keys: string[]) => headers.findIndex((h) => keys.some((k) => h.startsWith(k)))
+  for (const line of wikitext.split('\n')) {
+    if (line.startsWith('{|')) {
+      headers = []
+      collecting = true
+      continue
+    }
+    if (line.startsWith('!')) {
+      if (!collecting) headers = []
+      collecting = true
+      headers.push(...line.slice(1).split('!!').map(label))
+      continue
+    }
+    if (!line.startsWith('|') || /^\|[-+}]/.test(line)) {
+      if (line.startsWith('|-') || line.startsWith('|+')) collecting = false
+      continue
+    }
+    collecting = false
+    const nameCol = find('nom', 'joueur')
+    const periodCol = find('période', 'periode', 'année', 'années', 'saison')
+    if (nameCol < 0 || periodCol < 0) continue
+    const cells = line.split('||').map((cell) => cell.replace(/^\s*\|\s*(?:bgcolor="[^"]*"\s*\|?)?/, '').trim())
+    const totalCol = find('total', 'matchs', 'matches', 'mt')
+    const l1Col = find('l1')
+    const l2Col = find('l2')
+    const capsCol = find('sél', 'sel')
+    const nameCell = cells[nameCol] ?? ''
+    const link = nameCell.match(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/)
+    const name = clean(nameCell.replace(/\{\{[^}]*\}\}/g, '')).trim()
+    const dates = periods(cells[periodCol] ?? '')
+    if (!name || !dates.length) continue
+
+    const all = totalCol >= 0 ? counts(cells[totalCol] ?? '') : []
+    const l1 = l1Col >= 0 ? counts(cells[l1Col] ?? '') : []
+    const l2 = l2Col >= 0 ? counts(cells[l2Col] ?? '') : []
+    const goalsCol = find('buts')
+    const goals = goalsCol >= 0 ? total(counts(cells[goalsCol] ?? ''), 'matches') : null
+    const partial = total(all, 'matches') === null && (l1.length > 0 || l2.length > 0)
+    const source = partial ? [...l1, ...l2] : all
+    const aligned = !partial && source.length === dates.length && goalsCol < 0
+    entries.push({
+      name,
+      title: link?.[1]!.trim() ?? null,
+      spells: dates.map((period, i): WikiSpell => {
+        const own = aligned ? [source[i]!] : i === 0 ? source : []
+        return {
+          ...period,
+          matches: total(own, 'matches'),
+          goals: goalsCol >= 0 ? (i === 0 ? goals : null) : total(own, 'goals'),
+          partial,
+        }
+      }),
+      topFlight: l1.length ? total(l1, 'matches') : null,
+      caps: capsCol >= 0 ? total(counts(cells[capsCol] ?? ''), 'matches') : null,
+    })
+  }
+  return entries
+}
+
 /** Libellés de poste de l'infobox d'un joueur, dans l'ordre. */
 export function infoboxPositions(wikitext: string): string[] {
   const field = wikitext.match(/^\s*\|\s*(?:position|poste)\s*=(.*)$/im)?.[1] ?? ''
