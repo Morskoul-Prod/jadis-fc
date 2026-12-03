@@ -41,11 +41,15 @@ export type ReplayPlayer = {
   /** Plongeon du gardien : position imposée jusqu'à l'instant `until`. */
   override: { x: number; y: number; until: number } | null
 }
+/** Note d'un joueur, affichée sur le terrain au coup de sifflet final. */
+export type PitchRating = { rating: number; manOfTheMatch: boolean }
 export type FeedItem = { minute: number; kind: EventKind; side: Side; text: string }
 export type Mode = 'flow' | 'action' | 'hold' | 'slowmo' | 'end'
 
 /** Ralenti d'un but : l'action est rejouée à cette fraction de la vitesse réelle, puis le match reprend. */
 export const SLOW_MOTION = 0.45
+/** Au coup de sifflet final, chaque équipe se range dans sa moitié : écart à son but multiplié par ce facteur. */
+const END_SCALE = 0.47
 /** Durée de l'action gardée pour le ralenti (secondes de rediffusion, avant le but). */
 const SLOW_WINDOW = 2.4
 /** Une image enregistrée pendant l'action : positions des 22 joueurs, du ballon et du porteur. */
@@ -457,6 +461,9 @@ export class ReplayEngine {
       } else if (this.clock >= 90 && !this.cur && !ev) {
         this.mode = 'end'
         this.clock = 90
+        // Coup de sifflet final : ballon au centre, chacun regagne sa place pour l'affichage des notes.
+        this.carrier = null
+        this.ball = { x: PITCH.w / 2, y: PITCH.h / 2, z: 0 }
         this.caption = `Coup de sifflet final : ${this.score.home} - ${this.score.away}.`
         return
       }
@@ -496,13 +503,26 @@ export class ReplayEngine {
     }
   }
 
+  /**
+   * Place d'un joueur au coup de sifflet final : sa place dans la formation, ramenée dans la moitié de son équipe
+   * (côté de son gardien) pour que les deux onze ne se mélangent pas quand les notes s'affichent.
+   */
+  endSpot(p: ReplayPlayer) {
+    const keeper = this.team(p.side)[0]
+    const left = (keeper?.bx ?? (p.side === 'home' ? 0 : PITCH.w)) < PITCH.w / 2
+    const x = left ? 2 + p.bx * END_SCALE : PITCH.w - 2 - (PITCH.w - p.bx) * END_SCALE
+    return { x, y: p.by }
+  }
+
   private movePlayers(dt: number) {
     for (const p of this.players) {
       const dir = dirOf(p.side)
       const keeper = p.pos === 'GB'
       let tx: number
       let ty: number
-      if (p.override && this.time < p.override.until) {
+      if (this.mode === 'end') {
+        ;({ x: tx, y: ty } = this.endSpot(p))
+      } else if (p.override && this.time < p.override.until) {
         tx = p.override.x
         ty = p.override.y
       } else {

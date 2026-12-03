@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import type { MatchStats } from '@/lib/match'
 import { POSITION_LABELS } from '@/lib/squad'
-import { buildReplay } from '@/lib/replay'
+import { buildReplay, type PitchRating } from '@/lib/replay'
 import { fetchMatch, fetchMatchLineups, fetchMatchPlayerStats } from '@/services/matches'
 import { ratingTone } from '@/lib/stats'
 import { useLeagueStore } from '@/stores/league'
@@ -42,6 +42,12 @@ function highlights(r: (typeof ratings.value)[number]) {
   if (r.goals_conceded && r.slot === 'GB') parts.push(`${r.goals_conceded} encaissé${r.goals_conceded > 1 ? 's' : ''}`)
   return parts.join(' · ')
 }
+const pitchRatings = computed(
+  () =>
+    new Map<string, PitchRating>(
+      ratings.value.filter((r) => r.rating != null).map((r) => [r.player_id, { rating: Number(r.rating), manOfTheMatch: !!r.man_of_the_match }]),
+    ),
+)
 const players = computed(() => new Map((lineups.value?.players ?? []).map((p) => [p.id, p])))
 const replay = computed(() => {
   const m = match.value
@@ -115,7 +121,14 @@ const bars: { label: string; key: keyof MatchStats }[] = [
       </header>
 
       <template v-if="match.played_at">
-        <PitchReplay v-if="replay" class="lg:col-start-1 lg:row-start-3" :input="replay" :home-name="teamName(match.home_team_id)" :away-name="teamName(match.away_team_id)" />
+        <PitchReplay
+          v-if="replay"
+          class="lg:col-start-1 lg:row-start-3"
+          :input="replay"
+          :ratings="pitchRatings"
+          :home-name="teamName(match.home_team_id)"
+          :away-name="teamName(match.away_team_id)"
+        />
 
         <section v-if="goals.length" class="space-y-1 lg:col-start-1 lg:row-start-4">
           <h2 class="text-lg">Buts</h2>

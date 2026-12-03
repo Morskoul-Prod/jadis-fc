@@ -1,10 +1,25 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { PITCH, ReplayEngine, type ReplayInput } from '@/lib/replay'
+import { PITCH, ReplayEngine, type PitchRating, type ReplayInput } from '@/lib/replay'
+import { ratingTone } from '@/lib/stats'
 
-const props = defineProps<{ input: ReplayInput; homeName: string; awayName: string }>()
+const props = defineProps<{ input: ReplayInput; homeName: string; awayName: string; ratings?: Map<string, PitchRating> }>()
 
 const COLORS = { home: { fill: '#35d0ba', ink: '#062b26' }, away: { fill: '#ffc93c', ink: '#10233f' } } as const
+/** Couleurs des notes, mêmes paliers que la liste sous le terrain (charte : reward, action, night-deep, danger). */
+const TONES = {
+  great: { fill: '#ffc93c', ink: '#0a1830' },
+  good: { fill: '#35d0ba', ink: '#062b26' },
+  average: { fill: '#0a1830', ink: '#fff8ec' },
+  poor: { fill: '#ffb4a2', ink: '#0a1830' },
+} as const
+/** Nom court sous le joueur : sans le prénom (« Bernard Lama » → « Lama »), 12 caractères au plus. */
+function shortName(name: string) {
+  const parts = name.trim().split(/\s+/)
+  const last = parts.length > 1 ? parts.slice(1).join(' ') : name
+  return last.length > 12 ? `${last.slice(0, 11)}.` : last
+}
+const formatRating = (r: number) => r.toFixed(1).replace('.', ',')
 const SPEEDS = [1, 2, 4]
 
 const engine = shallowRef(new ReplayEngine(props.input))
@@ -33,7 +48,17 @@ const snap = computed(() => {
   void frame.value
   const e = engine.value
   return {
-    players: e.players.map((p) => ({ id: `${p.side}${p.id}`, side: p.side, pos: p.pos, x: p.x, y: p.y })),
+    players: e.players.map((p) => {
+      const r = e.ended ? props.ratings?.get(p.id) : undefined
+      return {
+        id: `${p.side}${p.id}`,
+        side: p.side,
+        pos: p.pos,
+        x: p.x,
+        y: p.y,
+        note: r ? { text: formatRating(r.rating), tone: TONES[ratingTone(r.rating)], motm: r.manOfTheMatch, name: shortName(p.name) } : null,
+      }
+    }),
     ball: { ...e.ball },
     carrier: e.carrier ? { x: e.carrier.x, y: e.carrier.y, name: e.carrier.name } : null,
     clock: Math.min(90, Math.floor(e.clock)),
@@ -96,6 +121,25 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
         <g v-for="p in snap.players" :key="p.id" :transform="`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`">
           <circle r="2.3" :fill="COLORS[p.side].fill" stroke="#0a1830" stroke-width=".35" />
           <text y=".7" text-anchor="middle" font-size="1.7" font-weight="700" :fill="COLORS[p.side].ink" font-family="Inter, sans-serif">{{ p.pos }}</text>
+          <!-- Fin du match : note (couleur selon le palier), nom et étoile de l'homme du match -->
+          <template v-if="p.note">
+            <text v-if="p.note.motm" x="2" y="-1.2" font-size="2.4" fill="#ffc93c" stroke="#0a1830" stroke-width=".5" paint-order="stroke">★</text>
+            <rect x="-2.7" y="2.7" width="5.4" height="2.7" rx=".7" :fill="p.note.tone.fill" stroke="#0a1830" stroke-width=".25" />
+            <text y="4.6" text-anchor="middle" font-size="1.9" font-weight="800" :fill="p.note.tone.ink" font-family="Inter, sans-serif">{{ p.note.text }}</text>
+            <text
+              y="7.4"
+              text-anchor="middle"
+              font-size="1.6"
+              font-weight="600"
+              fill="#fff"
+              stroke="#0a1830"
+              stroke-width=".5"
+              paint-order="stroke"
+              font-family="Inter, sans-serif"
+            >
+              {{ p.note.name }}
+            </text>
+          </template>
         </g>
 
         <template v-if="snap.carrier">
