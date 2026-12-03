@@ -40,6 +40,10 @@ export type Side = 'home' | 'away'
 export type EventKind = 'goal' | 'save' | 'miss' | 'woodwork'
 export type PlayerRef = { id: string; name: string }
 
+/** Actions sans effet sur le score : elles nourrissent les notes des joueurs (milieux et défenseurs surtout). */
+export type ActionKind = 'tackle' | 'interception' | 'clearance' | 'block' | 'key_pass'
+export type MatchAction = { minute: number; side: Side; kind: ActionKind; player: PlayerRef }
+
 export type MatchEvent = {
   minute: number
   side: Side
@@ -55,6 +59,8 @@ export type MatchResult = {
   homeGoals: number
   awayGoals: number
   events: MatchEvent[]
+  /** Tacles, interceptions, dégagements, tirs contrés, passes clés. */
+  actions: MatchAction[]
   stats: { possession: Record<Side, number>; shots: Record<Side, number>; onTarget: Record<Side, number> }
   /** Remplacements réellement effectués, dans l'ordre. */
   substitutions: { minute: number; side: Side; out: PlayerRef; in: PlayerRef; when: SubstitutionRule['when'] }[]
@@ -132,6 +138,22 @@ const tired = (p: Prepared, minute: number): Powers => {
   return { goal: p.powers.goal * k, defence: p.powers.defence * k, midfield: p.powers.midfield * k, attack: p.powers.attack * k }
 }
 
+const ref = (p: EnginePlayer): PlayerRef => ({ id: p.id, name: p.name })
+
+/** Tir non converti : parfois une passe clé en amont, parfois un défenseur qui contre. */
+function extraActions(rng: Rng, event: MatchEvent, att: Prepared, def: Prepared, out: MatchAction[]) {
+  if (event.kind === 'goal') return
+  if (rng() < ENGINE.actions.keyPassChance) {
+    const pool = att.shooters.filter((s) => s.player.id !== event.player.id)
+    const creator = pickWeighted(rng, pool, (s) => ENGINE.actions.creatorWeights[s.line] * s.player.stars)
+    if (creator) out.push({ minute: event.minute, side: event.side, kind: 'key_pass', player: ref(creator.player) })
+  }
+  if (event.kind === 'miss' && rng() < ENGINE.actions.blockChance) {
+    const blocker = pickWeighted(rng, def.shooters, (s) => (s.line === 'defence' ? 3 : s.line === 'midfield' ? 0.6 : 0) * s.player.stars)
+    if (blocker) out.push({ minute: event.minute, side: event.side === 'home' ? 'away' : 'home', kind: 'block', player: ref(blocker.player) })
+  }
+}
+
 const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v))
 
 function attack(
@@ -205,6 +227,9 @@ export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number):
       ? { side, minute: 5 + Math.floor(injuryRng() * 81), slot: 1 + Math.floor(injuryRng() * 10) }
       : null,
   )
+
+  const actionRng = createRng((seed ^ 0x0ac71005) >>> 0)
+  const actions: MatchAction[] = []
 
   const homeEdge = STYLE_BEATS[home.style] === away.style ? 1 + ENGINE.styleEdge : STYLE_BEATS[away.style] === home.style ? 1 - ENGINE.styleEdge : 1
   const awayEdge = 2 - homeEdge
@@ -291,7 +316,20 @@ export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number):
       if (event) {
         events.push(event)
         if (event.kind === 'goal') event.side === 'home' ? homeGoals++ : awayGoals++
+        extraActions(actionRng, event, event.side === 'home' ? h : a, event.side === 'home' ? a : h, actions)
       }
+    }
+    // Duels et interceptions : plus nombreux quand l'adversaire a le ballon.
+    for (const side of ['home', 'away'] as const) {
+      const own = side === 'home' ? h : a
+      const opponentShare = side === 'home' ? 1 - homeShare : homeShare
+      if (actionRng() >= ENGINE.actions.defensiveRate * 2 * opponentShare) continue
+      const doer = pickWeighted(actionRng, own.shooters, (s) => ENGINE.actions.defenceWeights[s.line] * s.player.stars)
+      if (!doer) continue
+      const roll = actionRng()
+      const kind: ActionKind = roll < 0.45 ? 'tackle' : roll < 0.8 ? 'interception' : 'clearance'
+      // Un dégagement est l'affaire des défenseurs : un milieu fait un tacle à la place.
+      actions.push({ minute, side, kind: kind === 'clearance' && doer.line !== 'defence' ? 'tackle' : kind, player: ref(doer.player) })
     }
   }
 
@@ -313,6 +351,7 @@ export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number):
     homeGoals: count('home', (e) => e.kind === 'goal'),
     awayGoals: count('away', (e) => e.kind === 'goal'),
     events,
+    actions,
     substitutions,
     injuries,
     stats: {

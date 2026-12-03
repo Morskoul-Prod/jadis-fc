@@ -43,6 +43,21 @@ export const ENGINE = {
   /** Répartition des occasions non converties. */
   saveShare: 0.6,
   woodworkShare: 0.1,
+  /**
+   * Actions hors tirs (tacles, interceptions, dégagements, tirs contrés, passes clés) : elles ne changent pas le score,
+   * elles servent aux notes. Tirées sur un générateur à part, pour ne pas toucher au déroulé du match.
+   */
+  actions: {
+    /** Actions défensives par minute et par équipe à possession égale (≈ 18 par match). */
+    defensiveRate: 0.2,
+    /** Part des tirs ratés contrés par un défenseur. */
+    blockChance: 0.4,
+    /** Part des tirs non convertis précédés d'une passe clé. */
+    keyPassChance: 0.5,
+    /** Qui agit, selon la ligne (× niveau du joueur). */
+    defenceWeights: { goal: 0, defence: 3, midfield: 2, attack: 0.4 },
+    creatorWeights: { goal: 0, defence: 0.3, midfield: 3, attack: 1.5 },
+  },
   /** Traits (effets légers). */
   traits: { buteur: 1.08, mur: 1.02, capitaine: 1.005 },
 } as const
