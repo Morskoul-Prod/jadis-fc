@@ -17,7 +17,8 @@ let last = 0
 function loop(now: number) {
   const real = Math.min(0.05, (now - last) / 1000)
   last = now
-  engine.value.tick(playing.value ? real * speed.value : 0)
+  // Le ralenti suit le temps réel : le ×2 / ×4 ne l'accélère pas.
+  engine.value.tick(playing.value ? real * (engine.value.mode === 'slowmo' ? 1 : speed.value) : 0)
   frame.value++
   raf = requestAnimationFrame(loop)
 }
@@ -41,12 +42,23 @@ const snap = computed(() => {
     flash: e.flash > 0,
     ended: e.ended,
     feed: e.feed,
+    slow: e.slowMotion,
   }
 })
 
 const reset = () => {
   engine.value.reset()
   playing.value = true
+}
+const slowMotions = ref(true)
+function toggleSlowMotions() {
+  slowMotions.value = !slowMotions.value
+  engine.value.slowMotionEnabled = slowMotions.value
+  if (!slowMotions.value) engine.value.skipSlowMotion()
+}
+function nextAction() {
+  if (engine.value.slowMotion) engine.value.skipSlowMotion()
+  else engine.value.skipToNextAction()
 }
 const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as const
 </script>
@@ -66,8 +78,8 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
     </div>
     <p class="text-center text-sm font-bold tracking-wider text-action">{{ snap.ended ? 'Terminé' : `${snap.clock}'` }}</p>
 
-    <div class="relative overflow-hidden rounded-2xl border-2 border-line">
-      <svg :viewBox="`0 0 ${PITCH.w} ${PITCH.h}`" class="block h-auto w-full" role="img" aria-label="Terrain : position des joueurs et du ballon">
+    <div class="relative overflow-hidden rounded-2xl border-2" :class="snap.slow ? 'border-reward' : 'border-line'">
+      <svg :class="{ 'slow-pitch': snap.slow }" :viewBox="`0 0 ${PITCH.w} ${PITCH.h}`" class="block h-auto w-full" role="img" aria-label="Terrain : position des joueurs et du ballon">
         <rect v-for="i in 10" :key="i" :x="(i - 1) * 10.5" y="0" width="10.5" :height="PITCH.h" :fill="i % 2 ? '#1f7a4d' : '#1c7047'" />
         <g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".35">
           <rect x="1" y="1" :width="PITCH.w - 2" :height="PITCH.h - 2" />
@@ -110,11 +122,30 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
       <div class="pointer-events-none absolute inset-0 grid place-items-center transition-opacity" :class="snap.flash ? 'opacity-100' : 'opacity-0'" aria-hidden="true">
         <span class="font-display text-6xl font-black text-reward uppercase" style="text-shadow: 0 3px 0 #10233f, 0 0 24px #000">But !</span>
       </div>
+
+      <!-- Ralenti du but : bandeaux, repère et bouton pour passer -->
+      <template v-if="snap.slow">
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-[9%] bg-night-deep/85" aria-hidden="true" />
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[9%] bg-night-deep/85" aria-hidden="true" />
+        <span class="slow-badge absolute top-[12%] left-2.5 rounded-md bg-reward px-2 py-0.5 font-display text-sm font-black tracking-wider text-night uppercase">
+          ◉ Ralenti · {{ snap.slow.minute }}'
+        </span>
+        <button
+          type="button"
+          class="absolute right-2 bottom-[12%] min-h-11 rounded-xl bg-night-deep/85 px-3 text-sm font-bold text-ink ring-1 ring-reward"
+          @click="engine.skipSlowMotion()"
+        >
+          Passer ⏭
+        </button>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-night-deep/60" aria-hidden="true">
+          <div class="h-full bg-reward" :style="{ width: `${(snap.slow.progress * 100).toFixed(1)}%` }" />
+        </div>
+      </template>
     </div>
 
     <p class="min-h-11 rounded-xl border border-line bg-surface px-3 py-2 text-sm italic" role="status" aria-live="polite">{{ snap.caption }}</p>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="rounded-xl border px-3 py-2 text-sm font-bold" :class="playing ? 'border-action bg-action text-action-ink' : 'border-line'" @click="playing = !playing">
         {{ playing ? '⏸ Pause' : '▶ Lecture' }}
       </button>
@@ -130,7 +161,17 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
         ×{{ s }}
       </button>
       <span class="flex-1" />
-      <button type="button" class="rounded-xl border border-line px-3 py-2 text-sm font-bold" :disabled="snap.ended" @click="engine.skipToNextAction()">⏭ Action</button>
+      <button
+        type="button"
+        class="rounded-xl border px-3 py-2 text-sm font-bold"
+        :class="slowMotions ? 'border-reward text-reward' : 'border-line text-muted'"
+        :aria-pressed="slowMotions"
+        title="Ralenti de chaque but"
+        @click="toggleSlowMotions"
+      >
+        🎬<span class="sr-only"> Ralentis</span>
+      </button>
+      <button type="button" class="rounded-xl border border-line px-3 py-2 text-sm font-bold" :disabled="snap.ended" @click="nextAction">⏭ Action</button>
       <button type="button" class="rounded-xl border border-line px-3 py-2 text-sm font-bold" aria-label="Rejouer" @click="reset">↻</button>
     </div>
 
@@ -146,3 +187,18 @@ const ICONS = { goal: '⚽', save: '🧤', miss: '💨', woodwork: '🥅' } as c
     </ul>
   </section>
 </template>
+
+<style scoped>
+.slow-pitch {
+  filter: saturate(0.7) contrast(1.08);
+}
+.slow-badge {
+  animation: blink 1.2s steps(2, start) infinite;
+}
+@keyframes blink {
+  to { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slow-badge { animation: none; }
+}
+</style>

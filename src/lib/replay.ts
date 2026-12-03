@@ -42,7 +42,15 @@ export type ReplayPlayer = {
   override: { x: number; y: number; until: number } | null
 }
 export type FeedItem = { minute: number; kind: EventKind; side: Side; text: string }
-export type Mode = 'flow' | 'action' | 'hold' | 'end'
+export type Mode = 'flow' | 'action' | 'hold' | 'slowmo' | 'end'
+
+/** Ralenti d'un but : l'action est rejouée à cette fraction de la vitesse réelle, puis le match reprend. */
+export const SLOW_MOTION = 0.45
+/** Durée de l'action gardée pour le ralenti (secondes de rediffusion, avant le but). */
+const SLOW_WINDOW = 2.4
+/** Une image enregistrée pendant l'action : positions des 22 joueurs, du ballon et du porteur. */
+type Frame = { t: number; xy: number[]; ball: { x: number; y: number; z: number }; carrier: number }
+type SlowMotion = { frames: Frame[]; t: number; minute: number; side: Side; restore: Frame }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -115,6 +123,8 @@ export class ReplayEngine {
   /** « BUT ! » à l'écran tant que > 0. */
   flash = 0
   time = 0
+  /** Ralentis activés (rediffusion des buts). */
+  slowMotionEnabled = true
 
   private rand: () => number
   private queue: Move[] = []
@@ -124,6 +134,11 @@ export class ReplayEngine {
   private holdLeft = 0
   private nextEvent = 0
   private input: ReplayInput
+  /** Images de l'action en cours quand elle finit en but ; ralenti prêt à être joué après la célébration. */
+  private recording: Frame[] | null = null
+  private recordT = 0
+  private pendingSlow: SlowMotion | null = null
+  private slow: SlowMotion | null = null
 
   constructor(input: ReplayInput) {
     this.input = input
@@ -133,6 +148,19 @@ export class ReplayEngine {
 
   get ended() {
     return this.mode === 'end'
+  }
+
+  /** Ralenti en cours : avancement de 0 à 1, minute et équipe du but ; null sinon. */
+  get slowMotion() {
+    const s = this.slow
+    if (!s) return null
+    const total = s.frames.at(-1)!.t || 1
+    return { progress: Math.min(1, s.t / total), minute: s.minute, side: s.side }
+  }
+
+  /** Coupe le ralenti en cours et reprend le match. */
+  skipSlowMotion() {
+    if (this.slow) this.endSlowMotion()
   }
 
   reset() {
@@ -162,6 +190,10 @@ export class ReplayEngine {
     this.idle = 0
     this.holdLeft = 0
     this.nextEvent = 0
+    this.recording = null
+    this.recordT = 0
+    this.pendingSlow = null
+    this.slow = null
   }
 
   team(side: Side) {
@@ -170,8 +202,62 @@ export class ReplayEngine {
 
   /** Avance la simulation de `dt` secondes (déjà multipliées par la vitesse) et déplace les joueurs. */
   tick(dt: number) {
+    if (this.mode === 'slowmo') return this.playSlowMotion(dt)
     if (this.mode !== 'end') this.advance(dt)
     this.movePlayers(dt)
+    if (this.recording) this.record(dt)
+  }
+
+  private capture(t: number): Frame {
+    return {
+      t,
+      xy: this.players.flatMap((p) => [p.x, p.y]),
+      ball: { ...this.ball },
+      carrier: this.carrier ? this.players.indexOf(this.carrier) : -1,
+    }
+  }
+
+  private record(dt: number) {
+    this.recordT += dt
+    this.recording!.push(this.capture(this.recordT))
+  }
+
+  private apply(f: Frame) {
+    this.players.forEach((p, i) => {
+      p.x = f.xy[i * 2]!
+      p.y = f.xy[i * 2 + 1]!
+    })
+    this.ball = { ...f.ball }
+    this.carrier = f.carrier >= 0 ? (this.players[f.carrier] ?? null) : null
+  }
+
+  /** Rejoue les images enregistrées, interpolées, à vitesse réduite. `dt` est le temps réel (sans le ×2, ×4). */
+  private playSlowMotion(dt: number) {
+    const s = this.slow!
+    s.t += dt * SLOW_MOTION
+    const frames = s.frames
+    const end = frames.at(-1)!
+    if (s.t >= end.t) return this.endSlowMotion()
+    let i = 0
+    while (i < frames.length - 2 && frames[i + 1]!.t < s.t) i++
+    const a = frames[i]!
+    const b = frames[i + 1] ?? a
+    const k = b.t > a.t ? Math.min(1, Math.max(0, (s.t - a.t) / (b.t - a.t))) : 1
+    const mix = (u: number, v: number) => u + (v - u) * k
+    this.players.forEach((p, j) => {
+      p.x = mix(a.xy[j * 2]!, b.xy[j * 2]!)
+      p.y = mix(a.xy[j * 2 + 1]!, b.xy[j * 2 + 1]!)
+    })
+    this.ball = { x: mix(a.ball.x, b.ball.x), y: mix(a.ball.y, b.ball.y), z: mix(a.ball.z, b.ball.z) }
+    this.carrier = (k < 0.5 ? a : b).carrier >= 0 ? (this.players[(k < 0.5 ? a : b).carrier] ?? null) : null
+  }
+
+  private endSlowMotion() {
+    const s = this.slow!
+    this.apply(s.restore)
+    this.slow = null
+    this.mode = 'flow'
+    this.idle = 0
   }
 
   /** Saute jusqu'à juste avant la prochaine action marquante. */
@@ -241,6 +327,10 @@ export class ReplayEngine {
     this.queue = []
     this.cur = null
     this.caption = `${ev.minute}' · ${shooter.name} se met en action…`
+    if (ev.kind === 'goal' && this.slowMotionEnabled) {
+      this.recordT = 0
+      this.recording = [this.capture(0)]
+    }
 
     const defenders = att.filter((p) => p.pos === 'DC' || LINE_BY_POSITION[p.pos] === 'defence')
     const mids = att.filter((p) => p.pos === 'MIL' && p !== shooter && p !== assist)
@@ -300,6 +390,14 @@ export class ReplayEngine {
     if (ev.kind === 'goal') {
       this.score[ev.side]++
       this.flash = 1.4
+      // Le ralenti part du début de l'action et s'attarde sur le ballon au fond des filets.
+      if (this.recording && this.recording.length > 1) {
+        const last = this.capture(this.recordT)
+        const from = Math.max(0, last.t - SLOW_WINDOW)
+        const frames = [...this.recording.filter((f) => f.t >= from), last, { ...last, t: last.t + 0.5 }].map((f) => ({ ...f, t: f.t - from }))
+        this.pendingSlow = { frames, t: 0, minute: ev.minute, side: ev.side, restore: last }
+      }
+      this.recording = null
       // Coup d'envoi de l'équipe qui a encaissé.
       this.ball = { x: PITCH.w / 2, y: PITCH.h / 2, z: 0 }
       this.carrier = defending.filter((p) => p.pos === 'MIL')[1] ?? defending[1] ?? null
@@ -317,6 +415,14 @@ export class ReplayEngine {
     if (this.mode === 'hold') {
       this.holdLeft -= dt
       if (this.holdLeft <= 0) {
+        const slow = this.pendingSlow
+        this.pendingSlow = null
+        if (slow && this.slowMotionEnabled) {
+          // Après le ralenti, le match reprend là où la célébration l'avait laissé (engagement).
+          this.slow = { ...slow, restore: this.capture(0) }
+          this.mode = 'slowmo'
+          return
+        }
         this.mode = 'flow'
         this.idle = 0
       }
