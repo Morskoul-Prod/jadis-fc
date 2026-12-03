@@ -14,6 +14,8 @@ export type SquadCard = {
   is_protected: boolean
   consecutive_weeks: number
   years: string | null
+  /** Matchs joués au club (somme des passages). */
+  appearances: number
   /** Semaines de suite comme titulaire avant ce match. */
   form_streak: number
 }

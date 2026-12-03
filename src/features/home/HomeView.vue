@@ -98,6 +98,8 @@ const countdown = computed(() => {
 
 // Le groupe n'existe qu'après le tirage du lundi ; on ne parle de composition que pour la semaine à jouer.
 const squadForNext = computed(() => (squad.value && squad.value.week.id === nextWeek.value?.id ? squad.value : null))
+// Protégés : au plus un par ligne (4), à choisir avant le tirage du lundi ; sans choix, tout le groupe est renouvelé.
+const protectedCount = computed(() => squadForNext.value?.protections.length ?? 0)
 const lineupMissing = computed(() => !!squadForNext.value && !squadForNext.value.lineup)
 
 // Pochette du tirage : s'ouvre d'elle-même sur l'accueil tant qu'elle est scellée.
@@ -325,6 +327,21 @@ watch(leagueId, refresh, { immediate: true })
         </span>
         <span class="font-bold text-reward">Ouvrir ›</span>
       </button>
+
+      <!-- Protégés à choisir avant le tirage -->
+      <RouterLink
+        v-if="inSeason && squadForNext"
+        :to="{ name: 'squad', params: { id: leagueId! } }"
+        class="flex items-center gap-3 rounded-xl border bg-surface p-3 text-sm lg:col-span-2"
+        :class="protectedCount ? 'border-line' : 'border-reward'"
+      >
+        <span class="text-2xl" aria-hidden="true">🛡️</span>
+        <span class="flex-1">
+          <b class="block">{{ protectedCount }} / 4 joueur{{ protectedCount > 1 ? 's' : '' }} gardé{{ protectedCount > 1 ? 's' : '' }}</b>
+          <span class="text-muted">À choisir avant le tirage de lundi, sinon tout ton groupe est renouvelé.</span>
+        </span>
+        <span class="font-bold text-action">Choisir ›</span>
+      </RouterLink>
 
       <!-- Étapes de la semaine -->
       <section v-if="inSeason" class="grid grid-cols-3 gap-2 lg:col-span-2 lg:gap-3">

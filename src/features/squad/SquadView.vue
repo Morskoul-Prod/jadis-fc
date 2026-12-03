@@ -79,6 +79,8 @@ async function toggle(card: SquadCard) {
 
       <p class="rounded-xl bg-surface p-3 text-sm text-muted">
         Protège un joueur par ligne (4 au plus) : il restera dans ton prochain groupe et comptera dans le total.
+        À décider avant le tirage de lundi ; sans choix, tout ton groupe est renouvelé.
+        <b class="text-ink">{{ chosen.size }} / 4 gardé{{ chosen.size > 1 ? 's' : '' }}.</b>
       </p>
 
       <section v-for="group in byLine" :key="group.line" class="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">

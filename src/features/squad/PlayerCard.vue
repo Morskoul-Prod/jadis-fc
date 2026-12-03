@@ -37,6 +37,9 @@ const legend = computed(() => isLegendCard(props.card))
         {{ POSITION_LABELS[card.position] }}
         <span v-if="card.years"> · {{ card.years }}</span>
       </p>
+      <p v-if="card.appearances" class="text-xs text-muted">
+        {{ card.appearances }} {{ card.appearances > 1 ? 'matchs' : 'match' }} au club
+      </p>
       <p class="text-lg leading-none text-reward" :aria-label="`${card.stars} étoiles`">
         {{ '★'.repeat(card.stars) }}<span class="text-line">{{ '★'.repeat(5 - card.stars) }}</span>
       </p>
