@@ -146,6 +146,26 @@ describe('lancement de la saison', () => {
     expect(bot.club_id).not.toBe(clubs[0])
   })
 
+  it('mode test : lance avec un seul manager et complète avec des bots jusqu’à 6 équipes', async () => {
+    const { id } = await league(1)
+    await expect(start(users[0]!, id)).rejects.toThrow('not_enough_managers')
+    await t.as(users[0]!, (tx) => tx.query('select set_test_mode($1, true)', [id]))
+    await start(users[0]!, id)
+    const teams = await teamsOf(id)
+    expect(teams).toHaveLength(6)
+    expect(teams.filter((team) => team.is_bot)).toHaveLength(5)
+    expect(new Set(teams.map((team) => team.name.toLowerCase())).size).toBe(6)
+    const { rows } = await t.db.query<{ n: number }>('select count(*)::int as n from weeks where league_id = $1', [id])
+    expect(rows[0]!.n).toBe(10)
+  })
+
+  it('mode test : garde le nombre pair avec 7 managers (un bot)', async () => {
+    const { id } = await league(7)
+    await t.as(users[0]!, (tx) => tx.query('select set_test_mode($1, true)', [id]))
+    await start(users[0]!, id)
+    expect((await teamsOf(id)).filter((team) => team.is_bot)).toHaveLength(1)
+  })
+
   it('n’ajoute pas de bot si le nombre est pair', async () => {
     const { id } = await league(6)
     await start(users[0]!, id)

@@ -55,9 +55,12 @@ export function leagueErrorMessage(error: unknown): string {
 }
 
 /** Ce qui empêche encore de lancer la saison, ou null. La base refait la vérification. */
-export function startBlocker(teams: { manager_id: string | null; club_id: string | null }[]): string | null {
+export function startBlocker(
+  teams: { manager_id: string | null; club_id: string | null }[],
+  testMode = false,
+): string | null {
   const managed = teams.filter((team) => team.manager_id !== null)
-  const missing = LEAGUE_SIZE.minManagers - managed.length
+  const missing = (testMode ? 1 : LEAGUE_SIZE.minManagers) - managed.length
   if (missing > 0) return `Encore ${missing} manager${missing > 1 ? 's' : ''} à inviter.`
   const undecided = managed.filter((team) => team.club_id === null).length
   if (undecided > 0) return `${undecided} manager${undecided > 1 ? 's n’ont' : ' n’a'} pas choisi de club.`

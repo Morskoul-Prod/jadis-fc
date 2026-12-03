@@ -21,6 +21,12 @@ describe('règles de ligue côté client', () => {
     expect(startBlocker(teams(5))).toBeNull()
   })
 
+  it('en mode test, un seul manager suffit (s’il a choisi son club)', () => {
+    expect(startBlocker(teams(1), true)).toBeNull()
+    expect(startBlocker(teams(1, 0), true)).toBe('1 manager n’a pas choisi de club.')
+    expect(startBlocker(teams(1), false)).toBe('Encore 4 managers à inviter.')
+  })
+
   it('ne compte pas les équipes sans manager', () => {
     expect(startBlocker([...teams(4), { manager_id: null, club_id: null }])).toBe('Encore 1 manager à inviter.')
   })

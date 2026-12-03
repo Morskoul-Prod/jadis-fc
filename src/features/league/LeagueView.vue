@@ -34,7 +34,7 @@ const logoByTeam = computed(() => {
   }
   return byTeam
 })
-const blocker = computed(() => startBlocker(league.value?.teams ?? []))
+const blocker = computed(() => startBlocker(league.value?.teams ?? [], league.value?.test_mode))
 const standings = ref<Awaited<ReturnType<typeof fetchStandings>>>([])
 const nextWeek = ref<Awaited<ReturnType<typeof fetchWeeks>>[number] | null>(null)
 const loading = ref(true)
@@ -159,15 +159,20 @@ async function invite() {
         </p>
       </section>
 
-      <section v-if="league.status === 'season' && league.owner_id === userId" class="space-y-2 rounded-xl border border-dashed border-line p-4 lg:col-start-2">
+      <section v-if="league.status !== 'finished' && league.owner_id === userId" class="space-y-2 rounded-xl border border-dashed border-line p-4 lg:col-start-2">
         <h2 class="text-lg">Mode test</h2>
         <p class="text-sm text-muted">
-          Pour essayer le jeu sans attendre le calendrier : « Avancer » joue le prochain match ou fait le prochain tirage.
+          <template v-if="league.status === 'lobby'">
+            Pour essayer le jeu seul : avec le mode test, la saison peut être lancée avec un seul manager, complété par des bots.
+          </template>
+          <template v-else>
+            Pour essayer le jeu sans attendre le calendrier : « Avancer » joue le prochain match ou fait le prochain tirage.
+          </template>
         </p>
         <button class="btn-secondary" :disabled="pending" @click="toggleTestMode">
           {{ league.test_mode ? 'Désactiver le mode test' : 'Activer le mode test' }}
         </button>
-        <button v-if="league.test_mode" class="btn-primary" :disabled="pending" @click="advance">Avancer</button>
+        <button v-if="league.test_mode && league.status === 'season'" class="btn-primary" :disabled="pending" @click="advance">Avancer</button>
       </section>
 
       <p v-if="actionError" class="text-sm text-danger lg:col-start-2" role="alert">{{ actionError }}</p>
@@ -196,7 +201,7 @@ async function invite() {
               Lancer la saison
             </button>
             <p class="text-center text-sm text-muted">
-              {{ blocker ?? 'Un bot complétera la ligue si le nombre d’équipes est impair.' }}
+              {{ blocker ?? (league.test_mode ? 'Des bots complèteront la ligue jusqu’à 6 équipes.' : 'Un bot complétera la ligue si le nombre d’équipes est impair.') }}
             </p>
           </template>
           <p v-else class="text-center text-sm text-muted">Le créateur lancera la saison.</p>
