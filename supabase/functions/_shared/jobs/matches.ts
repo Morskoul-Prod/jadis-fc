@@ -5,6 +5,7 @@ import { formModifier, nextStreak } from '../game/form/form.ts'
 import type { FormationId, Style } from '../game/lineup/formations.ts'
 import { MATCH_OBJECTIVE_KEYS, OBJECTIVES, updateAfterMatch, type Progress } from '../game/objectives/objectives.ts'
 import { autoLineup, lineupErrors, randomLineup, type Lineup } from '../game/lineup/lineup.ts'
+import { substitutionErrors, type SubstitutionRule } from '../game/lineup/substitutions.ts'
 import type { Position } from '../game/positions.ts'
 import { hashSeed, createRng, pickOne } from '../game/random.ts'
 import { botQuizBonus } from '../game/quiz/quiz.ts'
@@ -29,7 +30,7 @@ type MatchInputs = {
     name: string
     is_bot: boolean
     club_id: string
-    lineup: { formation: FormationId; style: Style; starters: string[] } | null
+    lineup: { formation: FormationId; style: Style; starters: string[]; substitutions?: SubstitutionRule[] } | null
     squad: SquadEntry[]
     training: TrainingLevels
     training_choice: TrainingAxis | null
@@ -47,7 +48,7 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
     string,
     {
       engine: EngineTeam
-      lineup: Lineup & { is_random: boolean }
+      lineup: Lineup & { is_random: boolean; substitutions: SubstitutionRule[] }
       persist: boolean
       streaks: { player_id: string; streak: number }[]
       training: TrainingLevels | null
@@ -59,16 +60,22 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
     const ids = new Set(squad.map((p) => p.id))
     const seed = hashSeed(`${input.week.id}:${team.id}:lineup`)
 
-    let lineup: Lineup & { is_random: boolean }
+    let lineup: Lineup & { is_random: boolean; substitutions: SubstitutionRule[] }
     let persist = false
     if (team.lineup && lineupErrors(team.lineup, ids).length === 0) {
-      lineup = { ...team.lineup, is_random: false }
+      // Des remplacements invalides sont ignorés, la composition reste jouée.
+      const subs = team.lineup.substitutions ?? []
+      lineup = {
+        ...team.lineup,
+        is_random: false,
+        substitutions: substitutionErrors(subs, team.lineup.starters, ids).length === 0 ? subs : [],
+      }
     } else if (team.is_bot) {
       // Les robots composent une équipe raisonnable ; les managers sans composition la reçoivent au hasard.
-      lineup = { ...autoLineup(seed, squad), is_random: false }
+      lineup = { ...autoLineup(seed, squad), is_random: false, substitutions: [] }
       persist = true
     } else {
-      lineup = { ...randomLineup(seed, squad), is_random: true }
+      lineup = { ...randomLineup(seed, squad), is_random: true, substitutions: [] }
       persist = true
     }
 
@@ -86,6 +93,19 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
       }
     })
 
+    const bench: EnginePlayer[] = team.squad
+      .filter((c) => !lineup.starters.includes(c.player_id))
+      .map((c) => ({
+        id: c.player_id,
+        name: c.name,
+        position: c.position,
+        secondary_positions: c.secondary_positions,
+        stars: c.stars,
+        form: formModifier(c.streak),
+        trait: c.trait,
+      }))
+
+    // Seuls les titulaires de départ comptent pour la forme (un remplaçant reste « sur le banc »).
     const playing = new Set(lineup.starters)
     const streaks = team.squad.map((c) => ({
       player_id: c.player_id,
@@ -102,6 +122,8 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
         formation: lineup.formation,
         style: lineup.style,
         starters,
+        bench,
+        substitutions: lineup.substitutions,
         training: training ?? team.training,
         // Les robots répondent au hasard avec un taux de réussite fixé.
         quizBonus: team.is_bot ? botQuizBonus(hashSeed(`${input.week.id}:${team.id}:quiz`)) : Number(team.quiz_bonus),
@@ -124,7 +146,8 @@ export async function playWeek(client: Rpc, weekId: string): Promise<boolean> {
       seed,
       home_goals: result.homeGoals,
       away_goals: result.awayGoals,
-      stats: result.stats,
+      // Les remplacements voyagent avec les statistiques (pas de colonne dédiée).
+      stats: { ...result.stats, substitutions: result.substitutions },
       events: result.events,
       commentary,
     }

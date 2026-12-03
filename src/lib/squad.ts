@@ -1,4 +1,5 @@
 // Types et libellés du groupe de la semaine (réponse de la fonction my_squad).
+import type { SubstitutionRule } from '@game/lineup/substitutions.ts'
 import { LINE_BY_POSITION, POSITION_NAMES, type Line, type Position } from '@game/positions.ts'
 
 export type SquadCard = {
@@ -28,7 +29,7 @@ export type MySquad = {
   week: { id: string; number: number; star_total: number; match_at: string; draw_at: string; played: boolean }
   cards: SquadCard[]
   protections: { line: Line; player_id: string }[]
-  lineup: { formation: string; style: string; starters: string[] } | null
+  lineup: { formation: string; style: string; starters: string[]; substitutions?: SubstitutionRule[] } | null
 }
 
 export const POSITION_LABELS = POSITION_NAMES

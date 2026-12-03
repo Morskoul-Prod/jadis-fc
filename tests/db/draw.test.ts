@@ -202,7 +202,7 @@ describe('composition', () => {
     const starters = s.cards.slice(0, 11).map((c: any) => c.player_id)
     await save(users[2]!, starters)
     const after = await squad(users[2]!)
-    expect(after.lineup).toEqual({ formation: '4-4-2', style: 'pressing', starters })
+    expect(after.lineup).toEqual({ formation: '4-4-2', style: 'pressing', starters, substitutions: [] })
     expect(after.cards[0].form_streak).toBe(0)
   })
 
@@ -214,6 +214,32 @@ describe('composition', () => {
     const stranger = (await t.db.query<{ id: string }>(`select id from players where id <> all($1) limit 1`, [ids])).rows[0]!.id
     await expect(save(users[2]!, [...ids.slice(0, 10), stranger])).rejects.toThrow(/starter_not_in_squad/)
     await expect(save(users[2]!, ids.slice(0, 11), '9-9-9')).rejects.toThrow(/bad_formation/)
+  })
+
+  it('enregistre jusqu’à cinq remplacements programmés', async () => {
+    const s = await squad(users[2]!)
+    const ids = s.cards.map((c: any) => c.player_id)
+    const starters = ids.slice(0, 11)
+    const bench = ids.slice(11)
+    const rule = (i: number, when = 'minute', minute = 60 + i) => ({ out: starters[i + 1], in: bench[i], when, minute })
+    const saveSubs = (subs: unknown[], list = starters) =>
+      t.as(users[2]!, (tx) => tx.query('select save_lineup($1, $2, $3, $4, $5::jsonb)', [leagueId, '4-4-2', 'pressing', list, JSON.stringify(subs)]))
+
+    const five = [0, 1, 2, 3, 4].map((i) => rule(i, i % 2 ? 'losing' : 'minute'))
+    await saveSubs(five)
+    expect((await squad(users[2]!)).lineup.substitutions).toEqual(five)
+
+    await expect(saveSubs([...five, rule(0)])).rejects.toThrow(/too_many_substitutions/)
+    await expect(saveSubs([{ ...rule(0), in: starters[3] }])).rejects.toThrow(/bad_substitutions/)
+    await expect(saveSubs([{ ...rule(0), out: bench[1] }])).rejects.toThrow(/bad_substitutions/)
+    await expect(saveSubs([rule(0), { ...rule(1), in: bench[0] }])).rejects.toThrow(/bad_substitutions/)
+    await expect(saveSubs([rule(0, 'minute', 95)])).rejects.toThrow(/bad_substitutions/)
+    await expect(saveSubs([rule(0, 'dimanche')])).rejects.toThrow(/bad_substitutions/)
+    // Un échec ne touche pas à ce qui était enregistré.
+    expect((await squad(users[2]!)).lineup.substitutions).toEqual(five)
+    // Enregistrer sans remplacement les efface.
+    await t.as(users[2]!, (tx) => tx.query('select save_lineup($1, $2, $3, $4)', [leagueId, '4-4-2', 'pressing', starters]))
+    expect((await squad(users[2]!)).lineup.substitutions).toEqual([])
   })
 
   it('reste privée jusqu’au match', async () => {

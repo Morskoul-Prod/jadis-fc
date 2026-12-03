@@ -461,6 +461,7 @@ export type Database = {
           is_random: boolean
           starters: string[]
           style: Database["public"]["Enums"]["play_style"]
+          substitutions: Json
           team_id: string
           updated_at: string
           week_id: string
@@ -471,6 +472,7 @@ export type Database = {
           is_random?: boolean
           starters: string[]
           style: Database["public"]["Enums"]["play_style"]
+          substitutions?: Json
           team_id: string
           updated_at?: string
           week_id: string
@@ -480,6 +482,7 @@ export type Database = {
           is_random?: boolean
           starters?: string[]
           style?: Database["public"]["Enums"]["play_style"]
+          substitutions?: Json
           team_id?: string
           updated_at?: string
           week_id?: string
@@ -1291,6 +1294,7 @@ export type Database = {
           target_league: string
           target_starters: string[]
           target_style: Database["public"]["Enums"]["play_style"]
+          target_substitutions?: Json
         }
         Returns: undefined
       }

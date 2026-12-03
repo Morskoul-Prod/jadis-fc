@@ -2,6 +2,7 @@
 import { fitFactor, fitKind, type FitKind } from '../lineup/fit.ts'
 import { FORMATIONS, STYLE_BEATS, type FormationId, type Style } from '../lineup/formations.ts'
 import { LINE_BY_POSITION, type Line, type Position } from '../positions.ts'
+import { substitutionDue, type SubstitutionRule } from '../lineup/substitutions.ts'
 import { createRng, pickWeighted, type Rng } from '../random.ts'
 import { ENGINE } from './params.ts'
 
@@ -24,10 +25,16 @@ export type EngineTeam = {
   style: Style
   /** starters[i] occupe la place i de la formation. */
   starters: EnginePlayer[]
+  /** Remplaçants disponibles (le reste du groupe). */
+  bench?: EnginePlayer[]
+  /** Remplacements prévus avant le match (5 au plus) ; l'entrant prend la place du sortant. */
+  substitutions?: SubstitutionRule[]
   training?: TrainingLevels
   /** Somme des effets du quiz de la semaine (ex. 0,015). */
   quizBonus?: number
 }
+
+export type { SubstitutionRule } from '../lineup/substitutions.ts'
 
 export type Side = 'home' | 'away'
 export type EventKind = 'goal' | 'save' | 'miss' | 'woodwork'
@@ -49,6 +56,10 @@ export type MatchResult = {
   awayGoals: number
   events: MatchEvent[]
   stats: { possession: Record<Side, number>; shots: Record<Side, number>; onTarget: Record<Side, number> }
+  /** Remplacements réellement effectués, dans l'ordre. */
+  substitutions: { minute: number; side: Side; out: PlayerRef; in: PlayerRef; when: SubstitutionRule['when'] }[]
+  /** Blessures : `replacedBy` est null si plus aucun changement possible (le joueur reste, diminué). */
+  injuries: { minute: number; side: Side; player: PlayerRef; replacedBy: PlayerRef | null }[]
   /** Faits de composition : joueurs hors poste, gardien dans le champ, etc. */
   notes: { side: Side; player: PlayerRef; fit: FitKind; slot: Position }[]
 }
@@ -62,6 +73,8 @@ type Prepared = {
   shooters: { player: EnginePlayer; weight: number; line: Line; trait: number }[]
   keeper: EnginePlayer
   fatigueRate: number
+  /** Minute d'entrée de chaque place (0 = titulaire) : un entrant arrive frais. */
+  enteredAt: number[]
 }
 
 const traitFactor = (trait: string | null | undefined) => {
@@ -70,14 +83,14 @@ const traitFactor = (trait: string | null | undefined) => {
   return null
 }
 
-function prepare(team: EngineTeam, home: boolean): Prepared {
+function prepare(team: EngineTeam, home: boolean, onPitch: EnginePlayer[] = team.starters, enteredAt: number[] = onPitch.map(() => 0)): Prepared {
   const slots = FORMATIONS[team.formation]
   if (team.starters.length !== 11) throw new Error('Il faut 11 titulaires')
   const byLine: Record<Line, number[]> = { goal: [], defence: [], midfield: [], attack: [] }
   const shooters: Prepared['shooters'] = []
   let all = 1
 
-  team.starters.forEach((player, i) => {
+  onPitch.forEach((player, i) => {
     const slot = slots[i]!
     const line = LINE_BY_POSITION[slot]
     const eff = player.stars * fitFactor(player, slot) * (1 + player.form)
@@ -108,11 +121,13 @@ function prepare(team: EngineTeam, home: boolean): Prepared {
 
   const relief = 1 - (ENGINE.fitnessRelief * (training.fitness ?? 0)) / 100
   const fatigueRate = ENGINE.fatigue * relief * (team.style === 'pressing' ? ENGINE.pressingFatigueMultiplier : 1)
-  return { team, powers, shooters, keeper: team.starters[0]!, fatigueRate }
+  return { team, powers, shooters, keeper: onPitch[0]!, fatigueRate, enteredAt }
 }
 
 const tired = (p: Prepared, minute: number): Powers => {
-  const loss = Math.max(0, (minute - ENGINE.fatigueStart) / (ENGINE.minutes - ENGINE.fatigueStart)) * p.fatigueRate
+  const span = ENGINE.minutes - ENGINE.fatigueStart
+  const mean = p.enteredAt.reduce((sum, at) => sum + Math.max(0, (minute - ENGINE.fatigueStart - at) / span), 0) / p.enteredAt.length
+  const loss = mean * p.fatigueRate
   const k = 1 - loss
   return { goal: p.powers.goal * k, defence: p.powers.defence * k, midfield: p.powers.midfield * k, attack: p.powers.attack * k }
 }
@@ -175,15 +190,93 @@ function attack(
 
 export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number): MatchResult {
   const rng = createRng(seed)
-  const h = prepare(home, true)
-  const a = prepare(away, false)
+  let h = prepare(home, true)
+  let a = prepare(away, false)
+  const bench = { home: [...(home.bench ?? [])], away: [...(away.bench ?? [])] }
+  const onPitch = { home: [...home.starters], away: [...away.starters] }
+  const entered = { home: onPitch.home.map(() => 0), away: onPitch.away.map(() => 0) }
+  const used = { home: new Set<number>(), away: new Set<number>() }
+  const substitutions: MatchResult['substitutions'] = []
+  const injuries: MatchResult['injuries'] = []
+  // Blessures : tirées sur un générateur à part, pour ne pas changer le déroulé du reste du match.
+  const injuryRng = createRng((seed ^ 0x1abc5eed) >>> 0)
+  const planned = (['home', 'away'] as const).map((side) =>
+    injuryRng() < ENGINE.injuryChance
+      ? { side, minute: 5 + Math.floor(injuryRng() * 81), slot: 1 + Math.floor(injuryRng() * 10) }
+      : null,
+  )
 
   const homeEdge = STYLE_BEATS[home.style] === away.style ? 1 + ENGINE.styleEdge : STYLE_BEATS[away.style] === home.style ? 1 - ENGINE.styleEdge : 1
   const awayEdge = 2 - homeEdge
 
   const events: MatchEvent[] = []
   let shareSum = 0
+  let homeGoals = 0
+  let awayGoals = 0
   for (let minute = 1; minute <= ENGINE.minutes; minute++) {
+    // Remplacements prévus : évalués avant la minute, d'après le score à cet instant.
+    for (const side of ['home', 'away'] as const) {
+      const team = side === 'home' ? home : away
+      const diff = side === 'home' ? homeGoals - awayGoals : awayGoals - homeGoals
+      let changed = false
+      const count = () => substitutions.filter((x) => x.side === side).length
+      const swap = (slot: number, incoming: number, when: MatchResult['substitutions'][number]['when']) => {
+        const [entrant] = bench[side].splice(incoming, 1)
+        const leaving = onPitch[side][slot]!
+        substitutions.push({
+          minute,
+          side,
+          out: { id: leaving.id, name: leaving.name },
+          in: { id: entrant!.id, name: entrant!.name },
+          when,
+        })
+        onPitch[side][slot] = entrant!
+        entered[side][slot] = minute
+        changed = true
+        return entrant!
+      }
+
+      // Blessure à cette minute : la règle prévue pour ce joueur, sinon le meilleur remplaçant au poste.
+      const injury = planned.find((p) => p?.side === side && p.minute === minute)
+      if (injury) {
+        const hurt = onPitch[side][injury.slot]!
+        const rules = (team.substitutions ?? []).slice(0, ENGINE.maxSubstitutions)
+        const ruleIndex = rules.findIndex((r, i) => !used[side].has(i) && r.out === hurt.id && r.when === 'injury' && bench[side].some((b) => b.id === r.in))
+        const anyIndex = ruleIndex >= 0 ? ruleIndex : rules.findIndex((r, i) => !used[side].has(i) && r.out === hurt.id && bench[side].some((b) => b.id === r.in))
+        let entrant: EnginePlayer | null = null
+        if (count() < ENGINE.maxSubstitutions && bench[side].length > 0) {
+          if (anyIndex >= 0) {
+            used[side].add(anyIndex)
+            entrant = swap(injury.slot, bench[side].findIndex((b) => b.id === rules[anyIndex]!.in), 'injury')
+          } else {
+            // On ménage les remplaçants que le manager a prévus ailleurs, sauf s'il n'y a plus que ceux-là.
+            const reserved = new Set(rules.filter((_r, i) => !used[side].has(i)).map((r) => r.in))
+            const free = bench[side].filter((b) => !reserved.has(b.id))
+            const pool = free.length ? free : bench[side]
+            const slotPosition = FORMATIONS[team.formation][injury.slot]!
+            const best = pool.reduce((a, b) => (b.stars * fitFactor(b, slotPosition) > a.stars * fitFactor(a, slotPosition) ? b : a))
+            entrant = swap(injury.slot, bench[side].indexOf(best), 'injury')
+          }
+        } else {
+          // Plus de changement possible : le joueur reste sur le terrain, très diminué.
+          onPitch[side][injury.slot] = { ...hurt, form: ENGINE.injuredForm }
+          changed = true
+        }
+        injuries.push({ minute, side, player: { id: hurt.id, name: hurt.name }, replacedBy: entrant ? { id: entrant.id, name: entrant.name } : null })
+      }
+      ;(team.substitutions ?? []).slice(0, ENGINE.maxSubstitutions).forEach((rule, index) => {
+        if (used[side].has(index) || count() >= ENGINE.maxSubstitutions || !substitutionDue(rule, minute, diff)) return
+        const slot = onPitch[side].findIndex((p) => p.id === rule.out)
+        const incoming = bench[side].findIndex((p) => p.id === rule.in)
+        if (slot < 0 || incoming < 0) return
+        used[side].add(index)
+        swap(slot, incoming, rule.when)
+      })
+      if (changed) {
+        if (side === 'home') h = prepare(home, true, onPitch.home, entered.home)
+        else a = prepare(away, false, onPitch.away, entered.away)
+      }
+    }
     const hp = tired(h, minute)
     const ap = tired(a, minute)
     const k = ENGINE.possessionExponent
@@ -195,7 +288,10 @@ export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number):
         side === 'home'
           ? attack(rng, minute, 'home', h, a, hp, ap, homeShare, homeEdge)
           : attack(rng, minute, 'away', a, h, ap, hp, 1 - homeShare, awayEdge)
-      if (event) events.push(event)
+      if (event) {
+        events.push(event)
+        if (event.kind === 'goal') event.side === 'home' ? homeGoals++ : awayGoals++
+      }
     }
   }
 
@@ -217,6 +313,8 @@ export function simulateMatch(home: EngineTeam, away: EngineTeam, seed: number):
     homeGoals: count('home', (e) => e.kind === 'goal'),
     awayGoals: count('away', (e) => e.kind === 'goal'),
     events,
+    substitutions,
+    injuries,
     stats: {
       possession: { home: homePossession, away: 100 - homePossession },
       shots: { home: shots('home'), away: shots('away') },

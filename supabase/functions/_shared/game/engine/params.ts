@@ -1,6 +1,12 @@
 // Paramètres du moteur de match, réglés par simulation (docs/conception.md §12, scripts/simulate.ts).
 export const ENGINE = {
   minutes: 90,
+  /** Remplacements autorisés par équipe et par match. */
+  maxSubstitutions: 5,
+  /** Probabilité qu'un titulaire de champ se blesse pendant le match (par équipe). */
+  injuryChance: 0.12,
+  /** Joueur blessé resté sur le terrain faute de changement : sa forme est écrasée. */
+  injuredForm: -0.6,
   /** Occasions par minute et par équipe à force égale (≈ 12 tirs par match). */
   chanceRate: 0.135,
   /** Poids du milieu dans le partage du ballon : part = m^k / (m^k + m'^k). */

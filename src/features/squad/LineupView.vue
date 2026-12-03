@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { fitFactor, fitKind, FIT_LABELS } from '@game/lineup/fit.ts'
 import { FORMATION_IDS, FORMATIONS, STYLE_BEATS, STYLE_LABELS, STYLES, type FormationId, type Style } from '@game/lineup/formations.ts'
 import { autoLineup, bestPlacement } from '@game/lineup/lineup.ts'
+import { SUBSTITUTION_LABELS, SUBSTITUTION_MAX, type SubstitutionRule, type SubstitutionWhen } from '@game/lineup/substitutions.ts'
 import { LINE_BY_POSITION } from '@game/positions.ts'
 import { createRng } from '@game/random.ts'
 import { formModifier } from '@game/form/form.ts'
@@ -17,6 +18,12 @@ const formation = ref<FormationId>('4-4-2')
 const style = ref<Style>('possession')
 const starters = ref<(string | null)[]>(Array(11).fill(null))
 const selected = ref<number | null>(0)
+// Remplacements programmés : out/in vides tant que la ligne n'est pas complétée.
+type SubDraft = { out: string; in: string; when: SubstitutionWhen; minute: number }
+const subs = ref<SubDraft[]>([])
+const SUB_MINUTES = [20, 30, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85]
+const SUB_CONDITIONS: Record<string, string> = { injury: 'si le sortant se blesse', losing: 'si l’équipe est menée', drawing: 'si le score est nul', winning: 'si l’équipe mène' }
+const SUB_SCENARIOS = Object.keys(SUBSTITUTION_LABELS) as SubstitutionWhen[]
 const loading = ref(true)
 const pending = ref(false)
 const error = ref('')
@@ -26,6 +33,29 @@ const cards = computed(() => new Map((squad.value?.cards ?? []).map((c) => [c.pl
 const slots = computed(() => FORMATIONS[formation.value])
 const placedIds = computed(() => new Set(starters.value.filter((id): id is string => id !== null)))
 const complete = computed(() => placedIds.value.size === 11)
+const bench = computed(() => (squad.value?.cards ?? []).filter((c) => !placedIds.value.has(c.player_id)))
+const starterCards = computed(() => starters.value.flatMap((id) => (id ? [cards.value.get(id)!].filter(Boolean) : [])))
+// Une ligne est à revoir si un joueur choisi n'est plus titulaire (sortant) ou le est devenu (entrant).
+const subProblem = (sub: SubDraft, index: number) => {
+  if (!sub.out || !sub.in) return 'à compléter'
+  if (!placedIds.value.has(sub.out)) return 'le sortant n’est plus titulaire'
+  if (placedIds.value.has(sub.in)) return 'l’entrant est maintenant titulaire'
+  if (subs.value.some((o, i) => i !== index && o.out === sub.out)) return 'joueur déjà remplacé'
+  if (subs.value.some((o, i) => i !== index && o.in === sub.in)) return 'remplaçant déjà utilisé'
+  return null
+}
+const subsOk = computed(() => subs.value.every((s, i) => subProblem(s, i) === null))
+const lastName = (id: string) => cards.value.get(id)?.name.split(' ').slice(-1)[0] ?? ''
+function addSub() {
+  if (subs.value.length >= SUBSTITUTION_MAX) return
+  const used = new Set(subs.value.map((s) => s.minute))
+  subs.value.push({ out: '', in: '', when: 'minute', minute: SUB_MINUTES.find((m) => m >= 60 && !used.has(m)) ?? 60 })
+  saved.value = false
+}
+function removeSub(index: number) {
+  subs.value.splice(index, 1)
+  saved.value = false
+}
 // Terrain vu du côté du gardien (en bas) : l'arrière gauche se place à gauche, l'arrière droit à droite.
 // Seul l'affichage change ; l'ordre des places (et donc les compositions enregistrées) reste le même.
 const SIDE_RANK: Partial<Record<string, number>> = { DG: 0, DC: 1, DD: 2 }
@@ -47,6 +77,7 @@ onMounted(async () => {
       formation.value = lineup.formation as FormationId
       style.value = lineup.style as Style
       starters.value = [...lineup.starters]
+      subs.value = (lineup.substitutions ?? []).map((r) => ({ ...r }))
     }
   } catch (e) {
     error.value = leagueErrorMessage(e)
@@ -107,7 +138,7 @@ async function save() {
   error.value = ''
   pending.value = true
   try {
-    await saveLineup(props.id, formation.value, style.value, starters.value as string[])
+    await saveLineup(props.id, formation.value, style.value, starters.value as string[], subs.value as SubstitutionRule[])
     saved.value = true
   } catch (e) {
     error.value = leagueErrorMessage(e)
@@ -226,10 +257,57 @@ const formLabel = (card: SquadCard) => {
         </ul>
       </section>
 
+      <section v-if="complete" class="space-y-2 lg:col-start-2 lg:row-start-5">
+        <h2 class="text-lg">
+          Remplacements
+          <span class="text-sm font-normal text-muted normal-case">{{ subs.length }}/{{ SUBSTITUTION_MAX }}</span>
+        </h2>
+        <p class="text-sm text-muted">
+          Prévois tes changements avant le match : à une minute précise, ou selon le score. Le remplaçant prend la place du joueur sorti.
+        </p>
+        <ul class="space-y-2">
+          <li v-for="(sub, i) in subs" :key="i" class="space-y-2 rounded-xl border border-line bg-surface p-3">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1 text-xs text-muted">
+                Sort
+                <select v-model="sub.out" class="field !py-2 text-sm" @change="saved = false">
+                  <option value="" disabled>Choisir…</option>
+                  <option v-for="c in starterCards" :key="c.player_id" :value="c.player_id">{{ c.name }} ({{ c.position }})</option>
+                </select>
+              </label>
+              <label class="space-y-1 text-xs text-muted">
+                Entre
+                <select v-model="sub.in" class="field !py-2 text-sm" @change="saved = false">
+                  <option value="" disabled>Choisir…</option>
+                  <option v-for="c in bench" :key="c.player_id" :value="c.player_id">{{ c.name }} ({{ c.position }}, {{ c.stars }}★)</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <select v-model="sub.when" class="field min-w-0 flex-1 !py-2 text-sm" @change="saved = false">
+                <option v-for="w in SUB_SCENARIOS" :key="w" :value="w">{{ SUBSTITUTION_LABELS[w] }}</option>
+              </select>
+              <select v-if="sub.when !== 'injury'" v-model.number="sub.minute" class="field w-24 !py-2 text-sm" aria-label="Minute" @change="saved = false">
+                <option v-for="m in SUB_MINUTES" :key="m" :value="m">{{ m }}e</option>
+              </select>
+              <button type="button" class="px-2 text-xl text-muted" aria-label="Retirer ce remplacement" @click="removeSub(i)">×</button>
+            </div>
+            <p v-if="sub.out && sub.in && !subProblem(sub, i)" class="text-xs text-muted">
+              {{ lastName(sub.in) }} remplace {{ lastName(sub.out) }}
+              {{ sub.when === 'minute' ? `à la ${sub.minute}e minute` : sub.when === 'injury' ? 'si le sortant se blesse, quand cela arrive' : `dès la ${sub.minute}e minute, ${SUB_CONDITIONS[sub.when]}` }}.
+            </p>
+            <p v-else-if="subProblem(sub, i)" class="text-xs text-danger">{{ subProblem(sub, i) }}</p>
+          </li>
+        </ul>
+        <button v-if="subs.length < SUBSTITUTION_MAX" type="button" class="btn-secondary w-full" @click="addSub">
+          + Ajouter un remplacement
+        </button>
+      </section>
+
       <div class="sticky bottom-3 grid gap-2 lg:static lg:col-start-1 lg:row-start-4">
         <button type="button" class="btn-secondary bg-night" :disabled="pending" @click="fillAuto">Composition automatique</button>
-        <button type="button" class="btn-primary" :disabled="pending || !complete" @click="save">
-          {{ saved ? 'Enregistrée ✓' : complete ? 'Enregistrer' : `Encore ${11 - placedIds.size} joueur(s)` }}
+        <button type="button" class="btn-primary" :disabled="pending || !complete || !subsOk" @click="save">
+          {{ saved ? 'Enregistrée ✓' : !complete ? `Encore ${11 - placedIds.size} joueur(s)` : subsOk ? 'Enregistrer' : 'Remplacements à revoir' }}
         </button>
       </div>
     </template>

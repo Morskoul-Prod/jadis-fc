@@ -55,6 +55,24 @@ const OUTFIELD_IN_GOAL = [
   '{player} enfile les gants. L’échauffement des tirs au but a été… rapide.',
 ]
 
+const SUB = [
+  '{in} remplace {out} pour {team} : le plan du banc était écrit d’avance.',
+  'Changement chez {team} : {out} sort, {in} entre. Le carnet de notes de l’entraîneur sert enfin.',
+  '{in} entre à la place de {out}. {team} sort le plan B de la poche.',
+]
+const INJURY_SUB = [
+  '{out} se tient la cuisse : {in} entre pour {team}. Le staff médical a couru plus vite que le ballon.',
+  'Alerte chez {team} : {out} ne peut pas continuer, {in} prend le relais.',
+  '{out} sort sur blessure, {in} entre. Le banc de {team} n’avait pas prévu cette minute-là.',
+]
+const INJURY_NONE = [
+  '{player} est touché, mais {team} a déjà utilisé tous ses changements : il reste, en serrant les dents.',
+  'Plus aucun changement pour {team} : {player} termine le match comme il peut.',
+]
+const SUB_LOSING = ['{team} est mené et lance {in} à la place de {out} : le plan « on change tout » est activé.']
+const SUB_WINNING = ['{team} mène, alors {in} remplace {out} : on gère, on soigne, on respire.']
+const SUB_DRAWING = ['Égalité : {team} sort {out} et lance {in}. Le banc a l’air d’y croire.']
+
 const DRAW_ZERO = ['0-0 : un match propre, pour ceux qui aiment le silence.', 'Aucun but : les deux gardiens repartent avec les honneurs.']
 const DRAW = ['Match nul : tout le monde est content, ou personne, c’est selon.', 'Les points sont partagés ; les débats, eux, ne le seront pas.']
 const NARROW = ['Victoire de {winner}, à l’arraché. Le chrono a fait sa part.', '{winner} gagne d’un fil. Rien de tel qu’une fin de match tendue.']
@@ -124,6 +142,13 @@ export function commentate(result: MatchResult, names: Names, seed: number): Com
   for (const event of shuffle(rng, near).slice(0, 3)) {
     const values = { player: event.player.name, keeper: event.keeper.name, team: team(event.side), assist: '' }
     lines.push({ minute: event.minute, text: fill(pick(rng, event.kind === 'save' ? SAVE : MISS, used), values) })
+  }
+  for (const injury of result.injuries.filter((i) => !i.replacedBy)) {
+    lines.push({ minute: injury.minute, text: fill(pick(rng, INJURY_NONE, used), { player: injury.player.name, team: team(injury.side) }) })
+  }
+  for (const sub of result.substitutions) {
+    const pool = sub.when === 'injury' ? INJURY_SUB : sub.when === 'losing' ? SUB_LOSING : sub.when === 'winning' ? SUB_WINNING : sub.when === 'drawing' ? SUB_DRAWING : SUB
+    lines.push({ minute: sub.minute, text: fill(pick(rng, pool, used), { out: sub.out.name, in: sub.in.name, team: team(sub.side) }) })
   }
   lines.sort((a, b) => a.minute - b.minute)
 
