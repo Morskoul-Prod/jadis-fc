@@ -50,6 +50,22 @@ describe('layoutSlots', () => {
 })
 
 describe('ReplayEngine', () => {
+  it('un milieu ou un défenseur qui tire s’approche du but : jamais de frappe de plus de 28 m', () => {
+    // Milieux (6, 7) et défenseurs (1, 2) tireurs, côté domicile puis extérieur.
+    const shooters = [6, 7, 1, 2, 5]
+    const distances: number[] = []
+    for (const [i, shooter] of shooters.entries()) {
+      for (const side of ['home', 'away'] as const) {
+        const engine = new ReplayEngine(
+          input({ events: [{ minute: 10 + i, side, kind: 'goal', shooter, assist: null, text: 'x' }], seed: 100 + i }),
+        )
+        play(engine)
+        distances.push(engine.lastShotDistance!)
+      }
+    }
+    expect(Math.max(...distances)).toBeLessThanOrEqual(28)
+  })
+
   it('rejoue tous les événements dans l’ordre et finit au bon score', () => {
     const engine = new ReplayEngine(input())
     play(engine)

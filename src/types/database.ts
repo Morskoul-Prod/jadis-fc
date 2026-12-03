@@ -461,7 +461,7 @@ export type Database = {
           is_random: boolean
           starters: string[]
           style: Database["public"]["Enums"]["play_style"]
-          substitutions: Json
+          substitutions: NonNullable<Json>
           team_id: string
           updated_at: string
           week_id: string
@@ -472,7 +472,7 @@ export type Database = {
           is_random?: boolean
           starters: string[]
           style: Database["public"]["Enums"]["play_style"]
-          substitutions?: Json
+          substitutions?: NonNullable<Json>
           team_id: string
           updated_at?: string
           week_id: string
@@ -482,7 +482,7 @@ export type Database = {
           is_random?: boolean
           starters?: string[]
           style?: Database["public"]["Enums"]["play_style"]
-          substitutions?: Json
+          substitutions?: NonNullable<Json>
           team_id?: string
           updated_at?: string
           week_id?: string
@@ -575,7 +575,36 @@ export type Database = {
           tackles?: number
           team_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "match_player_stats_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_player_stats_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_player_stats_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       matches: {
         Row: {
@@ -1279,32 +1308,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      league_player_stats: {
-        Args: { target_league: string }
-        Returns: {
-          assists: number
-          average_rating: number
-          best_rating: number
-          blocks: number
-          clean_sheets: number
-          clearances: number
-          goals: number
-          goals_conceded: number
-          interceptions: number
-          key_passes: number
-          mans_of_the_match: number
-          matches: number
-          minutes: number
-          player_id: string
-          player_name: string
-          saves: number
-          shots: number
-          slot: Database["public"]["Enums"]["player_position"]
-          starts: number
-          tackles: number
-          team_id: string
-        }[]
-      }
       get_standings: {
         Args: { target_league: string }
         Returns: {
@@ -1340,6 +1343,32 @@ export type Database = {
       join_league: {
         Args: { code: string; team_name: string }
         Returns: string
+      }
+      league_player_stats: {
+        Args: { target_league: string }
+        Returns: {
+          assists: number
+          average_rating: number
+          best_rating: number
+          blocks: number
+          clean_sheets: number
+          clearances: number
+          goals: number
+          goals_conceded: number
+          interceptions: number
+          key_passes: number
+          mans_of_the_match: number
+          matches: number
+          minutes: number
+          player_id: string
+          player_name: string
+          saves: number
+          shots: number
+          slot: Database["public"]["Enums"]["player_position"]
+          starts: number
+          tackles: number
+          team_id: string
+        }[]
       }
       league_standings: {
         Args: { target_league: string }

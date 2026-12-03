@@ -114,6 +114,8 @@ type ActiveMove = Move & { from: { x: number; y: number }; t: number }
 export class ReplayEngine {
   players: ReplayPlayer[] = []
   ball = { x: PITCH.w / 2, y: PITCH.h / 2, z: 0 }
+  /** Distance au but (m) du dernier tir, mesurée au moment de la frappe. */
+  lastShotDistance: number | null = null
   carrier: ReplayPlayer | null = null
   clock = 0
   mode: Mode = 'flow'
@@ -344,6 +346,23 @@ export class ReplayEngine {
       if (!(i === 0 && p === this.carrier)) this.pass(p, 0.65)
     })
 
+    // Le tireur avance jusqu'à une zone de frappe selon son rôle : un milieu ou un défenseur ne tire pas depuis sa place.
+    const reach = { goal: 8, defence: 10, midfield: 22, attack: 16 }[LINE_BY_POSITION[shooter.pos]]
+    const spotDistance = Math.min(Math.abs(goalX - shooter.x), reach - this.rand() * 5)
+    if (spotDistance < Math.abs(goalX - shooter.x) - 0.5) {
+      const spot = { x: goalX - dir * spotDistance, y: clamp(shooter.y + (34 - shooter.y) * 0.5 + (this.rand() - 0.5) * 8, 8, 60) }
+      this.queue.push({
+        to: { x: spot.x + dir * 1.3, y: spot.y },
+        dur: clamp(dist(shooter, spot) / 22, 0.5, 1.8),
+        arc: 0.2,
+        who: shooter,
+        ease: true,
+        start: () => {
+          shooter.override = { x: spot.x, y: spot.y, until: this.time + 2 }
+        },
+      })
+    }
+
     const dive = (y: number) => {
       keeper.override = {
         x: keeper.bx,
@@ -358,6 +377,7 @@ export class ReplayEngine {
         arc: 2.2,
         who: null,
         start: () => {
+          this.lastShotDistance = Math.abs(goalX - this.ball.x)
           this.carrier = null
           if (ev.kind !== 'miss') dive(to.y)
         },
