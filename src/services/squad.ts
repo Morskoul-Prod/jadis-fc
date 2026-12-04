@@ -1,5 +1,6 @@
 import type { SubstitutionRule } from '@game/lineup/substitutions.ts'
 import type { Line } from '@game/positions.ts'
+import type { MyMystery, MysterySwap } from '@/lib/mystery'
 import type { MySquad } from '@/lib/squad'
 import { supabase } from '@/lib/supabase'
 
@@ -35,4 +36,18 @@ export async function saveLineup(leagueId: string, formation: string, style: str
     target_substitutions: substitutions,
   })
   if (error) throw error
+}
+
+/** État de la carte mystère de la semaine en cours ; null avant le premier tirage. */
+export async function fetchMyMystery(leagueId: string): Promise<MyMystery | null> {
+  const { data, error } = await supabase.rpc('my_mystery', { target_league: leagueId })
+  if (error) throw error
+  return data as unknown as MyMystery | null
+}
+
+/** Échange un joueur du groupe contre sa carte mystère : le résultat est définitif. */
+export async function openMysteryCard(leagueId: string, playerId: string): Promise<MysterySwap> {
+  const { data, error } = await supabase.rpc('open_mystery_card', { target_league: leagueId, target_player: playerId })
+  if (error) throw error
+  return data as unknown as MysterySwap
 }

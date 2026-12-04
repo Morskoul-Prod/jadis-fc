@@ -40,6 +40,11 @@ const MESSAGES: Record<string, string> = {
   bad_starters: 'Il faut 11 joueurs différents.',
   starter_not_in_squad: 'Un titulaire ne fait pas partie de ton groupe.',
   too_many_legends: 'Deux légendes au maximum parmi tes protégés.',
+  mystery_not_open: 'La carte mystère s’ouvre le mardi.',
+  mystery_closed: 'Le match est lancé : plus d’échange possible.',
+  mystery_used: 'Tu as déjà utilisé ta carte mystère cette semaine.',
+  mystery_protected: 'Un protégé ne peut pas être échangé.',
+  mystery_unavailable: 'Pas de carte mystère pour ce joueur cette semaine.',
 }
 
 export function nameError(label: string, value: string, bounds: { min: number; max: number }) {

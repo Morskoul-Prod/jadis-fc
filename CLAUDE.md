@@ -19,6 +19,7 @@ Vue 3 + Vite + TypeScript, Pinia, Vue Router, Tailwind CSS, Supabase (Postgres, 
 - Note de 1 à 5 étoiles par joueur et par club (65 % attachement au club, 35 % niveau) ; légende = 4 ou 5.
 - Lundi : tirage d'un groupe de 16 (2 gardiens), répartition variable ; total d'étoiles variable mais identique pour la ligue.
 - Un protégé par ligne au maximum, compté dans le total ; exclusif entre équipes du même club (priorité au moins bien classé).
+- Carte mystère : un échange par semaine (mardi → coup d'envoi) d'un joueur non protégé contre un inconnu de la même ligne, tiré au lundi et caché (§6 bis).
 - Samedi 21 h : match. Sans composition, onze et placement aléatoires.
 - Résumés de match humoristiques (on rit du jeu, pas de la personne des joueurs).
 - Quiz quotidien sur le club : +0,5 % / −0,25 % / rien.

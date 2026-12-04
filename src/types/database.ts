@@ -1391,11 +1391,16 @@ export type Database = {
       match_inputs: { Args: { target_week: string }; Returns: Json }
       my_acquired_legends: { Args: { target_league: string }; Returns: Json }
       my_album: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_mystery: { Args: { target_league: string }; Returns: Json }
       my_squad: {
         Args: { target_league: string; target_number?: number }
         Returns: Json
       }
       next_match_week: { Args: { target_league: string }; Returns: string }
+      open_mystery_card: {
+        Args: { target_league: string; target_player: string }
+        Returns: Json
+      }
       open_pack: {
         Args: { target_league: string; target_week: string }
         Returns: undefined

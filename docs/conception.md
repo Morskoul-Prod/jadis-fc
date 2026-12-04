@@ -32,6 +32,7 @@ Pas de mercato, de budget ni d'évolution des notes. Les cartes montrent la phot
 |---|---|
 | Lundi (8 h) | Nouveau tirage |
 | Jusqu'à samedi 21 h | Protégés, formation, onze, style, entraînement |
+| Mardi 0 h → samedi 21 h | Carte mystère (un échange, §6 bis) |
 | Chaque jour | Une question sur son club |
 | Samedi 21 h | Match |
 
@@ -91,6 +92,16 @@ Chaque club doit avoir assez de joueurs par poste et par note pour remplir un gr
 - **Un protégé est exclusif** : les autres équipes du même club ne peuvent pas le tirer.
 - Si plusieurs managers veulent protéger le même joueur, **le moins bien classé** l'emporte (tirage au sort la première semaine) ; les autres n'ont pas de protégé sur cette ligne.
 - Les choix restent privés jusqu'au tirage.
+
+## 6 bis. Carte mystère
+
+- **Une fois par semaine**, du mardi 0 h au coup d'envoi du samedi (dès le tirage en mode test), le manager échange un joueur de son groupe contre une carte mystère : un joueur inconnu de **la même ligne** (gardien, défense, milieu, attaque).
+- **Issues** : 25 % mieux noté, 45 % autant d'étoiles, 30 % moins bien. Une issue impossible (rien de mieux qu'un 5★) est retirée, les autres gardent leurs proportions. Dans « mieux », chaque joueur pèse autant : une légende reste un gros lot. Un joueur du même poste pèse trois fois plus qu'un autre de la ligne.
+- **Pas d'échange d'un protégé.** Le joueur reçu n'est pas protégé ; il peut être gardé pour le tirage suivant comme tout joueur du groupe. Le joueur donné perd sa place de protégé pour le tirage suivant s'il l'avait.
+- **Candidats** : joueurs éligibles du club, hors groupe de l'équipe et hors protégés des autres équipes du même club (un joueur non protégé peut être dans deux groupes, §6).
+- **Tiré au tirage du lundi, révélé à l'échange** : pour chaque carte non protégée d'un manager, le serveur tire son résultat avec la graine de la semaine (`_shared/game/mystery`) et le garde caché (`mystery_cards`, aucune lecture client). L'échange (`open_mystery_card`) ne fait que l'appliquer : résultat immédiat, impossible à relancer. Les bots n'en ont pas.
+- **Effets** : le joueur reçu prend la carte du joueur donné dans le groupe, sa place dans le onze et dans les remplacements programmés ; il entre dans l'album. L'échange (`mystery_swaps`) reste privé jusqu'au match, comme le groupe.
+- **Animation** : plein écran, façon carte à collectionner : la carte du joueur donné s'envole, la carte mystère tremble avec une lueur à la couleur de l'issue (or légende, turquoise mieux, blanc pareil, gris moins bien), puis se retourne (`src/features/squad/MysteryReveal.vue`).
 
 ## 7. Forme
 
@@ -248,6 +259,7 @@ Toutes les étapes 0 à 12 sont faites. Écarts et choix faits en route :
 - **Objectifs** : un objectif rempli donne 20 % de chance d'une légende supplémentaire à sa ligne, à chaque tirage de la saison.
 - **Moteur** : paramètres dans `_shared/game/engine/params.ts` ; `npm run simulate` imprime l'équilibre, et `tests/unit/engine.test.ts` en fixe les bornes (§12).
 - **Quiz** : questions générées depuis les données (poste, arrivée, naissance, gardien) ; 164 pour Brest.
+- **Carte mystère** (ajout, §6 bis) : un échange par semaine contre un joueur inconnu de la même ligne ; disponible à partir du premier tirage qui suit la migration `mystery_card`.
 - **Pochette du tirage** (ajout) : animation d'ouverture du groupe sur l'accueil (`src/features/home/PackOpening.vue`, ordre et rythme dans `src/lib/pack.ts`).
 - **Ralenti des buts** (ajout) : dans la rediffusion du match, chaque but est rejoué au ralenti après la célébration (dernières secondes de l'action, ×0,45, temps réel), avec un bouton « Passer » ; bouton 🎬 pour couper les ralentis (`src/lib/replay.ts`, `PitchReplay.vue`).
 - **Données** : `data/brest.csv` n'a pas été relu à la main (valeurs `to_check`), acceptable pour tester le jeu, pas pour l'équilibre fin.

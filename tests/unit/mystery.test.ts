@@ -3,6 +3,7 @@ import type { DrawPlayer } from '../../supabase/functions/_shared/game/draw/draw
 import { drawMystery, MYSTERY_ODDS, outcomeOf, type MysteryOutcome } from '../../supabase/functions/_shared/game/mystery/mystery.ts'
 import { LINE_BY_POSITION, type Position } from '../../supabase/functions/_shared/game/positions.ts'
 import type { Stars } from '../../supabase/functions/_shared/game/rating/rating.ts'
+import { mysteryState } from '../../src/lib/mystery.ts'
 
 /** Un joueur par poste et par nombre d'étoiles, de chaque côté (n copies). */
 function pool(n = 2): DrawPlayer[] {
@@ -79,5 +80,20 @@ describe('carte mystère', () => {
     expect(drawMystery({ out, pool: all, excludedIds: [], seed: 42 })).toEqual(drawMystery({ out, pool: all, excludedIds: [], seed: 42 }))
     const keepers = all.filter((p) => p.position === 'GB').map((p) => p.id)
     expect(drawMystery({ out, pool: all, excludedIds: keepers, seed: 1 })).toBeNull()
+  })
+})
+
+describe('état de la carte mystère dans l’appli', () => {
+  const base = { week_id: 'w', opens_at: '2026-12-08T00:00:00+01:00', closes_at: '2026-12-12T21:00:00+01:00', closed: false, available: true, swap: null }
+  const at = (iso: string) => new Date(iso).getTime()
+
+  it('suit la semaine : avant mardi, ouverte, utilisée, puis cachée après le match', () => {
+    expect(mysteryState(null)).toBe('hidden')
+    expect(mysteryState(base, at('2026-12-07T10:00:00+01:00'))).toBe('soon')
+    expect(mysteryState(base, at('2026-12-08T00:00:00+01:00'))).toBe('open')
+    expect(mysteryState(base, at('2026-12-12T21:00:00+01:00'))).toBe('hidden')
+    expect(mysteryState({ ...base, available: false }, at('2026-12-09T10:00:00+01:00'))).toBe('hidden')
+    const swap = { outcome: 'equal' as const, swapped_at: '', out: {} as never, in: {} as never }
+    expect(mysteryState({ ...base, swap }, at('2026-12-13T10:00:00+01:00'))).toBe('used')
   })
 })
