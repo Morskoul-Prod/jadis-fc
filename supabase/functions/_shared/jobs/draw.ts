@@ -3,6 +3,7 @@ import { drawSquad, type DrawPlayer, type DrawResult } from '../game/draw/draw.t
 import { starRange } from '../game/draw/gaps.ts'
 import { excludedFor, resolveProtections, type ProtectionRequest } from '../game/draw/protections.ts'
 import { SQUAD } from '../game/draw/rules.ts'
+import { drawMystery } from '../game/mystery/mystery.ts'
 import type { Line } from '../game/positions.ts'
 import { createRng, hashSeed } from '../game/random.ts'
 import { call, type Rpc } from './rpc.ts'
@@ -56,6 +57,7 @@ export async function drawWeek(client: Rpc, weekId: string): Promise<{ done: boo
   )
   const { accepted } = resolveProtections(requests, createRng(hashSeed(`${seed}:protections`)))
 
+  const mystery: { team_id: string; out_player_id: string; in_player_id: string; outcome: string }[] = []
   const teams = input.teams.map((team) => {
     const pool = input.pools[team.club_id] ?? []
     const teamSeed = hashSeed(`${seed}:${team.id}`)
@@ -74,6 +76,19 @@ export async function drawWeek(client: Rpc, weekId: string): Promise<{ done: boo
     }
     if (!result) throw new Error(`Tirage impossible pour l'équipe ${team.id} (total ${total})`)
 
+    // Carte mystère (§6 bis) : le résultat de chaque carte non protégée est tiré maintenant et reste caché.
+    // Les bots ne s'en servent pas.
+    if (!team.is_bot) {
+      const squadIds = new Set(result.playerIds)
+      const byId = new Map(pool.map((p) => [p.id, p]))
+      for (const id of result.playerIds) {
+        const out = byId.get(id)
+        if (!out || result.protectedIds.includes(id)) continue
+        const swap = drawMystery({ out, pool, excludedIds: [...squadIds, ...excludedIds], seed: hashSeed(`${teamSeed}:mystery:${id}`) })
+        if (swap) mystery.push({ team_id: team.id, out_player_id: id, in_player_id: swap.playerId, outcome: swap.outcome })
+      }
+    }
+
     const kept = new Set(result.protectedIds)
     return {
       team_id: team.id,
@@ -84,7 +99,7 @@ export async function drawWeek(client: Rpc, weekId: string): Promise<{ done: boo
 
   const done = await call<boolean>(client, 'apply_draw', {
     target_week: weekId,
-    payload: { seed, star_total: total, teams },
+    payload: { seed, star_total: total, teams, mystery },
   })
   return { done, warnings }
 }
